@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Little Sprouts Math Studio</title>
+  <title>Studio Matematika Tunas Muda | Arithmetic Studio</title>
   <style>
     :root {
       --bg: #f6f8fc;
@@ -29,7 +29,7 @@
     }
 
     .app {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -114,8 +114,8 @@
       gap: 16px;
     }
 
-    @media (min-width: 820px) {
-      .grid { grid-template-columns: 1.45fr 0.85fr; }
+    @media (min-width: 840px) {
+      .grid { grid-template-columns: 1.5fr 0.85fr; }
     }
 
     .card {
@@ -127,9 +127,13 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
     }
 
     .stat {
@@ -139,8 +143,27 @@
       text-align: center;
     }
 
-    .stat .label { font-size: 0.8rem; color: var(--muted); }
-    .stat .value { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .stat .label { font-size: 0.78rem; color: var(--muted); }
+    .stat .value { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: #eef2ff;
+      color: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
 
     .prompt {
       font-size: clamp(1.15rem, 2.5vw, 1.45rem);
@@ -157,35 +180,78 @@
       padding: 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: center;
       margin-bottom: 18px;
     }
 
-    .token {
-      width: 52px;
-      height: 52px;
+    .group-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px;
       border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      max-width: 100%;
+    }
+
+    .group-sep {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      padding: 0 4px;
+      align-self: center;
+    }
+
+    .token {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      font-size: 1.65rem;
-      background: #fff;
-      border: 2px solid #cbd5e1;
+      font-size: 1.45rem;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
       user-select: none;
+    }
+
+    .visual-note {
+      width: 100%;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
     .choices {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
 
+    @media (min-width: 560px) {
+      .choices { grid-template-columns: repeat(4, 1fr); }
+    }
+
     .choice-btn {
-      font-size: clamp(1.4rem, 4vw, 2.1rem);
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
       font-weight: 800;
-      padding: 18px 10px;
+      padding: 16px 10px;
       background: #f8faff;
+    }
+
+    .choice-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
+    .choice-btn.wrong {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
     }
 
     .feedback {
@@ -198,11 +264,33 @@
     .feedback.ok { color: var(--success); }
     .feedback.err { color: var(--warn); }
 
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
     .profile-row {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 14px;
+    }
+
+    .level-summary {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #f8faff;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .level-summary div {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
     }
 
     .cert-actions {
@@ -218,10 +306,7 @@
       margin-top: 12px;
     }
 
-    /* Print / PDF Certificate Layout */
-    .print-cert {
-      display: none;
-    }
+    .print-cert { display: none; }
 
     @media print {
       body { background: #fff; }
@@ -250,8 +335,15 @@
       </div>
       <div class="controls">
         <select id="langSelect" aria-label="Language">
+          <option value="id">Bahasa Indonesia (ID)</option>
           <option value="en">English (EN)</option>
+          <option value="es">Español (ES)</option>
           <option value="zh">简体中文 (ZH)</option>
+        </select>
+        <select id="levelSelect" aria-label="Difficulty Level">
+          <option value="easy"></option>
+          <option value="medium"></option>
+          <option value="hard"></option>
         </select>
         <select id="ageSelect" aria-label="Age Group">
           <option value="2-3">2–3</option>
@@ -262,8 +354,12 @@
     </header>
 
     <main class="grid">
-      <section class="card" aria-label="Interactive Math Activity">
+      <section class="card" aria-label="Arithmetic Exercises">
         <div class="stats">
+          <div class="stat">
+            <div class="label" id="lblProgress"></div>
+            <div class="value" id="valProgress">1/20</div>
+          </div>
           <div class="stat">
             <div class="label" id="lblStars"></div>
             <div class="value" id="valStars">0</div>
@@ -278,10 +374,20 @@
           </div>
         </div>
 
+        <div class="question-meta">
+          <span class="badge" id="levelBadge"></span>
+          <span id="opBadge"></span>
+        </div>
+
         <p class="prompt" id="promptText"></p>
         <div class="objects-stage" id="objectsStage"></div>
         <div class="choices" id="choicesGrid"></div>
         <div class="feedback" id="feedbackText"></div>
+
+        <div class="nav-row">
+          <button id="prevBtn" type="button"></button>
+          <button id="nextBtn" class="primary" type="button"></button>
+        </div>
       </section>
 
       <aside class="card" aria-label="Learner Profile and Certificate">
@@ -290,7 +396,8 @@
           <label for="learnerName" id="lblName" style="font-size:0.9rem;font-weight:600;"></label>
           <input id="learnerName" type="text" autocomplete="off" />
         </div>
-        <button id="nextBtn" class="primary" type="button" style="width:100%;"></button>
+
+        <div class="level-summary" id="levelSummary"></div>
 
         <div class="cert-actions">
           <button id="printPdfBtn" class="success" type="button"></button>
@@ -301,7 +408,6 @@
       </aside>
     </main>
 
-    <!-- Dedicated Print / PDF Certificate View -->
     <section class="print-cert" id="printCert">
       <h2 id="certTitlePrint"></h2>
       <p id="certPresentedPrint"></p>
@@ -312,72 +418,228 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "little_sprouts_math_v1";
+    const STORAGE_KEY = "little_sprouts_math_v3";
+    const QUESTIONS_PER_LEVEL = 20;
+    const LOCALE_MAP = { id: "id-ID", en: "en-US", es: "es-ES", zh: "zh-CN" };
+    const TOKENS = ["🍎", "⭐", "🦋", "🌸", "🐢", "🎈"];
 
     const I18N = {
+      id: {
+        htmlLang: "id",
+        title: "Studio Matematika Tunas Muda",
+        subtitle: "Latihan Aritmetika (+, −, ×, ÷) · 3 Level × 20 Soal",
+        clear: "Hapus Penyimpanan",
+        levelEasy: "Mudah (20 Soal)",
+        levelMedium: "Agak Susah (20 Soal)",
+        levelHard: "Sulit (20 Soal)",
+        progress: "Soal",
+        stars: "Bintang",
+        solved: "Selesai",
+        streak: "Runtunan",
+        opNames: { add: "Penjumlahan (+)", sub: "Pengurangan (−)", mul: "Perkalian (×)", div: "Pembagian (÷)" },
+        questionPrompt: (idx, a, sym, b) => `Soal ${idx}/20: Berapa hasil dari ${a} ${sym} ${b}?`,
+        visualSub: "Ilustrasi visual objek (maksimal 24 ikon tampil agar tetap rapi)",
+        prevBtn: "Soal Sebelumnya",
+        nextBtn: "Soal Berikutnya",
+        ok: "Benar! Jawaban tercatat dan bintang bertambah.",
+        err: "Belum tepat. Coba perhatikan ilustrasi objek lalu pilih lagi.",
+        certHeading: "Sertifikat Capaian",
+        nameLabel: "Nama Peserta Didik",
+        namePlaceholder: "Masukkan nama anak",
+        printPdf: "Cetak / Simpan PDF",
+        downloadJpg: "Unduh JPG",
+        storageNote: "60 soal aritmetika (3 level × 20 soal) dibuat deterministik tanpa data dummy; progres tersimpan di browser.",
+        needName: "Masukkan nama peserta didik sebelum mengekspor sertifikat.",
+        cleared: "Penyimpanan lokal berhasil dihapus.",
+        unnamed: "Peserta Didik",
+        certTitle: "Sertifikat Capaian Aritmetika",
+        presented: "Diberikan kepada",
+        certBody: (age, levelLabel, totalSolved, totalStars, summaryText) =>
+          `Atas capaian latihan aritmetika (Usia ${age} tahun, Level ${levelLabel}), menyelesaikan ${totalSolved}/60 soal dengan ${totalStars} bintang (${summaryText}).`,
+        certDate: (date) => `Tanggal: ${date}`
+      },
       en: {
+        htmlLang: "en",
         title: "Little Sprouts Math Studio",
-        subtitle: "Early Numeracy Program · Ages 2–5",
+        subtitle: "Arithmetic Practice (+, −, ×, ÷) · 3 Levels × 20 Questions",
         clear: "Clear Storage",
+        levelEasy: "Easy (20 Qs)",
+        levelMedium: "Medium (20 Qs)",
+        levelHard: "Hard (20 Qs)",
+        progress: "Question",
         stars: "Stars",
         solved: "Solved",
         streak: "Streak",
+        opNames: { add: "Addition (+)", sub: "Subtraction (−)", mul: "Multiplication (×)", div: "Division (÷)" },
+        questionPrompt: (idx, a, sym, b) => `Q ${idx}/20: What is ${a} ${sym} ${b}?`,
+        visualSub: "Visual object aid (up to 24 icons shown for clarity)",
+        prevBtn: "Previous",
+        nextBtn: "Next",
+        ok: "Correct! Progress saved and star awarded.",
+        err: "Not quite. Check the visual groups and try again.",
         certHeading: "Achievement Certificate",
         nameLabel: "Learner Name",
         namePlaceholder: "Enter child's name",
-        nextRound: "New Activity",
         printPdf: "Print / Save PDF",
         downloadJpg: "Download JPG",
-        storageNote: "All progress is stored locally in this browser with zero preset or dummy data.",
-        countPrompt: (n) => `Count the items and select ${n}.`,
-        ok: "Well done! Star earned.",
-        err: "Try counting once more.",
+        storageNote: "60 deterministic arithmetic questions (3 levels × 20) with zero dummy data; progress stored locally.",
         needName: "Enter a learner name before exporting the certificate.",
         cleared: "Local storage cleared.",
-        certTitle: "Certificate of Early Numeracy Achievement",
+        unnamed: "Learner",
+        certTitle: "Certificate of Arithmetic Achievement",
         presented: "Awarded to",
-        certBody: (age, solved, stars) =>
-          `For active participation in foundational mathematics (Ages ${age}), completing ${solved} exercises and earning ${stars} stars.`,
+        certBody: (age, levelLabel, totalSolved, totalStars, summaryText) =>
+          `For arithmetic practice (Ages ${age}, Level ${levelLabel}), completing ${totalSolved}/60 questions with ${totalStars} stars (${summaryText}).`,
         certDate: (date) => `Date: ${date}`
       },
+      es: {
+        htmlLang: "es",
+        title: "Estudio Matemático Brotes",
+        subtitle: "Práctica de Aritmética (+, −, ×, ÷) · 3 Niveles × 20 Preguntas",
+        clear: "Borrar almacenamiento",
+        levelEasy: "Fácil (20 Preg.)",
+        levelMedium: "Intermedio (20 Preg.)",
+        levelHard: "Difícil (20 Preg.)",
+        progress: "Pregunta",
+        stars: "Estrellas",
+        solved: "Resueltas",
+        streak: "Racha",
+        opNames: { add: "Suma (+)", sub: "Resta (−)", mul: "Multiplicación (×)", div: "División (÷)" },
+        questionPrompt: (idx, a, sym, b) => `Pregunta ${idx}/20: ¿Cuánto es ${a} ${sym} ${b}?`,
+        visualSub: "Apoyo visual de objetos (hasta 24 iconos para mayor claridad)",
+        prevBtn: "Anterior",
+        nextBtn: "Siguiente",
+        ok: "¡Correcto! Progreso guardado y estrella ganada.",
+        err: "Inténtelo de nuevo observando los grupos.",
+        certHeading: "Certificado de Logro",
+        nameLabel: "Nombre del estudiante",
+        namePlaceholder: "Ingrese el nombre del niño o niña",
+        printPdf: "Imprimir / Guardar PDF",
+        downloadJpg: "Descargar JPG",
+        storageNote: "60 preguntas deterministas (3 niveles × 20) sin datos ficticios; progreso guardado localmente.",
+        needName: "Ingrese el nombre del estudiante antes de exportar el certificado.",
+        cleared: "Almacenamiento local eliminado.",
+        unnamed: "Estudiante",
+        certTitle: "Certificado de Logro en Aritmética",
+        presented: "Otorgado a",
+        certBody: (age, levelLabel, totalSolved, totalStars, summaryText) =>
+          `Por su práctica de aritmética (edades ${age}, nivel ${levelLabel}), completar ${totalSolved}/60 preguntas con ${totalStars} estrellas (${summaryText}).`,
+        certDate: (date) => `Fecha: ${date}`
+      },
       zh: {
+        htmlLang: "zh-CN",
         title: "萌芽数学启蒙工作室",
-        subtitle: "幼儿数感训练 · 2–5岁",
+        subtitle: "四则运算练习 (+, −, ×, ÷) · 3个难度 × 各20题",
         clear: "清除存储",
+        levelEasy: "简单 (20题)",
+        levelMedium: "较难 (20题)",
+        levelHard: "困难 (20题)",
+        progress: "题号",
         stars: "星星",
         solved: "已完成",
         streak: "连续答对",
+        opNames: { add: "加法 (+)", sub: "减法 (−)", mul: "乘法 (×)", div: "除法 (÷)" },
+        questionPrompt: (idx, a, sym, b) => `第 ${idx}/20 题：${a} ${sym} ${b} 等于多少？`,
+        visualSub: "实物图示辅助（最多显示 24 个图标以保持清晰）",
+        prevBtn: "上一题",
+        nextBtn: "下一题",
+        ok: "回答正确！已记录进度并获得星星。",
+        err: "再观察一下分组，重新作答。",
         certHeading: "学习成就证书",
         nameLabel: "学员姓名",
         namePlaceholder: "请输入孩子姓名",
-        nextRound: "下一题",
         printPdf: "打印 / 保存 PDF",
         downloadJpg: "下载 JPG",
-        storageNote: "所有学习记录仅保存在当前浏览器本地，不含任何预设或虚拟数据。",
-        countPrompt: (n) => `数一数有多少个物品，并选择数字 ${n}。`,
-        ok: "做得好！获得一颗星星。",
-        err: "再认真数一次吧。",
+        storageNote: "60道确定性四则运算题（3级×20题），无虚拟数据；进度保存在本地浏览器。",
         needName: "导出证书前请先输入学员姓名。",
         cleared: "本地存储已清除。",
-        certTitle: "幼儿数学启蒙荣誉证书",
+        unnamed: "未命名学员",
+        certTitle: "四则运算成就证书",
         presented: "兹授予",
-        certBody: (age, solved, stars) =>
-          `表彰在基础数学启蒙（${age}岁）中的积极表现，累计完成 ${solved} 道练习并获得 ${stars} 颗星星。`,
+        certBody: (age, levelLabel, totalSolved, totalStars, summaryText) =>
+          `表彰在四则运算练习（${age}岁，${levelLabel}）中的表现，累计完成 ${totalSolved}/60 题并获得 ${totalStars} 颗星星（${summaryText}）。`,
         certDate: (date) => `日期：${date}`
       }
     };
 
-    const TOKENS = ["🍎", "⭐", "🦋", " blocks".trim(), "🌼", "🐢"];
-    const SHAPE_TOKENS = ["🍎", "⭐", "🦋", "🌸", "🐢", "🎈"];
+    const OP_ORDER = ["add", "sub", "mul", "div"];
+    const OP_SYM = { add: "+", sub: "−", mul: "×", div: "÷" };
+
+    function buildQuestionBank() {
+      const levels = ["easy", "medium", "hard"];
+      const bank = {};
+
+      levels.forEach((level, lIdx) => {
+        const list = [];
+        for (let i = 0; i < QUESTIONS_PER_LEVEL; i++) {
+          const op = OP_ORDER[i % 4];
+          const k = Math.floor(i / 4) + 1; // 1..5
+          let a = 1, b = 1, answer = 1;
+
+          if (level === "easy") {
+            if (op === "add") { a = k; b = (i % 3) + 1; answer = a + b; }
+            if (op === "sub") { b = (i % 2) + 1; a = b + k + 1; answer = a - b; }
+            if (op === "mul") { a = Math.min(k, 4); b = 2; answer = a * b; }
+            if (op === "div") { b = 2; answer = Math.min(k, 4); a = b * answer; }
+          } else if (level === "medium") {
+            if (op === "add") { a = k * 3 + 2; b = k + 4; answer = a + b; }
+            if (op === "sub") { b = k + 3; a = b + k * 3 + 4; answer = a - b; }
+            if (op === "mul") { a = k + 2; b = (i % 2 === 0) ? 3 : 4; answer = a * b; }
+            if (op === "div") { b = (i % 2 === 0) ? 3 : 4; answer = k + 1; a = b * answer; }
+          } else {
+            if (op === "add") { a = k * 7 + 8; b = k * 4 + 6; answer = a + b; }
+            if (op === "sub") { b = k * 5 + 4; a = b + k * 8 + 7; answer = a - b; }
+            if (op === "mul") { a = k + 4; b = (i % 2 === 0) ? 6 : 7; answer = a * b; }
+            if (op === "div") { b = (i % 2 === 0) ? 5 : 6; answer = k + 3; a = b * answer; }
+          }
+
+          const distractors = new Set([answer]);
+          const offsets = [1, -1, 2, -2, 3, 5];
+          for (const off of offsets) {
+            if (distractors.size >= 4) break;
+            const cand = answer + off;
+            if (cand >= 0 && cand !== answer) distractors.add(cand);
+          }
+          while (distractors.size < 4) {
+            distractors.add(answer + distractors.size + 4);
+          }
+
+          const options = Array.from(distractors).sort((x, y) => {
+            const hx = (x * 37 + i * 13 + lIdx * 7) % 11;
+            const hy = (y * 37 + i * 13 + lIdx * 7) % 11;
+            return hx - hy || x - y;
+          });
+
+          list.push({
+            id: `${level}-${i + 1}`,
+            index: i + 1,
+            level,
+            op,
+            a,
+            b,
+            answer,
+            options,
+            token: TOKENS[(i + lIdx) % TOKENS.length]
+          });
+        }
+        bank[level] = list;
+      });
+
+      return bank;
+    }
+
+    const BANK = buildQuestionBank();
 
     function defaultState() {
       return {
-        lang: "en",
+        lang: "id",
+        level: "easy",
         age: "2-3",
         name: "",
         stars: 0,
-        solved: 0,
-        streak: 0
+        streak: 0,
+        currentIndex: { easy: 0, medium: 0, hard: 0 },
+        solvedIds: []
       };
     }
 
@@ -386,36 +648,47 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        return { ...defaultState(), ...parsed };
+        const merged = { ...defaultState(), ...parsed };
+        if (!I18N[merged.lang]) merged.lang = "id";
+        if (!BANK[merged.level]) merged.level = "easy";
+        merged.currentIndex = { ...defaultState().currentIndex, ...(parsed.currentIndex || {}) };
+        merged.solvedIds = Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [];
+        return merged;
       } catch {
         return defaultState();
       }
     }
 
     let state = loadState();
-    let currentTarget = 1;
-    let currentToken = "⭐";
+    let lastAttempt = null; // { id, chosen, ok }
 
     const els = {
       titleText: document.getElementById("titleText"),
       subtitleText: document.getElementById("subtitleText"),
       langSelect: document.getElementById("langSelect"),
+      levelSelect: document.getElementById("levelSelect"),
       ageSelect: document.getElementById("ageSelect"),
       clearBtn: document.getElementById("clearBtn"),
+      lblProgress: document.getElementById("lblProgress"),
+      valProgress: document.getElementById("valProgress"),
       lblStars: document.getElementById("lblStars"),
-      lblSolved: document.getElementById("lblSolved"),
-      lblStreak: document.getElementById("lblStreak"),
       valStars: document.getElementById("valStars"),
+      lblSolved: document.getElementById("lblSolved"),
       valSolved: document.getElementById("valSolved"),
+      lblStreak: document.getElementById("lblStreak"),
       valStreak: document.getElementById("valStreak"),
+      levelBadge: document.getElementById("levelBadge"),
+      opBadge: document.getElementById("opBadge"),
       promptText: document.getElementById("promptText"),
       objectsStage: document.getElementById("objectsStage"),
       choicesGrid: document.getElementById("choicesGrid"),
       feedbackText: document.getElementById("feedbackText"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
       certHeading: document.getElementById("certHeading"),
       lblName: document.getElementById("lblName"),
       learnerName: document.getElementById("learnerName"),
-      nextBtn: document.getElementById("nextBtn"),
+      levelSummary: document.getElementById("levelSummary"),
       printPdfBtn: document.getElementById("printPdfBtn"),
       downloadJpgBtn: document.getElementById("downloadJpgBtn"),
       storageNote: document.getElementById("storageNote"),
@@ -430,110 +703,185 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function applyI18n() {
-      const t = I18N[state.lang] || I18N.en;
-      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-      els.titleText.textContent = t.title;
-      els.subtitleText.textContent = t.subtitle;
-      els.clearBtn.textContent = t.clear;
-      els.lblStars.textContent = t.stars;
-      els.lblSolved.textContent = t.solved;
-      els.lblStreak.textContent = t.streak;
-      els.certHeading.textContent = t.certHeading;
-      els.lblName.textContent = t.nameLabel;
-      els.learnerName.placeholder = t.namePlaceholder;
-      els.nextBtn.textContent = t.nextRound;
-      els.printPdfBtn.textContent = t.printPdf;
-      els.downloadJpgBtn.textContent = t.downloadJpg;
-      els.storageNote.textContent = t.storageNote;
-      els.langSelect.value = state.lang;
-      els.ageSelect.value = state.age;
-      els.learnerName.value = state.name;
-      renderStats();
-      renderPrompt();
-      syncPrintCertificate();
+    function levelLabel(level, t) {
+      if (level === "easy") return t.levelEasy;
+      if (level === "medium") return t.levelMedium;
+      return t.levelHard;
     }
 
-    function renderStats() {
-      els.valStars.textContent = String(state.stars);
-      els.valSolved.textContent = String(state.solved);
-      els.valStreak.textContent = String(state.streak);
+    function countSolvedInLevel(level) {
+      return BANK[level].filter((q) => state.solvedIds.includes(q.id)).length;
     }
 
-    function renderPrompt() {
-      const t = I18N[state.lang] || I18N.en;
-      els.promptText.textContent = t.countPrompt(currentTarget);
-    }
-
-    function generateRound() {
-      const maxNum = state.age === "2-3" ? 5 : 10;
-      currentTarget = Math.floor(Math.random() * maxNum) + 1;
-      currentToken = SHAPE_TOKENS[Math.floor(Math.random() * SHAPE_TOKENS.length)];
-
+    function renderVisualObjects(q, t) {
       els.objectsStage.innerHTML = "";
-      for (let i = 0; i < currentTarget; i++) {
-        const span = document.createElement("div");
-        span.className = "token";
-        span.textContent = currentToken;
-        els.objectsStage.appendChild(span);
+      const maxIcons = 24;
+
+      const makeGroup = (count) => {
+        const box = document.createElement("div");
+        box.className = "group-box";
+        const shown = Math.min(count, maxIcons);
+        for (let i = 0; i < shown; i++) {
+          const tok = document.createElement("div");
+          tok.className = "token";
+          tok.textContent = q.token;
+          box.appendChild(tok);
+        }
+        return box;
+      };
+
+      if (q.op === "add" || q.op === "sub") {
+        els.objectsStage.appendChild(makeGroup(q.a));
+        const sep = document.createElement("div");
+        sep.className = "group-sep";
+        sep.textContent = OP_SYM[q.op];
+        els.objectsStage.appendChild(sep);
+        els.objectsStage.appendChild(makeGroup(q.b));
+      } else if (q.op === "mul") {
+        const groupsShown = Math.min(q.a, 6);
+        const perGroupShown = Math.min(q.b, 4);
+        for (let g = 0; g < groupsShown; g++) {
+          els.objectsStage.appendChild(makeGroup(perGroupShown));
+        }
+      } else {
+        const groupsShown = Math.min(q.answer, 6);
+        const perGroupShown = Math.min(q.b, 4);
+        for (let g = 0; g < groupsShown; g++) {
+          els.objectsStage.appendChild(makeGroup(perGroupShown));
+        }
       }
 
-      const pool = new Set([currentTarget]);
-      while (pool.size < 3) {
-        const candidate = Math.floor(Math.random() * maxNum) + 1;
-        pool.add(candidate);
-      }
-
-      const choices = Array.from(pool).sort(() => Math.random() - 0.5);
-      els.choicesGrid.innerHTML = "";
-      choices.forEach((num) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-        btn.textContent = String(num);
-        btn.addEventListener("click", () => handleAnswer(num));
-        els.choicesGrid.appendChild(btn);
-      });
-
-      els.feedbackText.textContent = "";
-      els.feedbackText.className = "feedback";
-      renderPrompt();
+      const note = document.createElement("div");
+      note.className = "visual-note";
+      note.textContent = t.visualSub;
+      els.objectsStage.appendChild(note);
     }
 
-    function handleAnswer(num) {
-      const t = I18N[state.lang] || I18N.en;
-      if (num === currentTarget) {
-        state.stars += 1;
-        state.solved += 1;
-        state.streak += 1;
-        saveState();
-        renderStats();
-        syncPrintCertificate();
-        els.feedbackText.textContent = t.ok;
-        els.feedbackText.className = "feedback ok";
-        setTimeout(generateRound, 750);
-      } else {
-        state.streak = 0;
-        saveState();
-        renderStats();
-        els.feedbackText.textContent = t.err;
-        els.feedbackText.className = "feedback err";
-      }
+    function renderSummary(t) {
+      const e = countSolvedInLevel("easy");
+      const m = countSolvedInLevel("medium");
+      const h = countSolvedInLevel("hard");
+      els.levelSummary.innerHTML = `
+        <div><span>${t.levelEasy}</span><strong>${e}/20</strong></div>
+        <div><span>${t.levelMedium}</span><strong>${m}/20</strong></div>
+        <div><span>${t.levelHard}</span><strong>${h}/20</strong></div>
+      `;
+      return `${t.levelEasy}: ${e}/20, ${t.levelMedium}: ${m}/20, ${t.levelHard}: ${h}/20`;
+    }
+
+    function formatDate() {
+      return new Date().toLocaleDateString(LOCALE_MAP[state.lang] || "id-ID");
     }
 
     function syncPrintCertificate() {
-      const t = I18N[state.lang] || I18N.en;
-      const today = new Date().toLocaleDateString(state.lang === "zh" ? "zh-CN" : "en-US");
-      const learner = state.name.trim() || (state.lang === "zh" ? "未命名学员" : "Learner");
+      const t = I18N[state.lang] || I18N.id;
+      const totalSolved = state.solvedIds.length;
+      const summaryText = renderSummary(t);
       els.certTitlePrint.textContent = t.certTitle;
       els.certPresentedPrint.textContent = t.presented;
-      els.certNamePrint.textContent = learner;
-      els.certBodyPrint.textContent = t.certBody(state.age, state.solved, state.stars);
-      els.certMetaPrint.textContent = t.certDate(today);
+      els.certNamePrint.textContent = state.name.trim() || t.unnamed;
+      els.certBodyPrint.textContent = t.certBody(
+        state.age,
+        levelLabel(state.level, t),
+        totalSolved,
+        state.stars,
+        summaryText
+      );
+      els.certMetaPrint.textContent = t.certDate(formatDate());
+    }
+
+    function render() {
+      const t = I18N[state.lang] || I18N.id;
+      document.documentElement.lang = t.htmlLang;
+
+      els.titleText.textContent = t.title;
+      els.subtitleText.textContent = t.subtitle;
+      els.clearBtn.textContent = t.clear;
+      els.levelSelect.options[0].textContent = t.levelEasy;
+      els.levelSelect.options[1].textContent = t.levelMedium;
+      els.levelSelect.options[2].textContent = t.levelHard;
+      els.langSelect.value = state.lang;
+      els.levelSelect.value = state.level;
+      els.ageSelect.value = state.age;
+      els.learnerName.value = state.name;
+      els.learnerName.placeholder = t.namePlaceholder;
+
+      const list = BANK[state.level];
+      const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.currentIndex[state.level] || 0));
+      const q = list[idx];
+
+      els.lblProgress.textContent = t.progress;
+      els.valProgress.textContent = `${q.index}/${QUESTIONS_PER_LEVEL}`;
+      els.lblStars.textContent = t.stars;
+      els.valStars.textContent = String(state.stars);
+      els.lblSolved.textContent = t.solved;
+      els.valSolved.textContent = `${state.solvedIds.length}/60`;
+      els.lblStreak.textContent = t.streak;
+      els.valStreak.textContent = String(state.streak);
+
+      els.levelBadge.textContent = levelLabel(state.level, t);
+      els.opBadge.textContent = t.opNames[q.op];
+      els.promptText.textContent = t.questionPrompt(q.index, q.a, OP_SYM[q.op], q.b);
+
+      renderVisualObjects(q, t);
+
+      els.choicesGrid.innerHTML = "";
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = String(opt);
+        if (state.solvedIds.includes(q.id) && opt === q.answer) {
+          btn.classList.add("correct");
+        } else if (lastAttempt && lastAttempt.id === q.id && lastAttempt.chosen === opt && !lastAttempt.ok) {
+          btn.classList.add("wrong");
+        }
+        btn.addEventListener("click", () => handleAnswer(q, opt));
+        els.choicesGrid.appendChild(btn);
+      });
+
+      els.prevBtn.textContent = t.prevBtn;
+      els.nextBtn.textContent = t.nextBtn;
+      els.prevBtn.disabled = idx === 0;
+      els.nextBtn.disabled = idx === QUESTIONS_PER_LEVEL - 1;
+
+      els.certHeading.textContent = t.certHeading;
+      els.lblName.textContent = t.nameLabel;
+      els.printPdfBtn.textContent = t.printPdf;
+      els.downloadJpgBtn.textContent = t.downloadJpg;
+      els.storageNote.textContent = t.storageNote;
+
+      if (lastAttempt && lastAttempt.id === q.id) {
+        els.feedbackText.textContent = lastAttempt.ok ? t.ok : t.err;
+        els.feedbackText.className = `feedback ${lastAttempt.ok ? "ok" : "err"}`;
+      } else {
+        els.feedbackText.textContent = "";
+        els.feedbackText.className = "feedback";
+      }
+
+      syncPrintCertificate();
+    }
+
+    function handleAnswer(q, chosen) {
+      const ok = chosen === q.answer;
+      lastAttempt = { id: q.id, chosen, ok };
+
+      if (ok) {
+        if (!state.solvedIds.includes(q.id)) {
+          state.solvedIds.push(q.id);
+          state.stars += 1;
+        }
+        state.streak += 1;
+        saveState();
+      } else {
+        state.streak = 0;
+        saveState();
+      }
+      render();
     }
 
     function validateName() {
-      const t = I18N[state.lang] || I18N.en;
+      const t = I18N[state.lang] || I18N.id;
       if (!state.name.trim()) {
         els.feedbackText.textContent = t.needName;
         els.feedbackText.className = "feedback err";
@@ -545,8 +893,9 @@
 
     function exportCertificateJpg() {
       if (!validateName()) return;
-      const t = I18N[state.lang] || I18N.en;
-      const today = new Date().toLocaleDateString(state.lang === "zh" ? "zh-CN" : "en-US");
+      const t = I18N[state.lang] || I18N.id;
+      const summaryText = `${t.levelEasy}: ${countSolvedInLevel("easy")}/20, ${t.levelMedium}: ${countSolvedInLevel("medium")}/20, ${t.levelHard}: ${countSolvedInLevel("hard")}/20`;
+      const body = t.certBody(state.age, levelLabel(state.level, t), state.solvedIds.length, state.stars, summaryText);
 
       const canvas = document.createElement("canvas");
       canvas.width = 1600;
@@ -555,67 +904,63 @@
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       ctx.strokeStyle = "#1d4ed8";
       ctx.lineWidth = 20;
       ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
 
       ctx.fillStyle = "#1d4ed8";
       ctx.textAlign = "center";
-      ctx.font = "bold 56px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(t.certTitle, canvas.width / 2, 230);
+      ctx.font = "bold 54px 'Segoe UI', 'PingFang SC', sans-serif";
+      ctx.fillText(t.certTitle, canvas.width / 2, 220, canvas.width - 200);
 
       ctx.fillStyle = "#475569";
       ctx.font = "34px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(t.presented, canvas.width / 2, 340);
+      ctx.fillText(t.presented, canvas.width / 2, 330);
 
       ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 88px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(state.name.trim(), canvas.width / 2, 480);
+      ctx.font = "bold 86px 'Segoe UI', 'PingFang SC', sans-serif";
+      ctx.fillText(state.name.trim(), canvas.width / 2, 465, canvas.width - 200);
 
-      ctx.font = "34px 'Segoe UI', 'PingFang SC', sans-serif";
+      ctx.font = "30px 'Segoe UI', 'PingFang SC', sans-serif";
       ctx.fillStyle = "#334155";
-      const body = t.certBody(state.age, state.solved, state.stars);
-      ctx.fillText(body, canvas.width / 2, 650, canvas.width - 220);
+      ctx.fillText(body, canvas.width / 2, 640, canvas.width - 200);
 
       ctx.font = "30px 'Segoe UI', 'PingFang SC', sans-serif";
       ctx.fillStyle = "#64748b";
-      ctx.fillText(t.certDate(today), canvas.width / 2, 860);
+      ctx.fillText(t.certDate(formatDate()), canvas.width / 2, 860);
 
       const link = document.createElement("a");
       const safeName = state.name.trim().replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, "_");
-      link.download = `certificate_${safeName}.jpg`;
+      link.download = `certificate_${state.level}_${safeName}.jpg`;
       link.href = canvas.toDataURL("image/jpeg", 0.94);
       link.click();
     }
 
-    els.langSelect.addEventListener("change", (e) => {
-      state.lang = e.target.value;
+    els.langSelect.addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
+    els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; lastAttempt = null; saveState(); render(); });
+    els.ageSelect.addEventListener("change", (e) => { state.age = e.target.value; saveState(); render(); });
+    els.learnerName.addEventListener("input", (e) => { state.name = e.target.value; saveState(); syncPrintCertificate(); });
+
+    els.prevBtn.addEventListener("click", () => {
+      state.currentIndex[state.level] = Math.max(0, (state.currentIndex[state.level] || 0) - 1);
+      lastAttempt = null;
       saveState();
-      applyI18n();
+      render();
     });
 
-    els.ageSelect.addEventListener("change", (e) => {
-      state.age = e.target.value;
+    els.nextBtn.addEventListener("click", () => {
+      state.currentIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.level] || 0) + 1);
+      lastAttempt = null;
       saveState();
-      syncPrintCertificate();
-      generateRound();
+      render();
     });
-
-    els.learnerName.addEventListener("input", (e) => {
-      state.name = e.target.value;
-      saveState();
-      syncPrintCertificate();
-    });
-
-    els.nextBtn.addEventListener("click", generateRound);
 
     els.clearBtn.addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
-      applyI18n();
-      generateRound();
-      const t = I18N[state.lang] || I18N.en;
+      lastAttempt = null;
+      render();
+      const t = I18N[state.lang] || I18N.id;
       els.feedbackText.textContent = t.cleared;
       els.feedbackText.className = "feedback ok";
     });
@@ -628,8 +973,7 @@
 
     els.downloadJpgBtn.addEventListener("click", exportCertificateJpg);
 
-    applyI18n();
-    generateRound();
+    render();
   </script>
 </body>
 </html>

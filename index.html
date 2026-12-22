@@ -129,12 +129,13 @@
 
     .question-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.88rem; color: var(--muted); }
     .badge { background: #eef2ff; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    .badge.geo { background: #ecfdf5; color: #047857; }
     .badge.stopped { background: #fef3c7; color: #92400e; }
 
-    .prompt { font-size: clamp(1.15rem, 2.5vw, 1.45rem); font-weight: 700; margin: 0 0 14px; text-align: center; }
+    .prompt { font-size: clamp(1.1rem, 2.4vw, 1.4rem); font-weight: 700; margin: 0 0 14px; text-align: center; }
 
     .objects-stage {
-      min-height: 150px;
+      min-height: 160px;
       background: #f8faff;
       border: 2px dashed var(--border);
       border-radius: 16px;
@@ -152,12 +153,27 @@
     .token { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: #f1f5f9; border: 1.5px solid #cbd5e1; user-select: none; }
     .visual-note { width: 100%; text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
 
+    .geo-card {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      width: 100%;
+    }
+    .geo-specs { text-align: left; font-size: 0.92rem; }
+    .geo-specs div { margin: 4px 0; }
+
     .hint-box { display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.92rem; }
     .hint-box.open { display: block; }
 
     .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 560px) { .choices { grid-template-columns: repeat(4, 1fr); } }
-    .choice-btn { font-size: clamp(1.2rem, 3vw, 1.7rem); font-weight: 800; padding: 16px 10px; background: #f8faff; }
+    .choice-btn { font-size: clamp(1.15rem, 2.8vw, 1.6rem); font-weight: 800; padding: 16px 10px; background: #f8faff; }
     .choice-btn.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
     .choice-btn.wrong { background: #fef3c7; border-color: #d97706; color: #92400e; }
 
@@ -173,8 +189,10 @@
     .lab-panel.active { display: block; }
 
     .place-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .place-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 640px) { .place-grid.cols-3 { grid-template-columns: 1fr; } }
     .place-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
-    .place-box strong { display: block; font-size: 1.5rem; color: var(--primary); }
+    .place-box strong { display: block; font-size: 1.45rem; color: var(--primary); }
 
     .pattern-row, .sim-visual { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
     .pattern-chip { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-weight: 700; }
@@ -238,6 +256,10 @@
           <option value="es">Español (ES)</option>
           <option value="zh">简体中文 (ZH)</option>
         </select>
+        <select id="modeSelect" aria-label="Practice Mode">
+          <option value="arith"></option>
+          <option value="geo"></option>
+        </select>
         <select id="levelSelect" aria-label="Difficulty Level">
           <option value="easy"></option>
           <option value="medium"></option>
@@ -247,6 +269,7 @@
           <option value="2-3">2–3</option>
           <option value="4-5">4–5</option>
           <option value="6-8">6–8</option>
+          <option value="8+">8+</option>
         </select>
         <button id="historyBtn" type="button"></button>
         <button id="clearBtn" class="danger" type="button"></button>
@@ -255,7 +278,7 @@
 
     <main class="grid">
       <div>
-        <section class="card" aria-label="Arithmetic Exercises">
+        <section class="card" aria-label="Exercises">
           <div class="stats">
             <div class="stat">
               <div class="label" id="lblProgress"></div>
@@ -282,6 +305,7 @@
           <div class="toolbar-row">
             <div class="question-meta">
               <span class="badge" id="levelBadge"></span>
+              <span class="badge geo" id="modeBadge"></span>
               <span id="opBadge"></span>
               <span id="ipBadge" style="font-weight:600;"></span>
               <span class="badge stopped" id="statusBadge" style="display:none;"></span>
@@ -311,6 +335,7 @@
             <button id="tabLearn" class="tab-btn active" type="button"></button>
             <button id="tabPlay" class="tab-btn" type="button"></button>
             <button id="tabExplore" class="tab-btn" type="button"></button>
+            <button id="tabGeoLab" class="tab-btn" type="button"></button>
           </div>
 
           <div id="panelLearn" class="lab-panel active">
@@ -359,6 +384,27 @@
               <strong id="simResult">= 16</strong>
             </div>
             <div class="sim-visual" id="simVisual"></div>
+          </div>
+
+          <div id="panelGeoLab" class="lab-panel">
+            <strong id="geoLabTitle"></strong>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+              <select id="geoShapeSelect" aria-label="Shape">
+                <option value="rect"></option>
+                <option value="tri"></option>
+                <option value="circle"></option>
+                <option value="box"></option>
+                <option value="cube"></option>
+                <option value="cylinder"></option>
+              </select>
+              <label for="geoP" id="geoPLabel"></label>
+              <input id="geoP" type="number" min="1" max="50" value="6" style="min-width:78px;" />
+              <label for="geoL" id="geoLLabel"></label>
+              <input id="geoL" type="number" min="1" max="50" value="4" style="min-width:78px;" />
+              <label for="geoT" id="geoTLabel"></label>
+              <input id="geoT" type="number" min="1" max="50" value="3" style="min-width:78px;" />
+            </div>
+            <div class="place-grid cols-3" id="geoMetricsGrid"></div>
           </div>
         </section>
       </div>
@@ -427,8 +473,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "little_sprouts_math_v5";
+    const STORAGE_KEY = "little_sprouts_math_v6";
     const QUESTIONS_PER_LEVEL = 20;
+    const AGES = ["2-3", "4-5", "6-8", "8+"];
+    const LEVELS = ["easy", "medium", "hard"];
     const LOCALE_MAP = { id: "id-ID", en: "en-US", es: "es-ES", zh: "zh-CN" };
     const TOKENS = ["🍎", "⭐", "🦋", "🌸", "🐢", "🎈"];
     const OP_ORDER = ["add", "sub", "mul", "div"];
@@ -438,7 +486,9 @@
       id: {
         htmlLang: "id",
         title: "Studio Matematika Tunas Muda",
-        subtitle: "Latihan Aritmetika · Lab Matematika · Soal per Usia · Histori & IP",
+        subtitle: "Aritmetika · Bangun & Ruang (8+) · Lab Matematika · Histori & IP",
+        modeArith: "Mode: Aritmetika",
+        modeGeo: "Mode: Bangun & Ruang",
         historyBtn: (n) => `Histori (${n})`,
         clear: "Hapus Penyimpanan",
         levelEasy: "Mudah",
@@ -450,12 +500,32 @@
         streak: "Runtunan",
         timer: "Kilat",
         opNames: { add: "Penjumlahan (+)", sub: "Pengurangan (−)", mul: "Perkalian (×)", div: "Pembagian (÷)" },
+        geoNames: {
+          rectArea: "Luas Persegi Panjang",
+          rectPerim: "Keliling Persegi Panjang",
+          triArea: "Luas Segitiga",
+          boxVol: "Volume Balok",
+          cubeVol: "Volume Kubus",
+          cubeSurf: "Luas Permukaan Kubus",
+          cylVol: "Volume Tabung (π≈3)"
+        },
+        shapeLabels: {
+          rect: "Persegi Panjang (2D)",
+          tri: "Segitiga (2D)",
+          circle: "Lingkaran (2D)",
+          box: "Balok (3D)",
+          cube: "Kubus (3D)",
+          cylinder: "Tabung (3D)"
+        },
         questionPrompt: (idx, a, sym, b) => `Soal ${idx}/20: Berapa hasil dari ${a} ${sym} ${b}?`,
+        geoPrompt: (idx, label, dims) => `Soal ${idx}/20: Hitung ${label} dengan ${dims}.`,
         visualSub: "Ilustrasi visual objek (maksimal 24 ikon tampil agar tetap rapi)",
+        geoSub: "Ilustrasi bangun datar & bangun ruang (usia 8+ fokus geometri & pengukuran)",
         hintBtn: "Petunjuk Konsep",
         hintText: (q, age) => age === "2-3"
           ? `Usia 2–3: Hitung benda ${q.token} perlahan (${q.a} ${OP_SYM[q.op]} ${q.b}).`
           : `Belajar: ${q.a} ${OP_SYM[q.op]} ${q.b} menggunakan kelompok visual.`,
+        geoHint: (q) => `Rumus ${q.label}: ${q.formula}.`,
         gameToggleStart: "Mulai Kilat",
         gameToggleStop: "Berhenti",
         resumeBtn: "Lanjutkan",
@@ -463,14 +533,15 @@
         prevBtn: "Soal Sebelumnya",
         nextBtn: "Soal Berikutnya",
         ok: "Benar! Tercatat di histori dan bintang bertambah.",
-        err: "Belum tepat. Coba perhatikan ilustrasi objek lalu pilih lagi.",
+        err: "Belum tepat. Coba perhatikan ilustrasi lalu pilih lagi.",
         stoppedMsg: "Sesi dihentikan. Aksi terakhir tersimpan untuk sertifikat.",
         resumedMsg: "Sesi dilanjutkan kembali.",
         tabLearn: "1. Belajar",
         tabPlay: "2. Bermain",
-        tabExplore: "3. Laboratorium Matematika",
+        tabExplore: "3. Lab Angka",
+        tabGeoLab: "4. Lab Bangun & Ruang",
         learnTitle: "Strategi Belajar Bertahap",
-        learnDesc: "Usia 2–3 fokus menghitung benda; 4–5 mengenal selisih & kelompok; 6–8 memperkuat perkalian, pembagian, dan nilai tempat.",
+        learnDesc: "2–3 hitung benda; 4–5 kelompok; 6–8 perkalian, pembagian & nilai tempat; 8+ bangun datar, bangun ruang, luas, keliling & volume.",
         playTitle: "Permainan Tantangan Kilat (60 Detik)",
         playDesc: "Jawab soal sebanyak mungkin sebelum waktu habis untuk menambah skor kilat.",
         startSprint: "Mulai Tantangan 60d",
@@ -481,6 +552,13 @@
         onesLabel: "Satuan",
         newPattern: "Pola Baru",
         simTitle: "Simulator Blok & Kelompok (+, −, ×)",
+        geoLabTitle: "Kalkulator Bangun Datar & Bangun Ruang (8+)",
+        geoP: "p / alas / r:",
+        geoL: "l / tinggi:",
+        geoT: "t (3D):",
+        geoAreaLbl: "Luas / Luas Permukaan",
+        geoPerimLbl: "Keliling",
+        geoVolLbl: "Volume (π≈3,14)",
         certHeading: "Sertifikat Capaian",
         nameLabel: "Nama Peserta Didik",
         namePlaceholder: "Masukkan nama anak",
@@ -493,14 +571,14 @@
         actCleared: "Menghapus penyimpanan & histori (Clear Storage)",
         printPdf: "Cetak / Simpan PDF",
         downloadJpg: "Unduh JPG",
-        storageNote: "Capaian sesuai jumlah dikerjakan, soal berbeda per umur, lab matematika, histori + IP, hapus via Clear Storage.",
+        storageNote: "Capaian sesuai jumlah dikerjakan, soal per umur + 8+ bangun & ruang, lab, histori + IP, Clear Storage.",
         needName: "Masukkan nama peserta didik sebelum mengekspor sertifikat.",
         cleared: "Penyimpanan lokal & histori berhasil dihapus.",
         unnamed: "Peserta Didik",
-        certTitle: "Sertifikat Capaian Aritmetika",
+        certTitle: "Sertifikat Capaian Matematika",
         presented: "Diberikan kepada",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
-          `Atas capaian latihan aritmetika (Usia ${age} tahun, Level ${levelLabel}), mengerjakan ${attempted} percobaan (${uniqueSolved} soal unik selesai, akurasi ${acc}%) dengan ${stars} bintang. Aksi terakhir: ${lastAction}.`,
+          `Atas capaian latihan matematika (Usia ${age}, Level ${levelLabel}), mengerjakan ${attempted} percobaan (${uniqueSolved} soal unik selesai, akurasi ${acc}%) dengan ${stars} bintang. Aksi terakhir: ${lastAction}.`,
         certDate: (date, ip) => `Tanggal: ${date} · IP: ${ip}`,
         historyTitle: "Histori Pengerjaan",
         closeBtn: "Tutup",
@@ -511,7 +589,9 @@
       en: {
         htmlLang: "en",
         title: "Little Sprouts Math Studio",
-        subtitle: "Arithmetic · Math Lab · Age-Specific Questions · History & IP",
+        subtitle: "Arithmetic · Shapes & Solids (8+) · Math Lab · History & IP",
+        modeArith: "Mode: Arithmetic",
+        modeGeo: "Mode: Shapes & Solids",
         historyBtn: (n) => `History (${n})`,
         clear: "Clear Storage",
         levelEasy: "Easy",
@@ -523,12 +603,32 @@
         streak: "Streak",
         timer: "Sprint",
         opNames: { add: "Addition (+)", sub: "Subtraction (−)", mul: "Multiplication (×)", div: "Division (÷)" },
+        geoNames: {
+          rectArea: "Rectangle Area",
+          rectPerim: "Rectangle Perimeter",
+          triArea: "Triangle Area",
+          boxVol: "Cuboid Volume",
+          cubeVol: "Cube Volume",
+          cubeSurf: "Cube Surface Area",
+          cylVol: "Cylinder Volume (π≈3)"
+        },
+        shapeLabels: {
+          rect: "Rectangle (2D)",
+          tri: "Triangle (2D)",
+          circle: "Circle (2D)",
+          box: "Cuboid (3D)",
+          cube: "Cube (3D)",
+          cylinder: "Cylinder (3D)"
+        },
         questionPrompt: (idx, a, sym, b) => `Q ${idx}/20: What is ${a} ${sym} ${b}?`,
+        geoPrompt: (idx, label, dims) => `Q ${idx}/20: Find ${label} for ${dims}.`,
         visualSub: "Visual object aid (up to 24 icons shown for clarity)",
+        geoSub: "2D shapes & 3D solids visual (8+ geometry & measurement)",
         hintBtn: "Concept Hint",
         hintText: (q, age) => age === "2-3"
           ? `Ages 2–3: Count ${q.token} carefully (${q.a} ${OP_SYM[q.op]} ${q.b}).`
           : `Learn: ${q.a} ${OP_SYM[q.op]} ${q.b} using visual groups.`,
+        geoHint: (q) => `Formula for ${q.label}: ${q.formula}.`,
         gameToggleStart: "Start Sprint",
         gameToggleStop: "Stop",
         resumeBtn: "Resume",
@@ -536,14 +636,15 @@
         prevBtn: "Previous",
         nextBtn: "Next",
         ok: "Correct! Logged to history and star awarded.",
-        err: "Not quite. Check the visual groups and try again.",
+        err: "Not quite. Check the visual aid and try again.",
         stoppedMsg: "Session stopped. Last action saved for the certificate.",
         resumedMsg: "Session resumed.",
         tabLearn: "1. Learn",
         tabPlay: "2. Play",
-        tabExplore: "3. Math Lab",
+        tabExplore: "3. Number Lab",
+        tabGeoLab: "4. Shapes & Solids Lab",
         learnTitle: "Guided Learning Strategies",
-        learnDesc: "Ages 2–3 count tokens; 4–5 compare groups; 6–8 master multiplication, division, and place value.",
+        learnDesc: "2–3 count tokens; 4–5 groups; 6–8 mul/div & place value; 8+ 2D shapes, 3D solids, area, perimeter & volume.",
         playTitle: "60-Second Sprint Game",
         playDesc: "Answer as many questions as possible before time runs out.",
         startSprint: "Start 60s Sprint",
@@ -554,6 +655,13 @@
         onesLabel: "Ones",
         newPattern: "New Pattern",
         simTitle: "Block & Group Simulator (+, −, ×)",
+        geoLabTitle: "2D Shapes & 3D Solids Calculator (8+)",
+        geoP: "l / base / r:",
+        geoL: "w / h:",
+        geoT: "h (3D):",
+        geoAreaLbl: "Area / Surface Area",
+        geoPerimLbl: "Perimeter",
+        geoVolLbl: "Volume (π≈3.14)",
         certHeading: "Achievement Certificate",
         nameLabel: "Learner Name",
         namePlaceholder: "Enter child's name",
@@ -566,14 +674,14 @@
         actCleared: "Cleared storage & history",
         printPdf: "Print / Save PDF",
         downloadJpg: "Download JPG",
-        storageNote: "Progress reflects completed work, age-specific bank, math lab, history + IP, Clear Storage.",
+        storageNote: "Progress reflects completed work, age + 8+ geometry bank, labs, history + IP, Clear Storage.",
         needName: "Enter a learner name before exporting the certificate.",
         cleared: "Local storage & history cleared.",
         unnamed: "Learner",
-        certTitle: "Certificate of Arithmetic Achievement",
+        certTitle: "Certificate of Math Achievement",
         presented: "Awarded to",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
-          `For arithmetic practice (Ages ${age}, ${levelLabel}), completed ${attempted} attempts (${uniqueSolved} unique solved, ${acc}% accuracy) with ${stars} stars. Last action: ${lastAction}.`,
+          `For math practice (Age ${age}, ${levelLabel}), completed ${attempted} attempts (${uniqueSolved} unique solved, ${acc}% accuracy) with ${stars} stars. Last action: ${lastAction}.`,
         certDate: (date, ip) => `Date: ${date} · IP: ${ip}`,
         historyTitle: "Attempt History",
         closeBtn: "Close",
@@ -584,7 +692,9 @@
       es: {
         htmlLang: "es",
         title: "Estudio Matemático Brotes",
-        subtitle: "Aritmética · Lab · Por Edad · Historial e IP",
+        subtitle: "Aritmética · Figuras y Cuerpos (8+) · Lab · Historial e IP",
+        modeArith: "Modo: Aritmética",
+        modeGeo: "Modo: Figuras y Cuerpos",
         historyBtn: (n) => `Historial (${n})`,
         clear: "Borrar almacenamiento",
         levelEasy: "Fácil",
@@ -596,10 +706,30 @@
         streak: "Racha",
         timer: "Sprint",
         opNames: { add: "Suma (+)", sub: "Resta (−)", mul: "Multiplicación (×)", div: "División (÷)" },
+        geoNames: {
+          rectArea: "Área del rectángulo",
+          rectPerim: "Perímetro del rectángulo",
+          triArea: "Área del triángulo",
+          boxVol: "Volumen del prisma",
+          cubeVol: "Volumen del cubo",
+          cubeSurf: "Área total del cubo",
+          cylVol: "Volumen del cilindro (π≈3)"
+        },
+        shapeLabels: {
+          rect: "Rectángulo (2D)",
+          tri: "Triángulo (2D)",
+          circle: "Círculo (2D)",
+          box: "Prisma (3D)",
+          cube: "Cubo (3D)",
+          cylinder: "Cilindro (3D)"
+        },
         questionPrompt: (idx, a, sym, b) => `Pregunta ${idx}/20: ¿Cuánto es ${a} ${sym} ${b}?`,
+        geoPrompt: (idx, label, dims) => `Pregunta ${idx}/20: Calcula ${label} con ${dims}.`,
         visualSub: "Apoyo visual de objetos (hasta 24 iconos)",
+        geoSub: "Figuras 2D y cuerpos 3D (8+ geometría)",
         hintBtn: "Pista",
         hintText: (q) => `Aprende: ${q.a} ${OP_SYM[q.op]} ${q.b}.`,
+        geoHint: (q) => `Fórmula: ${q.formula}.`,
         gameToggleStart: "Iniciar",
         gameToggleStop: "Detener",
         resumeBtn: "Continuar",
@@ -612,9 +742,10 @@
         resumedMsg: "Sesión reanudada.",
         tabLearn: "1. Aprender",
         tabPlay: "2. Jugar",
-        tabExplore: "3. Laboratorio",
+        tabExplore: "3. Lab Números",
+        tabGeoLab: "4. Lab Geometría",
         learnTitle: "Estrategias por edad",
-        learnDesc: "2–3 contar; 4–5 comparar; 6–8 multiplicar y dividir.",
+        learnDesc: "2–3 contar; 4–5 grupos; 6–8 multiplicar/dividir; 8+ figuras 2D y cuerpos 3D.",
         playTitle: "Reto de 60 segundos",
         playDesc: "Responde rápido antes de que termine el tiempo.",
         startSprint: "Iniciar 60s",
@@ -625,6 +756,13 @@
         onesLabel: "Unidades",
         newPattern: "Nuevo patrón",
         simTitle: "Simulador de bloques (+, −, ×)",
+        geoLabTitle: "Calculadora 2D y 3D (8+)",
+        geoP: "l / base / r:",
+        geoL: "a / h:",
+        geoT: "h (3D):",
+        geoAreaLbl: "Área / Superficie",
+        geoPerimLbl: "Perímetro",
+        geoVolLbl: "Volumen (π≈3.14)",
         certHeading: "Certificado de Logro",
         nameLabel: "Nombre del estudiante",
         namePlaceholder: "Ingrese el nombre",
@@ -637,11 +775,11 @@
         actCleared: "Almacenamiento e historial borrados",
         printPdf: "Imprimir / Guardar PDF",
         downloadJpg: "Descargar JPG",
-        storageNote: "Avance según lo realizado, preguntas por edad, lab, historial e IP.",
+        storageNote: "Avance real, edad + 8+ geometría, labs, historial e IP.",
         needName: "Ingrese el nombre antes de exportar.",
         cleared: "Almacenamiento e historial eliminados.",
         unnamed: "Estudiante",
-        certTitle: "Certificado de Logro en Aritmética",
+        certTitle: "Certificado de Logro Matemático",
         presented: "Otorgado a",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
           `Por su práctica (${age}, ${levelLabel}), ${attempted} intentos (${uniqueSolved} únicas, ${acc}% precisión), ${stars} estrellas. Última acción: ${lastAction}.`,
@@ -655,7 +793,9 @@
       zh: {
         htmlLang: "zh-CN",
         title: "萌芽数学启蒙工作室",
-        subtitle: "四则运算 · 数学实验室 · 分龄题库 · 历史与IP",
+        subtitle: "四则运算 · 平面与立体图形 (8+) · 实验室 · 历史与IP",
+        modeArith: "模式：四则运算",
+        modeGeo: "模式：图形与立体",
         historyBtn: (n) => `历史 (${n})`,
         clear: "清除存储",
         levelEasy: "简单",
@@ -667,10 +807,30 @@
         streak: "连续答对",
         timer: "冲刺",
         opNames: { add: "加法 (+)", sub: "减法 (−)", mul: "乘法 (×)", div: "除法 (÷)" },
+        geoNames: {
+          rectArea: "长方形面积",
+          rectPerim: "长方形周长",
+          triArea: "三角形面积",
+          boxVol: "长方体体积",
+          cubeVol: "正方体体积",
+          cubeSurf: "正方体表面积",
+          cylVol: "圆柱体积 (π≈3)"
+        },
+        shapeLabels: {
+          rect: "长方形 (2D)",
+          tri: "三角形 (2D)",
+          circle: "圆形 (2D)",
+          box: "长方体 (3D)",
+          cube: "正方体 (3D)",
+          cylinder: "圆柱 (3D)"
+        },
         questionPrompt: (idx, a, sym, b) => `第 ${idx}/20 题：${a} ${sym} ${b} 等于多少？`,
+        geoPrompt: (idx, label, dims) => `第 ${idx}/20 题：计算${label}（${dims}）。`,
         visualSub: "实物图示辅助（最多显示 24 个图标）",
+        geoSub: "平面图形与立体图形图示（8+ 几何与测量）",
         hintBtn: "解题提示",
         hintText: (q) => `提示：${q.a} ${OP_SYM[q.op]} ${q.b}。`,
+        geoHint: (q) => `公式：${q.formula}。`,
         gameToggleStart: "开始冲刺",
         gameToggleStop: "停止",
         resumeBtn: "继续",
@@ -678,14 +838,15 @@
         prevBtn: "上一题",
         nextBtn: "下一题",
         ok: "回答正确！已记录到历史。",
-        err: "再观察一下分组，重新作答。",
+        err: "再观察一下图示，重新作答。",
         stoppedMsg: "已停止练习。",
         resumedMsg: "已继续练习。",
         tabLearn: "1. 学习",
         tabPlay: "2. 游玩",
-        tabExplore: "3. 数学实验室",
+        tabExplore: "3. 数字实验室",
+        tabGeoLab: "4. 图形实验室",
         learnTitle: "分龄学习策略",
-        learnDesc: "2–3岁数数；4–5岁分组；6–8岁乘除与数位。",
+        learnDesc: "2–3岁数数；4–5岁分组；6–8岁乘除与数位；8+ 平面图形、立体图形、面积、周长与体积。",
         playTitle: "60秒极速挑战",
         playDesc: "在倒计时结束前尽可能多地作答。",
         startSprint: "开始 60秒挑战",
@@ -696,6 +857,13 @@
         onesLabel: "个位",
         newPattern: "新规律",
         simTitle: "积木与分组模拟器 (+, −, ×)",
+        geoLabTitle: "平面与立体图形计算器 (8+)",
+        geoP: "长/底/半径:",
+        geoL: "宽/高:",
+        geoT: "高(3D):",
+        geoAreaLbl: "面积 / 表面积",
+        geoPerimLbl: "周长",
+        geoVolLbl: "体积 (π≈3.14)",
         certHeading: "学习成就证书",
         nameLabel: "学员姓名",
         namePlaceholder: "请输入孩子姓名",
@@ -708,11 +876,11 @@
         actCleared: "已清除存储与历史",
         printPdf: "打印 / 保存 PDF",
         downloadJpg: "下载 JPG",
-        storageNote: "按实际完成统计、分龄题库、实验室、历史与IP、清除存储。",
+        storageNote: "按实际完成统计、分龄 + 8+ 几何题库、实验室、历史与IP、清除存储。",
         needName: "导出证书前请先输入学员姓名。",
         cleared: "本地存储与历史已清除。",
         unnamed: "未命名学员",
-        certTitle: "四则运算成就证书",
+        certTitle: "数学成就证书",
         presented: "兹授予",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
           `表彰在练习（${age}岁，${levelLabel}）中完成 ${attempted} 次作答（${uniqueSolved} 题完成，准确率 ${acc}%），获得 ${stars} 颗星星。最近操作：${lastAction}。`,
@@ -726,13 +894,10 @@
     };
 
     function buildAgeQuestionBank() {
-      const ages = ["2-3", "4-5", "6-8"];
-      const levels = ["easy", "medium", "hard"];
       const bank = {};
-
-      ages.forEach((age, aIdx) => {
+      AGES.forEach((age, aIdx) => {
         bank[age] = {};
-        levels.forEach((level, lIdx) => {
+        LEVELS.forEach((level, lIdx) => {
           const list = [];
           for (let i = 0; i < QUESTIONS_PER_LEVEL; i++) {
             const k = Math.floor(i / 4) + 1;
@@ -751,21 +916,27 @@
               if (op === "sub") { b = (i % 3) + 1; a = b + k * 2 + 2; answer = a - b; }
               if (op === "mul") { a = Math.min(5, k + (level === "hard" ? 1 : 0)); b = level === "easy" ? 2 : 3; answer = a * b; }
               if (op === "div") { b = 2; answer = Math.min(5, k + 1); a = b * answer; }
-            } else {
+            } else if (age === "6-8") {
               const scale = level === "easy" ? 1 : level === "medium" ? 2 : 3;
               if (op === "add") { a = k * 6 * scale + 5; b = k * 4 * scale + 3; answer = a + b; }
               if (op === "sub") { b = k * 4 * scale + 2; a = b + k * 7 * scale + 5; answer = a - b; }
               if (op === "mul") { a = k + 3 * scale; b = (i % 2 === 0) ? 5 : 7; answer = a * b; }
               if (op === "div") { b = (i % 2 === 0) ? 4 : 6; answer = k + 2 * scale; a = b * answer; }
+            } else {
+              const scale = level === "easy" ? 2 : level === "medium" ? 4 : 6;
+              if (op === "add") { a = k * 15 * scale + 12; b = k * 11 * scale + 8; answer = a + b; }
+              if (op === "sub") { b = k * 9 * scale + 7; a = b + k * 14 * scale + 10; answer = a - b; }
+              if (op === "mul") { a = k * 3 + scale * 2; b = (i % 2 === 0) ? 12 : 15; answer = a * b; }
+              if (op === "div") { b = (i % 2 === 0) ? 8 : 12; answer = k * 2 + scale * 3; a = b * answer; }
             }
 
             const distractors = new Set([answer]);
-            for (const off of [1, -1, 2, -2, 3, 5]) {
+            for (const off of [1, -1, 2, -2, 4, 6, 10]) {
               if (distractors.size >= 4) break;
               const cand = answer + off;
               if (cand >= 0 && cand !== answer) distractors.add(cand);
             }
-            while (distractors.size < 4) distractors.add(answer + distractors.size + 4);
+            while (distractors.size < 4) distractors.add(answer + distractors.size * 3 + 5);
 
             const options = Array.from(distractors).sort((x, y) => {
               const hx = (x * 37 + i * 13 + lIdx * 7 + aIdx * 5) % 11;
@@ -774,7 +945,7 @@
             });
 
             list.push({
-              id: `${age}-${level}-${i + 1}`,
+              id: `arith-${age}-${level}-${i + 1}`,
               index: i + 1,
               age,
               level,
@@ -792,11 +963,94 @@
       return bank;
     }
 
+    function buildGeoBank() {
+      const bank = {};
+      LEVELS.forEach((level, lIdx) => {
+        const list = [];
+        const mult = level === "easy" ? 1 : level === "medium" ? 2 : 3;
+        for (let i = 0; i < QUESTIONS_PER_LEVEL; i++) {
+          const k = (i % 5) + 1;
+          const kindIdx = i % 7;
+          let kind = "rectArea", shape = "rect", dimsText = "", formula = "", answer = 1;
+
+          if (kindIdx === 0) {
+            const p = (k + 2) * mult, l = (k + 1) * mult;
+            kind = "rectArea"; shape = "rect";
+            dimsText = `p=${p}, l=${l}`; formula = "p × l"; answer = p * l;
+          } else if (kindIdx === 1) {
+            const p = (k + 3) * mult, l = (k + 1) * mult;
+            kind = "rectPerim"; shape = "rect";
+            dimsText = `p=${p}, l=${l}`; formula = "2 × (p + l)"; answer = 2 * (p + l);
+          } else if (kindIdx === 2) {
+            const a = (k + 2) * 2 * mult, h = (k + 1) * mult;
+            kind = "triArea"; shape = "tri";
+            dimsText = `a=${a}, t=${h}`; formula = "½ × a × t"; answer = (a * h) / 2;
+          } else if (kindIdx === 3) {
+            const p = (k + 2) * mult, l = (k + 1) * mult, t = k * mult + 1;
+            kind = "boxVol"; shape = "box";
+            dimsText = `p=${p}, l=${l}, t=${t}`; formula = "p × l × t"; answer = p * l * t;
+          } else if (kindIdx === 4) {
+            const s = (k + 1) * mult;
+            kind = "cubeVol"; shape = "cube";
+            dimsText = `s=${s}`; formula = "s³"; answer = s * s * s;
+          } else if (kindIdx === 5) {
+            const s = (k + 1) * mult;
+            kind = "cubeSurf"; shape = "cube";
+            dimsText = `s=${s}`; formula = "6 × s²"; answer = 6 * s * s;
+          } else {
+            const r = k * mult, t = (k + 2) * mult;
+            kind = "cylVol"; shape = "cylinder";
+            dimsText = `r=${r}, t=${t}`; formula = "π × r² × t (π≈3)"; answer = 3 * r * r * t;
+          }
+
+          const distractors = new Set([answer]);
+          for (const off of [2, -2, 6, 12, 18, -4, 24]) {
+            if (distractors.size >= 4) break;
+            const cand = answer + off;
+            if (cand > 0 && cand !== answer) distractors.add(cand);
+          }
+          while (distractors.size < 4) distractors.add(answer + distractors.size * 8 + 4);
+
+          const options = Array.from(distractors).sort((x, y) => {
+            const hx = (x * 29 + i * 11 + lIdx * 5) % 11;
+            const hy = (y * 29 + i * 11 + lIdx * 5) % 11;
+            return hx - hy || x - y;
+          });
+
+          list.push({
+            id: `geo-8+-${level}-${i + 1}`,
+            index: i + 1,
+            age: "8+",
+            level,
+            kind,
+            shape,
+            dimsText,
+            formula,
+            answer,
+            options
+          });
+        }
+        bank[level] = list;
+      });
+      return bank;
+    }
+
     const BANK = buildAgeQuestionBank();
+    const GEO_BANK = buildGeoBank();
+
+    function createIndexMap(val = 0) {
+      return {
+        "2-3": { easy: val, medium: val, hard: val },
+        "4-5": { easy: val, medium: val, hard: val },
+        "6-8": { easy: val, medium: val, hard: val },
+        "8+": { easy: val, medium: val, hard: val }
+      };
+    }
 
     function defaultState() {
       return {
         lang: "id",
+        mode: "arith",
         level: "easy",
         age: "2-3",
         name: "",
@@ -804,11 +1058,8 @@
         streak: 0,
         bestSprint: 0,
         ip: "lokal/offline",
-        currentIndex: {
-          "2-3": { easy: 0, medium: 0, hard: 0 },
-          "4-5": { easy: 0, medium: 0, hard: 0 },
-          "6-8": { easy: 0, medium: 0, hard: 0 }
-        },
+        currentIndex: createIndexMap(0),
+        geoIndex: { easy: 0, medium: 0, hard: 0 },
         solvedIds: [],
         history: [],
         lastAction: null
@@ -823,13 +1074,14 @@
         const def = defaultState();
         const merged = { ...def, ...parsed };
         if (!I18N[merged.lang]) merged.lang = "id";
-        if (!["easy", "medium", "hard"].includes(merged.level)) merged.level = "easy";
-        if (!["2-3", "4-5", "6-8"].includes(merged.age)) merged.age = "2-3";
-        merged.currentIndex = {
-          "2-3": { ...def.currentIndex["2-3"], ...(parsed.currentIndex?.["2-3"] || {}) },
-          "4-5": { ...def.currentIndex["4-5"], ...(parsed.currentIndex?.["4-5"] || {}) },
-          "6-8": { ...def.currentIndex["6-8"], ...(parsed.currentIndex?.["6-8"] || {}) }
-        };
+        if (!["arith", "geo"].includes(merged.mode)) merged.mode = "arith";
+        if (!LEVELS.includes(merged.level)) merged.level = "easy";
+        if (!AGES.includes(merged.age)) merged.age = "2-3";
+        const idxDef = createIndexMap(0);
+        AGES.forEach((a) => {
+          merged.currentIndex[a] = { ...idxDef[a], ...(parsed.currentIndex?.[a] || {}) };
+        });
+        merged.geoIndex = { ...def.geoIndex, ...(parsed.geoIndex || {}) };
         merged.solvedIds = Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [];
         merged.history = Array.isArray(parsed.history) ? parsed.history : [];
         return merged;
@@ -851,6 +1103,7 @@
       titleText: document.getElementById("titleText"),
       subtitleText: document.getElementById("subtitleText"),
       langSelect: document.getElementById("langSelect"),
+      modeSelect: document.getElementById("modeSelect"),
       levelSelect: document.getElementById("levelSelect"),
       ageSelect: document.getElementById("ageSelect"),
       historyBtn: document.getElementById("historyBtn"),
@@ -866,6 +1119,7 @@
       lblTimer: document.getElementById("lblTimer"),
       valTimer: document.getElementById("valTimer"),
       levelBadge: document.getElementById("levelBadge"),
+      modeBadge: document.getElementById("modeBadge"),
       opBadge: document.getElementById("opBadge"),
       ipBadge: document.getElementById("ipBadge"),
       statusBadge: document.getElementById("statusBadge"),
@@ -883,9 +1137,11 @@
       tabLearn: document.getElementById("tabLearn"),
       tabPlay: document.getElementById("tabPlay"),
       tabExplore: document.getElementById("tabExplore"),
+      tabGeoLab: document.getElementById("tabGeoLab"),
       panelLearn: document.getElementById("panelLearn"),
       panelPlay: document.getElementById("panelPlay"),
       panelExplore: document.getElementById("panelExplore"),
+      panelGeoLab: document.getElementById("panelGeoLab"),
       learnTitle: document.getElementById("learnTitle"),
       learnDesc: document.getElementById("learnDesc"),
       playTitle: document.getElementById("playTitle"),
@@ -907,6 +1163,15 @@
       simB: document.getElementById("simB"),
       simResult: document.getElementById("simResult"),
       simVisual: document.getElementById("simVisual"),
+      geoLabTitle: document.getElementById("geoLabTitle"),
+      geoShapeSelect: document.getElementById("geoShapeSelect"),
+      geoPLabel: document.getElementById("geoPLabel"),
+      geoP: document.getElementById("geoP"),
+      geoLLabel: document.getElementById("geoLLabel"),
+      geoL: document.getElementById("geoL"),
+      geoTLabel: document.getElementById("geoTLabel"),
+      geoT: document.getElementById("geoT"),
+      geoMetricsGrid: document.getElementById("geoMetricsGrid"),
       certHeading: document.getElementById("certHeading"),
       lblName: document.getElementById("lblName"),
       learnerName: document.getElementById("learnerName"),
@@ -956,6 +1221,10 @@
       return BANK[age][level].filter((q) => state.solvedIds.includes(q.id)).length;
     }
 
+    function countGeoSolvedInLevel(level) {
+      return GEO_BANK[level].filter((q) => state.solvedIds.includes(q.id)).length;
+    }
+
     function formatLastAction(t) {
       const act = state.lastAction;
       if (!act) return t.initialAction;
@@ -969,8 +1238,46 @@
       return t.initialAction;
     }
 
-    function renderVisualObjects(q, t) {
+    function buildShapeSvg(shape) {
+      if (shape === "rect") {
+        return `<svg width="110" height="76" viewBox="0 0 110 76"><rect x="10" y="14" width="90" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/></svg>`;
+      }
+      if (shape === "tri") {
+        return `<svg width="110" height="76" viewBox="0 0 110 76"><polygon points="55,10 14,66 96,66" fill="#dcfce7" stroke="#0f9d58" stroke-width="3"/></svg>`;
+      }
+      if (shape === "circle") {
+        return `<svg width="110" height="76" viewBox="0 0 110 76"><circle cx="55" cy="38" r="28" fill="#fef3c7" stroke="#d97706" stroke-width="3"/></svg>`;
+      }
+      if (shape === "cube") {
+        return `<svg width="110" height="76" viewBox="0 0 110 76"><polygon points="30,22 76,22 92,10 46,10" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/><rect x="30" y="22" width="46" height="46" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/><polygon points="76,22 92,10 92,56 76,68" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/></svg>`;
+      }
+      if (shape === "cylinder") {
+        return `<svg width="110" height="76" viewBox="0 0 110 76"><ellipse cx="55" cy="18" rx="28" ry="9" fill="#bbf7d0" stroke="#047857" stroke-width="2.5"/><rect x="27" y="18" width="56" height="40" fill="#dcfce7" stroke="#047857" stroke-width="2.5"/><ellipse cx="55" cy="58" rx="28" ry="9" fill="#86efac" stroke="#047857" stroke-width="2.5"/></svg>`;
+      }
+      return `<svg width="110" height="76" viewBox="0 0 110 76"><polygon points="22,26 74,26 94,12 42,12" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><rect x="22" y="26" width="52" height="38" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/><polygon points="74,26 94,12 94,50 74,64" fill="#c7d2fe" stroke="#4338ca" stroke-width="2"/></svg>`;
+    }
+
+    function renderVisualObjects(q, t, isGeo) {
       els.objectsStage.innerHTML = "";
+      if (isGeo) {
+        const card = document.createElement("div");
+        card.className = "geo-card";
+        card.innerHTML = `
+          <div>${buildShapeSvg(q.shape)}</div>
+          <div class="geo-specs">
+            <div><strong>${t.shapeLabels[q.shape]}</strong></div>
+            <div>${t.geoNames[q.kind]}</div>
+            <div>${q.dimsText}</div>
+          </div>
+        `;
+        els.objectsStage.appendChild(card);
+        const note = document.createElement("div");
+        note.className = "visual-note";
+        note.textContent = t.geoSub;
+        els.objectsStage.appendChild(note);
+        return;
+      }
+
       const makeGroup = (count) => {
         const box = document.createElement("div");
         box.className = "group-box";
@@ -1009,7 +1316,7 @@
       els.tensValue.textContent = String(Math.floor(n / 10));
       els.onesValue.textContent = String(n % 10);
 
-      const step = state.age === "2-3" ? 1 : state.age === "6-8" ? patternSeed * 2 : patternSeed;
+      const step = state.age === "2-3" ? 1 : (state.age === "6-8" || state.age === "8+") ? patternSeed * 2 : patternSeed;
       const start = Math.max(1, n % 10);
       const seq = [0, 1, 2, 3, 4].map((i) => start + i * step);
       els.patternRow.innerHTML = "";
@@ -1042,6 +1349,43 @@
       }
     }
 
+    function renderGeoLab(t) {
+      const shape = els.geoShapeSelect.value;
+      const p = Math.max(1, Math.min(50, Number(els.geoP.value) || 1));
+      const l = Math.max(1, Math.min(50, Number(els.geoL.value) || 1));
+      const h = Math.max(1, Math.min(50, Number(els.geoT.value) || 1));
+
+      let area = "-", perim = "-", vol = "-";
+      if (shape === "rect") {
+        area = String(p * l);
+        perim = String(2 * (p + l));
+      } else if (shape === "tri") {
+        area = String((p * l) / 2);
+        perim = `${t.shapeLabels.tri}`;
+      } else if (shape === "circle") {
+        area = (Math.PI * p * p).toFixed(2);
+        perim = (2 * Math.PI * p).toFixed(2);
+      } else if (shape === "cube") {
+        area = String(6 * p * p);
+        perim = String(12 * p);
+        vol = String(p * p * p);
+      } else if (shape === "box") {
+        area = String(2 * (p * l + p * h + l * h));
+        perim = String(4 * (p + l + h));
+        vol = String(p * l * h);
+      } else if (shape === "cylinder") {
+        area = (2 * Math.PI * p * (p + h)).toFixed(2);
+        perim = (2 * Math.PI * p).toFixed(2);
+        vol = (Math.PI * p * p * h).toFixed(2);
+      }
+
+      els.geoMetricsGrid.innerHTML = `
+        <div class="place-box"><span>${t.geoAreaLbl}</span><strong>${area}</strong></div>
+        <div class="place-box"><span>${t.geoPerimLbl}</span><strong>${perim}</strong></div>
+        <div class="place-box"><span>${t.geoVolLbl}</span><strong>${vol}</strong></div>
+      `;
+    }
+
     function getMetrics() {
       const attempted = state.history.length;
       const correct = state.history.filter((h) => h.ok).length;
@@ -1055,11 +1399,13 @@
       const e = countSolvedInLevel(state.age, "easy");
       const med = countSolvedInLevel(state.age, "medium");
       const h = countSolvedInLevel(state.age, "hard");
+      const geoDone = countGeoSolvedInLevel("easy") + countGeoSolvedInLevel("medium") + countGeoSolvedInLevel("hard");
       els.levelSummary.innerHTML = `
         <div><span>${t.solved}</span><strong>${m.attempted} (${m.acc}%)</strong></div>
         <div><span>${t.levelEasy} (${state.age})</span><strong>${e}/20</strong></div>
         <div><span>${t.levelMedium} (${state.age})</span><strong>${med}/20</strong></div>
         <div><span>${t.levelHard} (${state.age})</span><strong>${h}/20</strong></div>
+        <div><span>${t.modeGeo}</span><strong>${geoDone}/60</strong></div>
       `;
     }
 
@@ -1113,26 +1459,39 @@
       els.historyMeta.textContent = `${t.solved}: ${state.history.length} · IP: ${state.ip}`;
     }
 
+    function getActiveQuestion() {
+      const isGeo = state.mode === "geo" && state.age === "8+";
+      if (isGeo) {
+        const list = GEO_BANK[state.level];
+        const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.geoIndex[state.level] || 0));
+        return { q: list[idx], idx, isGeo: true };
+      }
+      const list = BANK[state.age][state.level];
+      const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.currentIndex[state.age]?.[state.level] || 0));
+      return { q: list[idx], idx, isGeo: false };
+    }
+
     function render() {
       const t = I18N[state.lang] || I18N.id;
       document.documentElement.lang = t.htmlLang;
 
       els.titleText.textContent = t.title;
       els.subtitleText.textContent = t.subtitle;
+      els.modeSelect.options[0].textContent = t.modeArith;
+      els.modeSelect.options[1].textContent = t.modeGeo;
       els.historyBtn.textContent = t.historyBtn(state.history.length);
       els.clearBtn.textContent = t.clear;
       els.levelSelect.options[0].textContent = t.levelEasy;
       els.levelSelect.options[1].textContent = t.levelMedium;
       els.levelSelect.options[2].textContent = t.levelHard;
       els.langSelect.value = state.lang;
+      els.modeSelect.value = state.mode;
       els.levelSelect.value = state.level;
       els.ageSelect.value = state.age;
       els.learnerName.value = state.name;
       els.learnerName.placeholder = t.namePlaceholder;
 
-      const list = BANK[state.age][state.level];
-      const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.currentIndex[state.age]?.[state.level] || 0));
-      const q = list[idx];
+      const { q, idx, isGeo } = getActiveQuestion();
       const m = getMetrics();
 
       els.lblProgress.textContent = t.progress;
@@ -1147,20 +1506,23 @@
       els.valTimer.textContent = `${sprintLeft}s`;
 
       els.levelBadge.textContent = `${levelLabel(state.level, t)} · ${state.age}`;
-      els.opBadge.textContent = t.opNames[q.op];
+      els.modeBadge.textContent = isGeo ? t.modeGeo : t.modeArith;
+      els.opBadge.textContent = isGeo ? t.geoNames[q.kind] : t.opNames[q.op];
       els.ipBadge.textContent = `IP: ${state.ip}`;
       els.statusBadge.style.display = isStopped ? "inline-block" : "none";
       els.statusBadge.textContent = t.stoppedBadge;
 
       els.hintBtn.textContent = t.hintBtn;
-      els.hintBox.textContent = t.hintText(q, state.age);
+      els.hintBox.textContent = isGeo ? t.geoHint({ ...q, label: t.geoNames[q.kind] }) : t.hintText(q, state.age);
       els.gameToggleBtn.textContent = sprintActive ? t.gameToggleStop : t.gameToggleStart;
       els.stopBtn.textContent = t.gameToggleStop;
       els.resumeBtn.textContent = t.resumeBtn;
       els.resumeBtn.disabled = !isStopped;
 
-      els.promptText.textContent = t.questionPrompt(q.index, q.a, OP_SYM[q.op], q.b);
-      renderVisualObjects(q, t);
+      els.promptText.textContent = isGeo
+        ? t.geoPrompt(q.index, t.geoNames[q.kind], q.dimsText)
+        : t.questionPrompt(q.index, q.a, OP_SYM[q.op], q.b);
+      renderVisualObjects(q, t, isGeo);
 
       els.choicesGrid.innerHTML = "";
       q.options.forEach((opt) => {
@@ -1171,7 +1533,7 @@
         btn.disabled = isStopped;
         if (state.solvedIds.includes(q.id) && opt === q.answer) btn.classList.add("correct");
         else if (lastAttempt && lastAttempt.id === q.id && lastAttempt.chosen === opt && !lastAttempt.ok) btn.classList.add("wrong");
-        btn.addEventListener("click", () => handleAnswer(q, opt));
+        btn.addEventListener("click", () => handleAnswer(q, opt, isGeo));
         els.choicesGrid.appendChild(btn);
       });
 
@@ -1183,6 +1545,7 @@
       els.tabLearn.textContent = t.tabLearn;
       els.tabPlay.textContent = t.tabPlay;
       els.tabExplore.textContent = t.tabExplore;
+      els.tabGeoLab.textContent = t.tabGeoLab;
       els.learnTitle.textContent = t.learnTitle;
       els.learnDesc.textContent = t.learnDesc;
       els.playTitle.textContent = t.playTitle;
@@ -1196,6 +1559,18 @@
       els.newPatternBtn.textContent = t.newPattern;
       els.simTitle.textContent = t.simTitle;
       renderExplore(t);
+
+      els.geoLabTitle.textContent = t.geoLabTitle;
+      els.geoShapeSelect.options[0].textContent = t.shapeLabels.rect;
+      els.geoShapeSelect.options[1].textContent = t.shapeLabels.tri;
+      els.geoShapeSelect.options[2].textContent = t.shapeLabels.circle;
+      els.geoShapeSelect.options[3].textContent = t.shapeLabels.box;
+      els.geoShapeSelect.options[4].textContent = t.shapeLabels.cube;
+      els.geoShapeSelect.options[5].textContent = t.shapeLabels.cylinder;
+      els.geoPLabel.textContent = t.geoP;
+      els.geoLLabel.textContent = t.geoL;
+      els.geoTLabel.textContent = t.geoT;
+      renderGeoLab(t);
 
       els.certHeading.textContent = t.certHeading;
       els.lblName.textContent = t.nameLabel;
@@ -1221,14 +1596,14 @@
 
     function stopSession(fromSprintTimeout = false) {
       const t = I18N[state.lang] || I18N.id;
-      const idx = (state.currentIndex[state.age]?.[state.level] || 0) + 1;
+      const { idx } = getActiveQuestion();
       clearInterval(sprintTimer);
       sprintTimer = null;
       if (sprintActive) {
         state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
-        state.lastAction = { type: "sprintEnd", level: state.level, index: idx, score: sprintScore };
+        state.lastAction = { type: "sprintEnd", level: state.level, index: idx + 1, score: sprintScore };
       } else if (!fromSprintTimeout) {
-        state.lastAction = { type: "stop", level: state.level, index: idx };
+        state.lastAction = { type: "stop", level: state.level, index: idx + 1 };
       }
       sprintActive = false;
       isStopped = true;
@@ -1251,7 +1626,7 @@
       render();
     }
 
-    function handleAnswer(q, chosen) {
+    function handleAnswer(q, chosen, isGeo) {
       if (isStopped) return;
       const ok = chosen === q.answer;
       lastAttempt = { id: q.id, chosen, ok };
@@ -1265,18 +1640,20 @@
         if (sprintActive) {
           sprintScore += 1;
           state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
-          state.currentIndex[state.age][state.level] = (state.currentIndex[state.age][state.level] + 1) % QUESTIONS_PER_LEVEL;
+          if (isGeo) state.geoIndex[state.level] = (state.geoIndex[state.level] + 1) % QUESTIONS_PER_LEVEL;
+          else state.currentIndex[state.age][state.level] = (state.currentIndex[state.age][state.level] + 1) % QUESTIONS_PER_LEVEL;
         }
       } else {
         state.streak = 0;
       }
 
+      const t = I18N[state.lang] || I18N.id;
       state.history.push({
         time: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID"),
-        name: state.name.trim() || (I18N[state.lang] || I18N.id).unnamed,
+        name: state.name.trim() || t.unnamed,
         age: state.age,
         level: state.level,
-        question: `${q.a} ${OP_SYM[q.op]} ${q.b}`,
+        question: isGeo ? `${t.geoNames[q.kind]} (${q.dimsText})` : `${q.a} ${OP_SYM[q.op]} ${q.b}`,
         chosen,
         ok,
         ip: state.ip
@@ -1364,16 +1741,30 @@
     }
 
     function setTab(which) {
-      [els.tabLearn, els.tabPlay, els.tabExplore].forEach((b) => b.classList.remove("active"));
-      [els.panelLearn, els.panelPlay, els.panelExplore].forEach((p) => p.classList.remove("active"));
+      [els.tabLearn, els.tabPlay, els.tabExplore, els.tabGeoLab].forEach((b) => b.classList.remove("active"));
+      [els.panelLearn, els.panelPlay, els.panelExplore, els.panelGeoLab].forEach((p) => p.classList.remove("active"));
       if (which === "learn") { els.tabLearn.classList.add("active"); els.panelLearn.classList.add("active"); }
       if (which === "play") { els.tabPlay.classList.add("active"); els.panelPlay.classList.add("active"); }
       if (which === "explore") { els.tabExplore.classList.add("active"); els.panelExplore.classList.add("active"); }
+      if (which === "geo") { els.tabGeoLab.classList.add("active"); els.panelGeoLab.classList.add("active"); }
     }
 
     els.langSelect.addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
+    els.modeSelect.addEventListener("change", (e) => {
+      state.mode = e.target.value;
+      if (state.mode === "geo") state.age = "8+";
+      lastAttempt = null;
+      saveState();
+      render();
+    });
     els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; lastAttempt = null; saveState(); render(); });
-    els.ageSelect.addEventListener("change", (e) => { state.age = e.target.value; lastAttempt = null; saveState(); render(); });
+    els.ageSelect.addEventListener("change", (e) => {
+      state.age = e.target.value;
+      if (state.age === "8+" && state.mode === "geo") setTab("geo");
+      lastAttempt = null;
+      saveState();
+      render();
+    });
     els.learnerName.addEventListener("input", (e) => { state.name = e.target.value; saveState(); syncPrintCertificate(); });
 
     els.hintBtn.addEventListener("click", () => els.hintBox.classList.toggle("open"));
@@ -1384,7 +1775,8 @@
     els.resumeBtn.addEventListener("click", () => {
       const t = I18N[state.lang] || I18N.id;
       isStopped = false;
-      state.lastAction = { type: "resume", level: state.level, index: (state.currentIndex[state.age]?.[state.level] || 0) + 1 };
+      const { idx } = getActiveQuestion();
+      state.lastAction = { type: "resume", level: state.level, index: idx + 1 };
       saveState();
       render();
       els.feedbackText.textContent = t.resumedMsg;
@@ -1392,20 +1784,28 @@
     });
 
     els.prevBtn.addEventListener("click", () => {
-      state.currentIndex[state.age][state.level] = Math.max(0, (state.currentIndex[state.age][state.level] || 0) - 1);
+      const { isGeo } = getActiveQuestion();
+      if (isGeo) state.geoIndex[state.level] = Math.max(0, (state.geoIndex[state.level] || 0) - 1);
+      else state.currentIndex[state.age][state.level] = Math.max(0, (state.currentIndex[state.age][state.level] || 0) - 1);
       lastAttempt = null; saveState(); render();
     });
 
     els.nextBtn.addEventListener("click", () => {
-      state.currentIndex[state.age][state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.age][state.level] || 0) + 1);
+      const { isGeo } = getActiveQuestion();
+      if (isGeo) state.geoIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.geoIndex[state.level] || 0) + 1);
+      else state.currentIndex[state.age][state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.age][state.level] || 0) + 1);
       lastAttempt = null; saveState(); render();
     });
 
     els.tabLearn.addEventListener("click", () => setTab("learn"));
     els.tabPlay.addEventListener("click", () => setTab("play"));
     els.tabExplore.addEventListener("click", () => setTab("explore"));
+    els.tabGeoLab.addEventListener("click", () => setTab("geo"));
+
     ["exploreNum", "simA", "simOp", "simB"].forEach((id) => document.getElementById(id).addEventListener("input", () => renderExplore(I18N[state.lang] || I18N.id)));
     els.newPatternBtn.addEventListener("click", () => { patternSeed = (patternSeed % 5) + 1; renderExplore(I18N[state.lang] || I18N.id); });
+
+    ["geoShapeSelect", "geoP", "geoL", "geoT"].forEach((id) => document.getElementById(id).addEventListener("input", () => renderGeoLab(I18N[state.lang] || I18N.id)));
 
     els.historyBtn.addEventListener("click", () => { renderHistoryModal(); els.historyModal.classList.add("open"); });
     els.closeHistoryBtn.addEventListener("click", () => els.historyModal.classList.remove("open"));

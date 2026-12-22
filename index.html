@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Matematika Tunas Muda | Arithmetic Studio</title>
+  <title>Studio Matematika Tunas Muda</title>
   <style>
     :root {
       --bg: #f6f8fc;
@@ -17,472 +17,157 @@
       --border: #dce3f0;
       --radius: 18px;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
     }
-
-    .app {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
+    .app { max-width: 1140px; margin: 0 auto; padding: 16px; }
+    .topbar, .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 20px;
+      padding: 18px 20px;
       margin-bottom: 16px;
     }
-
-    .brand h1 {
-      margin: 0;
-      font-size: clamp(1.15rem, 2.4vw, 1.55rem);
-      font-weight: 700;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .brand h1 { margin: 0; font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, button {
       font: inherit;
       border-radius: 12px;
       border: 1px solid var(--border);
-      padding: 10px 14px;
-      min-height: 44px;
-    }
-
-    input {
+      padding: 9px 13px;
+      min-height: 42px;
       background: #fff;
       color: var(--ink);
-      min-width: 190px;
     }
+    button { cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.success { background: var(--success); border-color: var(--success); color: #fff; }
+    button.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    button.danger { background: #fff5f5; border-color: #fecaca; color: #b91c1c; }
 
-    button {
-      cursor: pointer;
-      background: var(--surface);
-      color: var(--ink);
-      font-weight: 600;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 1.55fr 0.95fr; } }
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: var(--primary-soft); border-radius: 14px; padding: 10px; text-align: center; }
+    .stat .label { font-size: 0.75rem; color: var(--muted); }
+    .stat .value { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
 
-    button:active:not(:disabled) { transform: scale(0.98); }
+    .toolbar-row, .nav-row, .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .nav-row { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; }
+    .badge { background: #eef2ff; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+    .badge.stopped { background: #fef3c7; color: #92400e; }
 
-    button.primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    button.success {
-      background: var(--success);
-      border-color: var(--success);
-      color: #fff;
-    }
-
-    button.warn {
-      background: #fffbeb;
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-
-    button.danger {
-      background: #fff5f5;
-      border-color: #fecaca;
-      color: #b91c1c;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 880px) {
-      .grid { grid-template-columns: 1.55fr 0.9fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 720px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .stat {
-      background: var(--primary-soft);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .stat .label { font-size: 0.76rem; color: var(--muted); }
-    .stat .value { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
-
-    .toolbar-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .question-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      background: #eef2ff;
-      color: #1d4ed8;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .badge.stopped {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .prompt {
-      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
-      font-weight: 700;
-      margin: 0 0 14px;
-      text-align: center;
-    }
-
+    .prompt { font-size: clamp(1.15rem, 2.4vw, 1.45rem); font-weight: 700; text-align: center; margin: 12px 0; }
     .objects-stage {
-      min-height: 150px;
-      background: #f8faff;
-      border: 2px dashed var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
+      min-height: 140px; background: #f8faff; border: 2px dashed var(--border);
+      border-radius: 16px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: center; margin-bottom: 12px;
     }
+    .group-box { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 12px; background: #fff; border: 1px solid #cbd5e1; }
+    .group-sep { font-size: 1.5rem; font-weight: 800; color: var(--primary); padding: 0 4px; }
+    .token { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 1.3rem; background: #f1f5f9; }
+    .visual-note { width: 100%; text-align: center; font-size: 0.82rem; color: var(--muted); }
 
-    .group-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      max-width: 100%;
-    }
-
-    .group-sep {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--primary);
-      padding: 0 4px;
-      align-self: center;
-    }
-
-    .token {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 1.4rem;
-      background: #f1f5f9;
-      border: 1.5px solid #cbd5e1;
-      user-select: none;
-    }
-
-    .visual-note {
-      width: 100%;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .hint-box {
-      display: none;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.92rem;
-    }
-
+    .hint-box { display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
     .hint-box.open { display: block; }
 
-    .choices {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
+    .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 560px) { .choices { grid-template-columns: repeat(4, 1fr); } }
+    .choice-btn { font-size: 1.4rem; font-weight: 800; padding: 14px 8px; background: #f8faff; }
+    .choice-btn.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .choice-btn.wrong { background: #fef3c7; border-color: #d97706; color: #92400e; }
 
-    @media (min-width: 560px) {
-      .choices { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    .choice-btn {
-      font-size: clamp(1.2rem, 3vw, 1.7rem);
-      font-weight: 800;
-      padding: 16px 10px;
-      background: #f8faff;
-    }
-
-    .choice-btn.correct {
-      background: #dcfce7;
-      border-color: #16a34a;
-      color: #166534;
-    }
-
-    .choice-btn.wrong {
-      background: #fef3c7;
-      border-color: #d97706;
-      color: #92400e;
-    }
-
-    .feedback {
-      margin-top: 14px;
-      min-height: 28px;
-      text-align: center;
-      font-weight: 700;
-    }
-
+    .feedback { min-height: 26px; text-align: center; font-weight: 700; margin-top: 12px; }
     .feedback.ok { color: var(--success); }
     .feedback.err { color: var(--warn); }
 
-    .nav-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .lab-panel {
-      display: none;
-      background: #f8faff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .lab-panel { display: none; background: #f8faff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 10px; }
     .lab-panel.active { display: block; }
 
-    .place-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 10px;
+    .lab-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .lab-visual { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; min-height: 46px; }
+    .block-ten { padding: 6px 10px; border-radius: 8px; background: #dbeafe; border: 1px solid #93c5fd; font-weight: 700; font-size: 0.85rem; }
+    .block-one { width: 28px; height: 28px; border-radius: 6px; background: #fef3c7; border: 1px solid #fcd34d; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; }
+
+    .summary-box, .action-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #f8faff; margin: 12px 0; font-size: 0.88rem; }
+    .summary-box div { display: flex; justify-content: space-between; margin: 4px 0; }
+    .cert-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Modal Histori */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
-
-    .place-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
+      width: 100%; max-width: 860px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
     }
-
-    .place-box strong { display: block; font-size: 1.5rem; color: var(--primary); }
-
-    .pattern-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 10px;
-    }
-
-    .pattern-chip {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 700;
-    }
-
-    .profile-row {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .level-summary, .action-box {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      background: #f8faff;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-    }
-
-    .level-summary div {
-      display: flex;
-      justify-content: space-between;
-      margin: 4px 0;
-    }
-
-    .cert-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 12px;
-    }
-
-    .print-cert { display: none; }
-
-    @media print {
-      body { background: #fff; }
-      .app > :not(.print-cert) { display: none !important; }
-      .print-cert {
-        display: block !important;
-        border: 10px solid #1d4ed8;
-        padding: 48px;
-        text-align: center;
-        margin: 24px auto;
-        max-width: 900px;
-        border-radius: 16px;
-      }
-      .print-cert h2 { font-size: 2.2rem; margin: 0 0 12px; color: #1d4ed8; }
-      .print-cert .name { font-size: 2.6rem; font-weight: 800; margin: 18px 0; text-decoration: underline; }
-      .print-cert .meta { font-size: 1.15rem; color: #334155; margin-top: 24px; }
-    }
+    .modal-head, .modal-foot { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .modal-foot { border-bottom: 0; border-top: 1px solid var(--border); }
+    .modal-body { padding: 14px 18px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #f8faff; position: sticky; top: 0; }
+    .tag-ok { color: var(--success); font-weight: 700; }
+    .tag-err { color: var(--warn); font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <h1 id="titleText"></h1>
-        <p id="subtitleText"></p>
+        <h1>Studio Matematika Tunas Muda</h1>
+        <p id="subtitleText">Lab Matematika · Soal Berbeda per Usia · Histori & IP</p>
       </div>
       <div class="controls">
-        <select id="langSelect" aria-label="Language">
-          <option value="id">Bahasa Indonesia (ID)</option>
-          <option value="en">English (EN)</option>
-          <option value="es">Español (ES)</option>
-          <option value="zh">简体中文 (ZH)</option>
+        <select id="ageSelect" aria-label="Kelompok Umur">
+          <option value="2-3">Usia 2–3</option>
+          <option value="4-5">Usia 4–5</option>
+          <option value="6-8">Usia 6–8</option>
         </select>
-        <select id="levelSelect" aria-label="Difficulty Level">
-          <option value="easy"></option>
-          <option value="medium"></option>
-          <option value="hard"></option>
+        <select id="levelSelect" aria-label="Level">
+          <option value="easy">Mudah</option>
+          <option value="medium">Agak Susah</option>
+          <option value="hard">Sulit</option>
         </select>
-        <select id="ageSelect" aria-label="Age Group">
-          <option value="2-3">2–3</option>
-          <option value="4-5">4–5</option>
-          <option value="6-8">6–8</option>
-        </select>
-        <button id="clearBtn" class="danger" type="button"></button>
+        <button id="historyBtn" type="button">Histori (<span id="historyCount">0</span>)</button>
+        <button id="clearBtn" class="danger" type="button">Clear Storage</button>
       </div>
     </header>
 
     <main class="grid">
       <div>
-        <section class="card" aria-label="Arithmetic Exercises">
+        <section class="card">
           <div class="stats">
-            <div class="stat">
-              <div class="label" id="lblProgress"></div>
-              <div class="value" id="valProgress">1/20</div>
-            </div>
-            <div class="stat">
-              <div class="label" id="lblStars"></div>
-              <div class="value" id="valStars">0</div>
-            </div>
-            <div class="stat">
-              <div class="label" id="lblSolved"></div>
-              <div class="value" id="valSolved">0</div>
-            </div>
-            <div class="stat">
-              <div class="label" id="lblStreak"></div>
-              <div class="value" id="valStreak">0</div>
-            </div>
-            <div class="stat">
-              <div class="label" id="lblTimer"></div>
-              <div class="value" id="valTimer">60s</div>
-            </div>
+            <div class="stat"><div class="label">Soal</div><div class="value" id="valProgress">1/12</div></div>
+            <div class="stat"><div class="label">Bintang</div><div class="value" id="valStars">0</div></div>
+            <div class="stat"><div class="label">Dikerjakan</div><div class="value" id="valAttempted">0</div></div>
+            <div class="stat"><div class="label">Benar</div><div class="value" id="valCorrect">0</div></div>
+            <div class="stat"><div class="label">IP</div><div class="value" id="valIp" style="font-size:0.85rem;">...</div></div>
           </div>
 
           <div class="toolbar-row">
-            <div class="question-meta">
-              <span class="badge" id="levelBadge"></span>
-              <span id="opBadge"></span>
-              <span class="badge stopped" id="statusBadge" style="display:none;"></span>
+            <div class="controls">
+              <span class="badge" id="ageBadge"></span>
+              <span class="badge" id="opBadge"></span>
+              <span class="badge stopped" id="statusBadge" style="display:none;">Dihentikan</span>
             </div>
             <div class="controls">
-              <button id="hintBtn" type="button"></button>
-              <button id="gameToggleBtn" class="primary" type="button"></button>
-              <button id="stopBtn" class="warn" type="button"></button>
+              <button id="hintBtn" type="button">Petunjuk</button>
+              <button id="stopBtn" class="warn" type="button">Berhenti</button>
+              <button id="resumeBtn" type="button" disabled>Lanjutkan</button>
             </div>
           </div>
 
@@ -493,427 +178,177 @@
           <div class="feedback" id="feedbackText"></div>
 
           <div class="nav-row">
-            <button id="prevBtn" type="button"></button>
-            <button id="resumeBtn" type="button"></button>
-            <button id="nextBtn" class="primary" type="button"></button>
+            <button id="prevBtn" type="button">Sebelumnya</button>
+            <button id="nextUnfinishedBtn" type="button">Soal Berikutnya</button>
+            <button id="nextBtn" class="primary" type="button">Lanjut</button>
           </div>
         </section>
 
-        <section class="card" aria-label="Math Exploration Features">
+        <section class="card">
           <div class="tabs">
-            <button id="tabLearn" class="tab-btn active" type="button"></button>
-            <button id="tabPlay" class="tab-btn" type="button"></button>
-            <button id="tabExplore" class="tab-btn" type="button"></button>
-          </div>
-
-          <div id="panelLearn" class="lab-panel active">
-            <strong id="learnTitle"></strong>
-            <p id="learnDesc" style="margin:6px 0 0;color:var(--muted);"></p>
-          </div>
-
-          <div id="panelPlay" class="lab-panel">
-            <strong id="playTitle"></strong>
-            <p id="playDesc" style="margin:6px 0 10px;color:var(--muted);"></p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <button id="startSprintBtn" class="primary" type="button"></button>
-              <span id="sprintScoreText" style="font-weight:700;"></span>
+            <div class="controls">
+              <button id="tabLab" class="tab-btn active" type="button">Laboratorium Matematika</button>
+              <button id="tabPattern" class="tab-btn" type="button">Pola & Nilai Tempat</button>
             </div>
           </div>
 
-          <div id="panelExplore" class="lab-panel">
-            <strong id="exploreTitle"></strong>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
-              <label for="exploreNum" id="exploreNumLabel"></label>
-              <input id="exploreNum" type="number" min="0" max="99" value="24" style="min-width:96px;" />
-              <button id="newPatternBtn" type="button"></button>
+          <div id="panelLab" class="lab-panel active">
+            <strong>Simulator Blok & Kelompok Interaktif</strong>
+            <div class="lab-controls">
+              <label>A: <input id="labA" type="number" min="0" max="50" value="12" style="width:84px;"></label>
+              <select id="labOp">
+                <option value="add">+ Tambah</option>
+                <option value="sub">- Kurang</option>
+                <option value="mul">× Kelompok</option>
+              </select>
+              <label>B: <input id="labB" type="number" min="0" max="12" value="4" style="width:84px;"></label>
+              <strong id="labResult">= 16</strong>
             </div>
-            <div class="place-grid">
-              <div class="place-box">
-                <span id="tensLabel"></span>
-                <strong id="tensValue">2</strong>
-              </div>
-              <div class="place-box">
-                <span id="onesLabel"></span>
-                <strong id="onesValue">4</strong>
-              </div>
+            <div class="lab-visual" id="labVisual"></div>
+          </div>
+
+          <div id="panelPattern" class="lab-panel">
+            <strong>Nilai Tempat & Deret</strong>
+            <div class="lab-controls">
+              <label>Angka: <input id="patNum" type="number" min="0" max="99" value="26" style="width:84px;"></label>
+              <span id="patPlace">Puluhan: 2 | Satuan: 6</span>
+              <span id="patSeq" style="font-weight:700;"></span>
             </div>
-            <div class="pattern-row" id="patternRow"></div>
           </div>
         </section>
       </div>
 
-      <aside class="card" aria-label="Learner Profile and Certificate">
-        <h2 id="certHeading" style="margin:0 0 12px;font-size:1.15rem;"></h2>
-        <div class="profile-row">
-          <label for="learnerName" id="lblName" style="font-size:0.9rem;font-weight:600;"></label>
-          <input id="learnerName" type="text" autocomplete="off" />
-        </div>
+      <aside class="card">
+        <h2 style="margin:0 0 10px;font-size:1.1rem;">Capaian & Sertifikat</h2>
+        <label style="display:block;font-size:0.88rem;font-weight:600;margin-bottom:6px;">
+          Nama Peserta Didik
+          <input id="learnerName" type="text" placeholder="Masukkan nama" style="width:100%;margin-top:4px;">
+        </label>
 
-        <div class="level-summary" id="levelSummary"></div>
+        <div class="summary-box" id="summaryBox"></div>
 
         <div class="action-box">
-          <div style="font-size:0.78rem;color:var(--muted);" id="lblLastAction"></div>
-          <div id="lastActionText" style="font-weight:700;margin-top:4px;"></div>
+          <div style="font-size:0.78rem;color:var(--muted);">Aksi Terakhir</div>
+          <div id="lastActionText" style="font-weight:700;">Belum ada aksi</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">IP Tercatat: <span id="certIpText">-</span></div>
         </div>
 
         <div class="cert-actions">
-          <button id="printPdfBtn" class="success" type="button"></button>
-          <button id="downloadJpgBtn" type="button"></button>
+          <button id="printBtn" class="success" type="button">Cetak / PDF</button>
+          <button id="exportJsonBtn" type="button">Ekspor Histori JSON</button>
         </div>
-
-        <p class="note" id="storageNote"></p>
       </aside>
     </main>
+  </div>
 
-    <section class="print-cert" id="printCert">
-      <h2 id="certTitlePrint"></h2>
-      <p id="certPresentedPrint"></p>
-      <div class="name" id="certNamePrint"></div>
-      <p id="certBodyPrint"></p>
-      <div class="meta" id="certMetaPrint"></div>
-    </section>
+  <!-- Modal Histori -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="historyTitle">Histori Pengerjaan</strong>
+        <button id="closeHistoryBtn" type="button">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Nama</th>
+              <th>Usia</th>
+              <th>Level</th>
+              <th>Soal</th>
+              <th>Jawaban</th>
+              <th>Status</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody id="historyTbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <span id="historyMeta" style="font-size:0.85rem;color:var(--muted);"></span>
+        <button id="clearFromModalBtn" class="danger" type="button">Clear Storage</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "little_sprouts_math_v4";
-    const QUESTIONS_PER_LEVEL = 20;
-    const LOCALE_MAP = { id: "id-ID", en: "en-US", es: "es-ES", zh: "zh-CN" };
+    const STORAGE_KEY = "tunas_muda_math_v5";
     const TOKENS = ["🍎", "⭐", "🦋", "🌸", "🐢", "🎈"];
 
-    const I18N = {
-      id: {
-        htmlLang: "id",
-        title: "Studio Matematika Tunas Muda",
-        subtitle: "Latihan Aritmetika (+, −, ×, ÷) · Usia 2–8 · 3 Level × 20 Soal",
-        clear: "Hapus Penyimpanan",
-        levelEasy: "Mudah (20 Soal)",
-        levelMedium: "Agak Susah (20 Soal)",
-        levelHard: "Sulit (20 Soal)",
-        progress: "Soal",
-        stars: "Bintang",
-        solved: "Selesai",
-        streak: "Runtunan",
-        timer: "Kilat",
-        opNames: { add: "Penjumlahan (+)", sub: "Pengurangan (−)", mul: "Perkalian (×)", div: "Pembagian (÷)" },
-        questionPrompt: (idx, a, sym, b) => `Soal ${idx}/20: Berapa hasil dari ${a} ${sym} ${b}?`,
-        visualSub: "Ilustrasi visual objek (maksimal 24 ikon tampil agar tetap rapi)",
-        hintBtn: "Petunjuk Konsep",
-        hintText: (q) => {
-          if (q.op === "add") return `Belajar: Gabungkan ${q.a} objek lalu hitung maju ${q.b} langkah.`;
-          if (q.op === "sub") return `Belajar: Mulai dari ${q.a}, lalu kurangi ${q.b} objek.`;
-          if (q.op === "mul") return `Belajar: ${q.a} × ${q.b} berarti ${q.a} kelompok masing-masing berisi ${q.b}.`;
-          return `Belajar: Bagi ${q.a} objek secara rata ke dalam ${q.b} kelompok.`;
-        },
-        gameToggleStart: "Mulai Kilat",
-        gameToggleStop: "Berhenti",
-        resumeBtn: "Lanjutkan",
-        stoppedBadge: "Sesi Dihentikan",
-        prevBtn: "Soal Sebelumnya",
-        nextBtn: "Soal Berikutnya",
-        ok: "Benar! Jawaban tercatat dan bintang bertambah.",
-        err: "Belum tepat. Coba perhatikan ilustrasi objek lalu pilih lagi.",
-        stoppedMsg: "Sesi dihentikan. Aksi terakhir tersimpan untuk sertifikat.",
-        resumedMsg: "Sesi dilanjutkan kembali.",
-        tabLearn: "1. Belajar",
-        tabPlay: "2. Bermain",
-        tabExplore: "3. Mengenal Matematika",
-        learnTitle: "Strategi Belajar Bertahap",
-        learnDesc: "Usia 2–3 fokus menghitung benda; 4–5 mengenal selisih & kelompok; 6–8 memperkuat perkalian, pembagian, dan nilai tempat.",
-        playTitle: "Permainan Tantangan Kilat (60 Detik)",
-        playDesc: "Jawab soal sebanyak mungkin sebelum waktu habis untuk menambah skor kilat.",
-        startSprint: "Mulai Tantangan 60d",
-        sprintScore: (s, best) => `Skor Kilat: ${s} | Terbaik: ${best}`,
-        exploreTitle: "Laboratorium Nilai Tempat & Pola",
-        exploreNumLabel: "Angka (0–99):",
-        tensLabel: "Puluhan",
-        onesLabel: "Satuan",
-        newPattern: "Pola Baru",
-        certHeading: "Sertifikat Capaian",
-        nameLabel: "Nama Peserta Didik",
-        namePlaceholder: "Masukkan nama anak",
-        lblLastAction: "Aksi Terakhir Tercatat",
-        initialAction: "Belum ada aksi latihan",
-        actAnswered: (lvl, idx, ok) => `Menjawab ${lvl} Soal #${idx} (${ok ? "Benar" : "Salah"})`,
-        actStopped: (lvl, idx) => `Berhenti pada ${lvl} Soal #${idx}`,
-        actResumed: (lvl, idx) => `Melanjutkan ${lvl} Soal #${idx}`,
-        actSprintEnd: (score) => `Selesai/Berhenti Tantangan Kilat (Skor ${score})`,
-        actCleared: "Menghapus penyimpanan lokal",
-        printPdf: "Cetak / Simpan PDF",
-        downloadJpg: "Unduh JPG",
-        storageNote: "60 soal aritmetika deterministik + usia 6–8 + tombol berhenti + sertifikat sesuai aksi terakhir.",
-        needName: "Masukkan nama peserta didik sebelum mengekspor sertifikat.",
-        cleared: "Penyimpanan lokal berhasil dihapus.",
-        unnamed: "Peserta Didik",
-        certTitle: "Sertifikat Capaian Aritmetika",
-        presented: "Diberikan kepada",
-        certBody: (age, levelLabel, totalSolved, totalStars, summaryText, lastAction) =>
-          `Atas capaian latihan aritmetika (Usia ${age} tahun, Level ${levelLabel}), menyelesaikan ${totalSolved}/60 soal dengan ${totalStars} bintang (${summaryText}). Aksi terakhir: ${lastAction}.`,
-        certDate: (date) => `Tanggal: ${date}`
-      },
-      en: {
-        htmlLang: "en",
-        title: "Little Sprouts Math Studio",
-        subtitle: "Arithmetic Practice (+, −, ×, ÷) · Ages 2–8 · 3 Levels × 20 Questions",
-        clear: "Clear Storage",
-        levelEasy: "Easy (20 Qs)",
-        levelMedium: "Medium (20 Qs)",
-        levelHard: "Hard (20 Qs)",
-        progress: "Question",
-        stars: "Stars",
-        solved: "Solved",
-        streak: "Streak",
-        timer: "Sprint",
-        opNames: { add: "Addition (+)", sub: "Subtraction (−)", mul: "Multiplication (×)", div: "Division (÷)" },
-        questionPrompt: (idx, a, sym, b) => `Q ${idx}/20: What is ${a} ${sym} ${b}?`,
-        visualSub: "Visual object aid (up to 24 icons shown for clarity)",
-        hintBtn: "Concept Hint",
-        hintText: (q) => {
-          if (q.op === "add") return `Learn: Start with ${q.a} and count forward ${q.b}.`;
-          if (q.op === "sub") return `Learn: Start with ${q.a} and remove ${q.b}.`;
-          if (q.op === "mul") return `Learn: ${q.a} × ${q.b} means ${q.a} groups of ${q.b}.`;
-          return `Learn: Share ${q.a} evenly into ${q.b} groups.`;
-        },
-        gameToggleStart: "Start Sprint",
-        gameToggleStop: "Stop",
-        resumeBtn: "Resume",
-        stoppedBadge: "Stopped",
-        prevBtn: "Previous",
-        nextBtn: "Next",
-        ok: "Correct! Progress saved and star awarded.",
-        err: "Not quite. Check the visual groups and try again.",
-        stoppedMsg: "Session stopped. Last action saved for the certificate.",
-        resumedMsg: "Session resumed.",
-        tabLearn: "1. Learn",
-        tabPlay: "2. Play",
-        tabExplore: "3. Math Lab",
-        learnTitle: "Guided Learning Strategies",
-        learnDesc: "Ages 2–3 count tokens; 4–5 compare groups; 6–8 master multiplication, division, and place value.",
-        playTitle: "60-Second Sprint Game",
-        playDesc: "Answer as many questions as possible before time runs out.",
-        startSprint: "Start 60s Sprint",
-        sprintScore: (s, best) => `Sprint: ${s} | Best: ${best}`,
-        exploreTitle: "Place Value & Pattern Lab",
-        exploreNumLabel: "Number (0–99):",
-        tensLabel: "Tens",
-        onesLabel: "Ones",
-        newPattern: "New Pattern",
-        certHeading: "Achievement Certificate",
-        nameLabel: "Learner Name",
-        namePlaceholder: "Enter child's name",
-        lblLastAction: "Last Recorded Action",
-        initialAction: "No practice action yet",
-        actAnswered: (lvl, idx, ok) => `Answered ${lvl} Q#${idx} (${ok ? "Correct" : "Try again"})`,
-        actStopped: (lvl, idx) => `Stopped at ${lvl} Q#${idx}`,
-        actResumed: (lvl, idx) => `Resumed ${lvl} Q#${idx}`,
-        actSprintEnd: (score) => `Ended/Stopped Sprint (Score ${score})`,
-        actCleared: "Cleared local storage",
-        printPdf: "Print / Save PDF",
-        downloadJpg: "Download JPG",
-        storageNote: "60 deterministic questions + ages 2–8 + stop control + certificate reflects last action.",
-        needName: "Enter a learner name before exporting the certificate.",
-        cleared: "Local storage cleared.",
-        unnamed: "Learner",
-        certTitle: "Certificate of Arithmetic Achievement",
-        presented: "Awarded to",
-        certBody: (age, levelLabel, totalSolved, totalStars, summaryText, lastAction) =>
-          `For arithmetic practice (Ages ${age}, Level ${levelLabel}), completing ${totalSolved}/60 questions with ${totalStars} stars (${summaryText}). Last action: ${lastAction}.`,
-        certDate: (date) => `Date: ${date}`
-      },
-      es: {
-        htmlLang: "es",
-        title: "Estudio Matemático Brotes",
-        subtitle: "Práctica de Aritmética (+, −, ×, ÷) · Edades 2–8 · 3 Niveles × 20 Preguntas",
-        clear: "Borrar almacenamiento",
-        levelEasy: "Fácil (20 Preg.)",
-        levelMedium: "Intermedio (20 Preg.)",
-        levelHard: "Difícil (20 Preg.)",
-        progress: "Pregunta",
-        stars: "Estrellas",
-        solved: "Resueltas",
-        streak: "Racha",
-        timer: "Sprint",
-        opNames: { add: "Suma (+)", sub: "Resta (−)", mul: "Multiplicación (×)", div: "División (÷)" },
-        questionPrompt: (idx, a, sym, b) => `Pregunta ${idx}/20: ¿Cuánto es ${a} ${sym} ${b}?`,
-        visualSub: "Apoyo visual de objetos (hasta 24 iconos para mayor claridad)",
-        hintBtn: "Pista",
-        hintText: (q) => `Aprende: ${q.a} ${OP_SYM[q.op]} ${q.b} usando grupos visuales.`,
-        gameToggleStart: "Iniciar",
-        gameToggleStop: "Detener",
-        resumeBtn: "Continuar",
-        stoppedBadge: "Detenido",
-        prevBtn: "Anterior",
-        nextBtn: "Siguiente",
-        ok: "¡Correcto! Progreso guardado.",
-        err: "Inténtelo de nuevo.",
-        stoppedMsg: "Sesión detenida. Última acción guardada.",
-        resumedMsg: "Sesión reanudada.",
-        tabLearn: "1. Aprender",
-        tabPlay: "2. Jugar",
-        tabExplore: "3. Explorar",
-        learnTitle: "Estrategias de aprendizaje",
-        learnDesc: "2–3 contar; 4–5 comparar; 6–8 multiplicar, dividir y valor posicional.",
-        playTitle: "Reto de 60 segundos",
-        playDesc: "Responde rápido antes de que termine el tiempo.",
-        startSprint: "Iniciar 60s",
-        sprintScore: (s, best) => `Sprint: ${s} | Mejor: ${best}`,
-        exploreTitle: "Valor posicional y patrones",
-        exploreNumLabel: "Número (0–99):",
-        tensLabel: "Decenas",
-        onesLabel: "Unidades",
-        newPattern: "Nuevo patrón",
-        certHeading: "Certificado de Logro",
-        nameLabel: "Nombre del estudiante",
-        namePlaceholder: "Ingrese el nombre",
-        lblLastAction: "Última acción registrada",
-        initialAction: "Sin acciones aún",
-        actAnswered: (lvl, idx, ok) => `Respondió ${lvl} P#${idx} (${ok ? "Bien" : "Error"})`,
-        actStopped: (lvl, idx) => `Detenido en ${lvl} P#${idx}`,
-        actResumed: (lvl, idx) => `Continuó en ${lvl} P#${idx}`,
-        actSprintEnd: (score) => `Fin/Detención de Sprint (${score})`,
-        actCleared: "Almacenamiento borrado",
-        printPdf: "Imprimir / Guardar PDF",
-        downloadJpg: "Descargar JPG",
-        storageNote: "Incluye edades 2–8, botón detener y certificado según la última acción.",
-        needName: "Ingrese el nombre antes de exportar.",
-        cleared: "Almacenamiento eliminado.",
-        unnamed: "Estudiante",
-        certTitle: "Certificado de Logro en Aritmética",
-        presented: "Otorgado a",
-        certBody: (age, levelLabel, totalSolved, totalStars, summaryText, lastAction) =>
-          `Por su práctica (edades ${age}, ${levelLabel}), ${totalSolved}/60 preguntas, ${totalStars} estrellas (${summaryText}). Última acción: ${lastAction}.`,
-        certDate: (date) => `Fecha: ${date}`
-      },
-      zh: {
-        htmlLang: "zh-CN",
-        title: "萌芽数学启蒙工作室",
-        subtitle: "四则运算练习 (+, −, ×, ÷) · 2–8岁 · 3个难度 × 各20题",
-        clear: "清除存储",
-        levelEasy: "简单 (20题)",
-        levelMedium: "较难 (20题)",
-        levelHard: "困难 (20题)",
-        progress: "题号",
-        stars: "星星",
-        solved: "已完成",
-        streak: "连续答对",
-        timer: "冲刺",
-        opNames: { add: "加法 (+)", sub: "减法 (−)", mul: "乘法 (×)", div: "除法 (÷)" },
-        questionPrompt: (idx, a, sym, b) => `第 ${idx}/20 题：${a} ${sym} ${b} 等于多少？`,
-        visualSub: "实物图示辅助（最多显示 24 个图标以保持清晰）",
-        hintBtn: "解题提示",
-        hintText: (q) => `学习提示：结合分组理解 ${q.a} ${OP_SYM[q.op]} ${q.b}。`,
-        gameToggleStart: "开始冲刺",
-        gameToggleStop: "停止",
-        resumeBtn: "继续",
-        stoppedBadge: "已停止",
-        prevBtn: "上一题",
-        nextBtn: "下一题",
-        ok: "回答正确！已记录进度并获得星星。",
-        err: "再观察一下分组，重新作答。",
-        stoppedMsg: "已停止练习，最后操作已记录到证书。",
-        resumedMsg: "已继续练习。",
-        tabLearn: "1. 学习",
-        tabPlay: "2. 游玩",
-        tabExplore: "3. 数学探索",
-        learnTitle: "分龄学习策略",
-        learnDesc: "2–3岁数数；4–5岁分组与比较；6–8岁巩固乘除与数位。",
-        playTitle: "60秒极速挑战",
-        playDesc: "在倒计时结束前尽可能多地作答。",
-        startSprint: "开始 60秒挑战",
-        sprintScore: (s, best) => `本轮：${s} | 最佳：${best}`,
-        exploreTitle: "数位与规律实验室",
-        exploreNumLabel: "数字 (0–99)：",
-        tensLabel: "十位",
-        onesLabel: "个位",
-        newPattern: "新规律",
-        certHeading: "学习成就证书",
-        nameLabel: "学员姓名",
-        namePlaceholder: "请输入孩子姓名",
-        lblLastAction: "最近操作记录",
-        initialAction: "尚无练习记录",
-        actAnswered: (lvl, idx, ok) => `作答 ${lvl} 第${idx}题（${ok ? "正确" : "需再试"}）`,
-        actStopped: (lvl, idx) => `在 ${lvl} 第${idx}题停止`,
-        actResumed: (lvl, idx) => `继续 ${lvl} 第${idx}题`,
-        actSprintEnd: (score) => `结束/停止冲刺（得分 ${score}）`,
-        actCleared: "已清除本地存储",
-        printPdf: "打印 / 保存 PDF",
-        downloadJpg: "下载 JPG",
-        storageNote: "支持 2–8 岁、停止按钮及按最后操作生成证书。",
-        needName: "导出证书前请先输入学员姓名。",
-        cleared: "本地存储已清除。",
-        unnamed: "未命名学员",
-        certTitle: "四则运算成就证书",
-        presented: "兹授予",
-        certBody: (age, levelLabel, totalSolved, totalStars, summaryText, lastAction) =>
-          `表彰在四则运算练习（${age}岁，${levelLabel}）中的表现，累计完成 ${totalSolved}/60 题并获得 ${totalStars} 颗星星（${summaryText}）。最近操作：${lastAction}。`,
-        certDate: (date) => `日期：${date}`
-      }
-    };
-
-    const OP_ORDER = ["add", "sub", "mul", "div"];
-    const OP_SYM = { add: "+", sub: "−", mul: "×", div: "÷" };
-
-    function buildQuestionBank() {
+    function buildAgeBank() {
+      const ages = ["2-3", "4-5", "6-8"];
       const levels = ["easy", "medium", "hard"];
       const bank = {};
-      levels.forEach((level, lIdx) => {
-        const list = [];
-        for (let i = 0; i < QUESTIONS_PER_LEVEL; i++) {
-          const op = OP_ORDER[i % 4];
-          const k = Math.floor(i / 4) + 1;
-          let a = 1, b = 1, answer = 1;
 
-          if (level === "easy") {
-            if (op === "add") { a = k; b = (i % 3) + 1; answer = a + b; }
-            if (op === "sub") { b = (i % 2) + 1; a = b + k + 1; answer = a - b; }
-            if (op === "mul") { a = Math.min(k, 4); b = 2; answer = a * b; }
-            if (op === "div") { b = 2; answer = Math.min(k, 4); a = b * answer; }
-          } else if (level === "medium") {
-            if (op === "add") { a = k * 3 + 2; b = k + 4; answer = a + b; }
-            if (op === "sub") { b = k + 3; a = b + k * 3 + 4; answer = a - b; }
-            if (op === "mul") { a = k + 2; b = (i % 2 === 0) ? 3 : 4; answer = a * b; }
-            if (op === "div") { b = (i % 2 === 0) ? 3 : 4; answer = k + 1; a = b * answer; }
-          } else {
-            if (op === "add") { a = k * 7 + 8; b = k * 4 + 6; answer = a + b; }
-            if (op === "sub") { b = k * 5 + 4; a = b + k * 8 + 7; answer = a - b; }
-            if (op === "mul") { a = k + 4; b = (i % 2 === 0) ? 6 : 7; answer = a * b; }
-            if (op === "div") { b = (i % 2 === 0) ? 5 : 6; answer = k + 3; a = b * answer; }
+      ages.forEach((age, aIdx) => {
+        bank[age] = {};
+        levels.forEach((level, lIdx) => {
+          const count = age === "2-3" ? 8 : age === "4-5" ? 12 : 16;
+          const list = [];
+          for (let i = 0; i < count; i++) {
+            let op = "add", a = 1, b = 1, answer = 2;
+
+            if (age === "2-3") {
+              // Khusus 2-3: menghitung benda & penjumlahan/pengurangan sangat kecil
+              op = level === "easy" ? "add" : (i % 3 === 0 ? "sub" : "add");
+              const maxObj = level === "easy" ? 4 : level === "medium" ? 6 : 8;
+              b = (i % 2) + 1;
+              if (op === "add") {
+                a = Math.min(maxObj - b, (i % maxObj) + 1);
+                answer = a + b;
+              } else {
+                a = Math.min(maxObj, b + (i % 3) + 1);
+                answer = a - b;
+              }
+            } else if (age === "4-5") {
+              const ops = ["add", "sub", "mul"];
+              op = ops[i % ops.length];
+              const k = Math.floor(i / 3) + 1;
+              if (op === "add") { a = k * 2 + 1; b = (i % 4) + 2; answer = a + b; }
+              if (op === "sub") { b = (i % 3) + 2; a = b + k * 2 + 2; answer = a - b; }
+              if (op === "mul") { a = Math.min(4, k + 1); b = 2; answer = a * b; }
+            } else {
+              const ops = ["add", "sub", "mul", "div"];
+              op = ops[i % ops.length];
+              const k = Math.floor(i / 4) + 1;
+              const scale = level === "easy" ? 1 : level === "medium" ? 2 : 3;
+              if (op === "add") { a = k * 5 * scale + 3; b = k * 3 * scale + 2; answer = a + b; }
+              if (op === "sub") { b = k * 4 * scale + 2; a = b + k * 6 * scale + 4; answer = a - b; }
+              if (op === "mul") { a = k + 2 * scale; b = (i % 2 === 0) ? 4 : 6; answer = a * b; }
+              if (op === "div") { b = (i % 2 === 0) ? 3 : 4; answer = k + scale; a = b * answer; }
+            }
+
+            const set = new Set([answer]);
+            for (const d of [1, -1, 2, -2, 3]) {
+              if (set.size >= 4) break;
+              const c = answer + d;
+              if (c >= 0 && c !== answer) set.add(c);
+            }
+            while (set.size < 4) set.add(answer + set.size + 3);
+            const options = Array.from(set).sort((x, y) => ((x * 13 + i + aIdx + lIdx) % 7) - ((y * 13 + i + aIdx + lIdx) % 7) || x - y);
+            list.push({ id: `${age}-${level}-${i + 1}`, index: i + 1, age, level, op, a, b, answer, options, token: TOKENS[(i + aIdx + lIdx) % TOKENS.length] });
           }
-
-          const distractors = new Set([answer]);
-          for (const off of [1, -1, 2, -2, 3, 5]) {
-            if (distractors.size >= 4) break;
-            const cand = answer + off;
-            if (cand >= 0 && cand !== answer) distractors.add(cand);
-          }
-          while (distractors.size < 4) distractors.add(answer + distractors.size + 4);
-
-          const options = Array.from(distractors).sort((x, y) => {
-            const hx = (x * 37 + i * 13 + lIdx * 7) % 11;
-            const hy = (y * 37 + i * 13 + lIdx * 7) % 11;
-            return hx - hy || x - y;
-          });
-
-          list.push({ id: `${level}-${i + 1}`, index: i + 1, level, op, a, b, answer, options, token: TOKENS[(i + lIdx) % TOKENS.length] });
-        }
-        bank[level] = list;
+          bank[age][level] = list;
+        });
       });
       return bank;
     }
 
-    const BANK = buildQuestionBank();
+    const BANK = buildAgeBank();
+    const OP_SYM = { add: "+", sub: "−", mul: "×", div: "÷" };
 
     function defaultState() {
       return {
-        lang: "id",
-        level: "easy",
         age: "2-3",
+        level: "easy",
         name: "",
         stars: 0,
-        streak: 0,
-        bestSprint: 0,
-        currentIndex: { easy: 0, medium: 0, hard: 0 },
+        ip: "lokal/offline",
+        cursor: { "2-3": { easy: 0, medium: 0, hard: 0 }, "4-5": { easy: 0, medium: 0, hard: 0 }, "6-8": { easy: 0, medium: 0, hard: 0 } },
         solvedIds: [],
-        lastAction: null
+        history: [],
+        lastAction: "Belum ada aksi"
       };
     }
 
@@ -921,349 +356,191 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const merged = { ...defaultState(), ...parsed };
-        if (!I18N[merged.lang]) merged.lang = "id";
-        if (!BANK[merged.level]) merged.level = "easy";
-        if (!["2-3", "4-5", "6-8"].includes(merged.age)) merged.age = "2-3";
-        merged.currentIndex = { ...defaultState().currentIndex, ...(parsed.currentIndex || {}) };
-        merged.solvedIds = Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [];
-        return merged;
+        return { ...defaultState(), ...JSON.parse(raw) };
       } catch {
         return defaultState();
       }
     }
 
     let state = loadState();
-    let lastAttempt = null;
     let isStopped = false;
-    let sprintActive = false;
-    let sprintScore = 0;
-    let sprintLeft = 60;
-    let sprintTimer = null;
-    let patternSeed = 2;
+    let lastAttempt = null;
 
-    const els = {
-      titleText: document.getElementById("titleText"),
-      subtitleText: document.getElementById("subtitleText"),
-      langSelect: document.getElementById("langSelect"),
-      levelSelect: document.getElementById("levelSelect"),
-      ageSelect: document.getElementById("ageSelect"),
-      clearBtn: document.getElementById("clearBtn"),
-      lblProgress: document.getElementById("lblProgress"),
-      valProgress: document.getElementById("valProgress"),
-      lblStars: document.getElementById("lblStars"),
-      valStars: document.getElementById("valStars"),
-      lblSolved: document.getElementById("lblSolved"),
-      valSolved: document.getElementById("valSolved"),
-      lblStreak: document.getElementById("lblStreak"),
-      valStreak: document.getElementById("valStreak"),
-      lblTimer: document.getElementById("lblTimer"),
-      valTimer: document.getElementById("valTimer"),
-      levelBadge: document.getElementById("levelBadge"),
-      opBadge: document.getElementById("opBadge"),
-      statusBadge: document.getElementById("statusBadge"),
-      hintBtn: document.getElementById("hintBtn"),
-      hintBox: document.getElementById("hintBox"),
-      gameToggleBtn: document.getElementById("gameToggleBtn"),
-      stopBtn: document.getElementById("stopBtn"),
-      resumeBtn: document.getElementById("resumeBtn"),
-      promptText: document.getElementById("promptText"),
-      objectsStage: document.getElementById("objectsStage"),
-      choicesGrid: document.getElementById("choicesGrid"),
-      feedbackText: document.getElementById("feedbackText"),
-      prevBtn: document.getElementById("prevBtn"),
-      nextBtn: document.getElementById("nextBtn"),
-      tabLearn: document.getElementById("tabLearn"),
-      tabPlay: document.getElementById("tabPlay"),
-      tabExplore: document.getElementById("tabExplore"),
-      panelLearn: document.getElementById("panelLearn"),
-      panelPlay: document.getElementById("panelPlay"),
-      panelExplore: document.getElementById("panelExplore"),
-      learnTitle: document.getElementById("learnTitle"),
-      learnDesc: document.getElementById("learnDesc"),
-      playTitle: document.getElementById("playTitle"),
-      playDesc: document.getElementById("playDesc"),
-      startSprintBtn: document.getElementById("startSprintBtn"),
-      sprintScoreText: document.getElementById("sprintScoreText"),
-      exploreTitle: document.getElementById("exploreTitle"),
-      exploreNumLabel: document.getElementById("exploreNumLabel"),
-      exploreNum: document.getElementById("exploreNum"),
-      newPatternBtn: document.getElementById("newPatternBtn"),
-      tensLabel: document.getElementById("tensLabel"),
-      onesLabel: document.getElementById("onesLabel"),
-      tensValue: document.getElementById("tensValue"),
-      onesValue: document.getElementById("onesValue"),
-      patternRow: document.getElementById("patternRow"),
-      certHeading: document.getElementById("certHeading"),
-      lblName: document.getElementById("lblName"),
-      learnerName: document.getElementById("learnerName"),
-      levelSummary: document.getElementById("levelSummary"),
-      lblLastAction: document.getElementById("lblLastAction"),
-      lastActionText: document.getElementById("lastActionText"),
-      printPdfBtn: document.getElementById("printPdfBtn"),
-      downloadJpgBtn: document.getElementById("downloadJpgBtn"),
-      storageNote: document.getElementById("storageNote"),
-      certTitlePrint: document.getElementById("certTitlePrint"),
-      certPresentedPrint: document.getElementById("certPresentedPrint"),
-      certNamePrint: document.getElementById("certNamePrint"),
-      certBodyPrint: document.getElementById("certBodyPrint"),
-      certMetaPrint: document.getElementById("certMetaPrint")
-    };
+    const $ = (id) => document.getElementById(id);
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function levelLabel(level, t) {
-      if (level === "easy") return t.levelEasy;
-      if (level === "medium") return t.levelMedium;
-      return t.levelHard;
+    async function detectIp() {
+      try {
+        const controller = new AbortController();
+        const t = setTimeout(() => controller.abort(), 2500);
+        const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+        clearTimeout(t);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ip) {
+          state.ip = data.ip;
+          saveState();
+          render();
+        }
+      } catch {
+        // Tetap gunakan fallback lokal/offline
+      }
     }
 
-    function countSolvedInLevel(level) {
-      return BANK[level].filter((q) => state.solvedIds.includes(q.id)).length;
+    function currentQuestion() {
+      const list = BANK[state.age][state.level];
+      const idx = Math.max(0, Math.min(list.length - 1, state.cursor[state.age]?.[state.level] || 0));
+      return { list, idx, q: list[idx] };
     }
 
-    function formatLastAction(t) {
-      const act = state.lastAction;
-      if (!act) return t.initialAction;
-      const lvl = levelLabel(act.level || state.level, t);
-      const idx = act.index || 1;
-      if (act.type === "answer") return t.actAnswered(lvl, idx, act.ok);
-      if (act.type === "stop") return t.actStopped(lvl, idx);
-      if (act.type === "resume") return t.actResumed(lvl, idx);
-      if (act.type === "sprintEnd") return t.actSprintEnd(act.score || 0);
-      if (act.type === "clear") return t.actCleared;
-      return t.initialAction;
-    }
-
-    function renderVisualObjects(q, t) {
-      els.objectsStage.innerHTML = "";
-      const makeGroup = (count) => {
+    function renderVisual(q) {
+      const stage = $("objectsStage");
+      stage.innerHTML = "";
+      const makeGroup = (n) => {
         const box = document.createElement("div");
         box.className = "group-box";
-        const shown = Math.min(count, 24);
-        for (let i = 0; i < shown; i++) {
-          const tok = document.createElement("div");
-          tok.className = "token";
-          tok.textContent = q.token;
-          box.appendChild(tok);
+        for (let i = 0; i < Math.min(n, 20); i++) {
+          const el = document.createElement("div");
+          el.className = "token";
+          el.textContent = q.token;
+          box.appendChild(el);
         }
         return box;
       };
-
-      if (q.op === "add" || q.op === "sub") {
-        els.objectsStage.appendChild(makeGroup(q.a));
+      if (state.age === "2-3") {
+        stage.appendChild(makeGroup(q.a));
         const sep = document.createElement("div");
         sep.className = "group-sep";
         sep.textContent = OP_SYM[q.op];
-        els.objectsStage.appendChild(sep);
-        els.objectsStage.appendChild(makeGroup(q.b));
+        stage.appendChild(sep);
+        stage.appendChild(makeGroup(q.b));
       } else {
-        const groupsShown = Math.min(q.op === "mul" ? q.a : q.answer, 6);
-        const perGroupShown = Math.min(q.b, 4);
-        for (let g = 0; g < groupsShown; g++) {
-          els.objectsStage.appendChild(makeGroup(perGroupShown));
-        }
+        const groups = q.op === "mul" ? Math.min(q.a, 6) : q.op === "div" ? Math.min(q.answer, 6) : 2;
+        for (let g = 0; g < groups; g++) stage.appendChild(makeGroup(q.op === "mul" ? q.b : (g === 0 ? q.a : q.b)));
       }
-
       const note = document.createElement("div");
       note.className = "visual-note";
-      note.textContent = t.visualSub;
-      els.objectsStage.appendChild(note);
+      note.textContent = state.age === "2-3" ? "Mode Usia 2–3: fokus hitung objek nyata" : "Ilustrasi kelompok (maks. 20 ikon/kelompok)";
+      stage.appendChild(note);
     }
 
-    function renderExplore(t) {
-      const n = Math.max(0, Math.min(99, Number(els.exploreNum.value) || 0));
-      els.exploreNum.value = String(n);
-      els.tensValue.textContent = String(Math.floor(n / 10));
-      els.onesValue.textContent = String(n % 10);
+    function renderLab() {
+      const a = Math.max(0, Math.min(50, Number($("labA").value) || 0));
+      const b = Math.max(0, Math.min(12, Number($("labB").value) || 0));
+      const op = $("labOp").value;
+      const res = op === "add" ? a + b : op === "sub" ? Math.max(0, a - b) : a * b;
+      $("labResult").textContent = `= ${res}`;
 
-      const step = state.age === "6-8" ? patternSeed * 2 : patternSeed;
-      const start = Math.max(1, n % 10);
-      const seq = [0, 1, 2, 3, 4].map((i) => start + i * step);
-      els.patternRow.innerHTML = "";
-      seq.forEach((val, i) => {
-        const chip = document.createElement("div");
-        chip.className = "pattern-chip";
-        chip.textContent = i === 4 ? "?" : String(val);
-        els.patternRow.appendChild(chip);
-      });
-      t.lastSeqAnswer = seq[4];
+      const vis = $("labVisual");
+      vis.innerHTML = "";
+      const tens = Math.floor(res / 10);
+      const ones = res % 10;
+      for (let i = 0; i < Math.min(tens, 8); i++) {
+        const t = document.createElement("div");
+        t.className = "block-ten";
+        t.textContent = "10";
+        vis.appendChild(t);
+      }
+      for (let i = 0; i < Math.min(ones, 20); i++) {
+        const o = document.createElement("div");
+        o.className = "block-one";
+        o.textContent = "1";
+        vis.appendChild(o);
+      }
+
+      const n = Math.max(0, Math.min(99, Number($("patNum").value) || 0));
+      const step = state.age === "2-3" ? 1 : state.age === "4-5" ? 2 : 5;
+      const seq = [0, 1, 2, 3].map((i) => n + i * step);
+      $("patPlace").textContent = `Puluhan: ${Math.floor(n / 10)} | Satuan: ${n % 10}`;
+      $("patSeq").textContent = `Deret (+${step}): ${seq.join(", ")}, ?`;
     }
 
-    function renderSummary(t) {
-      const e = countSolvedInLevel("easy");
-      const m = countSolvedInLevel("medium");
-      const h = countSolvedInLevel("hard");
-      els.levelSummary.innerHTML = `
-        <div><span>${t.levelEasy}</span><strong>${e}/20</strong></div>
-        <div><span>${t.levelMedium}</span><strong>${m}/20</strong></div>
-        <div><span>${t.levelHard}</span><strong>${h}/20</strong></div>
+    function renderSummary() {
+      const totalAttempted = state.history.length;
+      const totalCorrect = state.history.filter((h) => h.ok).length;
+      const acc = totalAttempted ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+      const ageSolved = state.solvedIds.filter((id) => id.startsWith(state.age + "-")).length;
+      const ageTotal = ["easy", "medium", "hard"].reduce((s, l) => s + BANK[state.age][l].length, 0);
+
+      $("summaryBox").innerHTML = `
+        <div><span>Dikerjakan (Histori)</span><strong>${totalAttempted} soal</strong></div>
+        <div><span>Jawaban Benar</span><strong>${totalCorrect} (${acc}%)</strong></div>
+        <div><span>Unik Selesai Usia ${state.age}</span><strong>${ageSolved}/${ageTotal}</strong></div>
       `;
-      return `${t.levelEasy}: ${e}/20, ${t.levelMedium}: ${m}/20, ${t.levelHard}: ${h}/20`;
     }
 
-    function formatDate() {
-      return new Date().toLocaleDateString(LOCALE_MAP[state.lang] || "id-ID");
-    }
-
-    function syncPrintCertificate() {
-      const t = I18N[state.lang] || I18N.id;
-      const summaryText = renderSummary(t);
-      const lastAction = formatLastAction(t);
-      els.lastActionText.textContent = lastAction;
-      els.certTitlePrint.textContent = t.certTitle;
-      els.certPresentedPrint.textContent = t.presented;
-      els.certNamePrint.textContent = state.name.trim() || t.unnamed;
-      els.certBodyPrint.textContent = t.certBody(
-        state.age,
-        levelLabel(state.level, t),
-        state.solvedIds.length,
-        state.stars,
-        summaryText,
-        lastAction
-      );
-      els.certMetaPrint.textContent = t.certDate(formatDate());
+    function renderHistoryTable() {
+      const tbody = $("historyTbody");
+      tbody.innerHTML = "";
+      [...state.history].reverse().forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.time}</td>
+          <td>${item.name || "-"}</td>
+          <td>${item.age}</td>
+          <td>${item.level}</td>
+          <td>${item.question}</td>
+          <td>${item.chosen}</td>
+          <td class="${item.ok ? "tag-ok" : "tag-err"}">${item.ok ? "Benar" : "Salah"}</td>
+          <td>${item.ip}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      $("historyMeta").textContent = `Total catatan: ${state.history.length} · IP saat ini: ${state.ip}`;
     }
 
     function render() {
-      const t = I18N[state.lang] || I18N.id;
-      document.documentElement.lang = t.htmlLang;
+      $("ageSelect").value = state.age;
+      $("levelSelect").value = state.level;
+      $("learnerName").value = state.name;
+      $("historyCount").textContent = String(state.history.length);
 
-      els.titleText.textContent = t.title;
-      els.subtitleText.textContent = t.subtitle;
-      els.clearBtn.textContent = t.clear;
-      els.levelSelect.options[0].textContent = t.levelEasy;
-      els.levelSelect.options[1].textContent = t.levelMedium;
-      els.levelSelect.options[2].textContent = t.levelHard;
-      els.langSelect.value = state.lang;
-      els.levelSelect.value = state.level;
-      els.ageSelect.value = state.age;
-      els.learnerName.value = state.name;
-      els.learnerName.placeholder = t.namePlaceholder;
+      const { list, idx, q } = currentQuestion();
+      const totalAttempted = state.history.length;
+      const totalCorrect = state.history.filter((h) => h.ok).length;
 
-      const list = BANK[state.level];
-      const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.currentIndex[state.level] || 0));
-      const q = list[idx];
+      $("valProgress").textContent = `${idx + 1}/${list.length}`;
+      $("valStars").textContent = String(state.stars);
+      $("valAttempted").textContent = String(totalAttempted);
+      $("valCorrect").textContent = String(totalCorrect);
+      $("valIp").textContent = state.ip;
+      $("certIpText").textContent = state.ip;
+      $("lastActionText").textContent = state.lastAction;
 
-      els.lblProgress.textContent = t.progress;
-      els.valProgress.textContent = `${q.index}/${QUESTIONS_PER_LEVEL}`;
-      els.lblStars.textContent = t.stars;
-      els.valStars.textContent = String(state.stars);
-      els.lblSolved.textContent = t.solved;
-      els.valSolved.textContent = `${state.solvedIds.length}/60`;
-      els.lblStreak.textContent = t.streak;
-      els.valStreak.textContent = String(state.streak);
-      els.lblTimer.textContent = t.timer;
-      els.valTimer.textContent = `${sprintLeft}s`;
+      $("ageBadge").textContent = `Usia ${state.age}`;
+      $("opBadge").textContent = `Operasi ${OP_SYM[q.op]}`;
+      $("statusBadge").style.display = isStopped ? "inline-block" : "none";
+      $("resumeBtn").disabled = !isStopped;
 
-      els.levelBadge.textContent = levelLabel(state.level, t);
-      els.opBadge.textContent = t.opNames[q.op];
-      els.statusBadge.style.display = isStopped ? "inline-block" : "none";
-      els.statusBadge.textContent = t.stoppedBadge;
+      $("promptText").textContent = `Soal ${q.index}/${list.length}: ${q.a} ${OP_SYM[q.op]} ${q.b} = ?`;
+      $("hintBox").textContent = state.age === "2-3"
+        ? `Hitung jumlah benda ${q.token} satu per satu.`
+        : `Gunakan kelompok ${q.a} dan ${q.b} dengan operasi ${OP_SYM[q.op]}.`;
 
-      els.hintBtn.textContent = t.hintBtn;
-      els.hintBox.textContent = t.hintText(q);
-      els.gameToggleBtn.textContent = sprintActive ? t.gameToggleStop : t.gameToggleStart;
-      els.stopBtn.textContent = t.gameToggleStop;
-      els.resumeBtn.textContent = t.resumeBtn;
-      els.resumeBtn.disabled = !isStopped;
+      renderVisual(q);
 
-      els.promptText.textContent = t.questionPrompt(q.index, q.a, OP_SYM[q.op], q.b);
-      renderVisualObjects(q, t);
-
-      els.choicesGrid.innerHTML = "";
+      const grid = $("choicesGrid");
+      grid.innerHTML = "";
       q.options.forEach((opt) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "choice-btn";
         btn.textContent = String(opt);
         btn.disabled = isStopped;
-        if (state.solvedIds.includes(q.id) && opt === q.answer) {
-          btn.classList.add("correct");
-        } else if (lastAttempt && lastAttempt.id === q.id && lastAttempt.chosen === opt && !lastAttempt.ok) {
-          btn.classList.add("wrong");
-        }
+        if (state.solvedIds.includes(q.id) && opt === q.answer) btn.classList.add("correct");
+        if (lastAttempt && lastAttempt.id === q.id && lastAttempt.chosen === opt && !lastAttempt.ok) btn.classList.add("wrong");
         btn.addEventListener("click", () => handleAnswer(q, opt));
-        els.choicesGrid.appendChild(btn);
+        grid.appendChild(btn);
       });
 
-      els.prevBtn.textContent = t.prevBtn;
-      els.nextBtn.textContent = t.nextBtn;
-      els.prevBtn.disabled = idx === 0;
-      els.nextBtn.disabled = idx === QUESTIONS_PER_LEVEL - 1;
+      $("prevBtn").disabled = idx === 0;
+      $("nextBtn").disabled = idx === list.length - 1;
 
-      els.tabLearn.textContent = t.tabLearn;
-      els.tabPlay.textContent = t.tabPlay;
-      els.tabExplore.textContent = t.tabExplore;
-      els.learnTitle.textContent = t.learnTitle;
-      els.learnDesc.textContent = t.learnDesc;
-      els.playTitle.textContent = t.playTitle;
-      els.playDesc.textContent = t.playDesc;
-      els.startSprintBtn.textContent = t.startSprint;
-      els.sprintScoreText.textContent = t.sprintScore(sprintScore, state.bestSprint);
-      els.exploreTitle.textContent = t.exploreTitle;
-      els.exploreNumLabel.textContent = t.exploreNumLabel;
-      els.tensLabel.textContent = t.tensLabel;
-      els.onesLabel.textContent = t.onesLabel;
-      els.newPatternBtn.textContent = t.newPattern;
-      renderExplore(t);
-
-      els.certHeading.textContent = t.certHeading;
-      els.lblName.textContent = t.nameLabel;
-      els.lblLastAction.textContent = t.lblLastAction;
-      els.printPdfBtn.textContent = t.printPdf;
-      els.downloadJpgBtn.textContent = t.downloadJpg;
-      els.storageNote.textContent = t.storageNote;
-
-      if (isStopped) {
-        els.feedbackText.textContent = t.stoppedMsg;
-        els.feedbackText.className = "feedback err";
-      } else if (lastAttempt && lastAttempt.id === q.id) {
-        els.feedbackText.textContent = lastAttempt.ok ? t.ok : t.err;
-        els.feedbackText.className = `feedback ${lastAttempt.ok ? "ok" : "err"}`;
-      } else {
-        els.feedbackText.textContent = "";
-        els.feedbackText.className = "feedback";
-      }
-
-      syncPrintCertificate();
-    }
-
-    function stopSession(fromSprintTimeout = false) {
-      const t = I18N[state.lang] || I18N.id;
-      const idx = (state.currentIndex[state.level] || 0) + 1;
-      clearInterval(sprintTimer);
-      sprintTimer = null;
-      if (sprintActive) {
-        state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
-        state.lastAction = { type: "sprintEnd", level: state.level, index: idx, score: sprintScore };
-      } else if (!fromSprintTimeout) {
-        state.lastAction = { type: "stop", level: state.level, index: idx };
-      }
-      sprintActive = false;
-      isStopped = true;
-      saveState();
-      render();
-      if (fromSprintTimeout) {
-        els.feedbackText.textContent = t.sprintScore(sprintScore, state.bestSprint);
-      }
-    }
-
-    function startSprint() {
-      isStopped = false;
-      sprintActive = true;
-      sprintScore = 0;
-      sprintLeft = 60;
-      clearInterval(sprintTimer);
-      sprintTimer = setInterval(() => {
-        sprintLeft -= 1;
-        els.valTimer.textContent = `${sprintLeft}s`;
-        if (sprintLeft <= 0) stopSession(true);
-      }, 1000);
-      render();
+      renderSummary();
+      renderLab();
     }
 
     function handleAnswer(q, chosen) {
@@ -1271,159 +548,91 @@
       const ok = chosen === q.answer;
       lastAttempt = { id: q.id, chosen, ok };
 
-      if (ok) {
-        if (!state.solvedIds.includes(q.id)) {
-          state.solvedIds.push(q.id);
-          state.stars += 1;
-        }
-        state.streak += 1;
-        if (sprintActive) {
-          sprintScore += 1;
-          state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
-          state.currentIndex[state.level] = (state.currentIndex[state.level] + 1) % QUESTIONS_PER_LEVEL;
-        }
-      } else {
-        state.streak = 0;
+      if (ok && !state.solvedIds.includes(q.id)) {
+        state.solvedIds.push(q.id);
+        state.stars += 1;
       }
 
-      state.lastAction = { type: "answer", level: state.level, index: q.index, ok };
+      state.history.push({
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        name: state.name.trim() || "Anonim",
+        age: state.age,
+        level: state.level,
+        question: `${q.a} ${OP_SYM[q.op]} ${q.b}`,
+        chosen,
+        ok,
+        ip: state.ip
+      });
+      state.lastAction = `Jawab ${q.question ?? `${q.a} ${OP_SYM[q.op]} ${q.b}`} (${ok ? "Benar" : "Salah"})`;
       saveState();
+
+      $("feedbackText").textContent = ok ? "Benar! Tercatat ke histori." : "Belum tepat, coba perhatikan gambar lagi.";
+      $("feedbackText").className = `feedback ${ok ? "ok" : "err"}`;
       render();
     }
 
-    function validateName() {
-      const t = I18N[state.lang] || I18N.id;
-      if (!state.name.trim()) {
-        els.feedbackText.textContent = t.needName;
-        els.feedbackText.className = "feedback err";
-        els.learnerName.focus();
-        return false;
-      }
-      return true;
-    }
-
-    function exportCertificateJpg() {
-      if (!validateName()) return;
-      const t = I18N[state.lang] || I18N.id;
-      const summaryText = `${t.levelEasy}: ${countSolvedInLevel("easy")}/20, ${t.levelMedium}: ${countSolvedInLevel("medium")}/20, ${t.levelHard}: ${countSolvedInLevel("hard")}/20`;
-      const lastAction = formatLastAction(t);
-      const body = t.certBody(state.age, levelLabel(state.level, t), state.solvedIds.length, state.stars, summaryText, lastAction);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 1600;
-      canvas.height = 1120;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#1d4ed8";
-      ctx.lineWidth = 20;
-      ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
-
-      ctx.fillStyle = "#1d4ed8";
-      ctx.textAlign = "center";
-      ctx.font = "bold 54px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(t.certTitle, canvas.width / 2, 210, canvas.width - 200);
-
-      ctx.fillStyle = "#475569";
-      ctx.font = "34px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(t.presented, canvas.width / 2, 315);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 84px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(state.name.trim(), canvas.width / 2, 445, canvas.width - 200);
-
-      ctx.font = "30px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillStyle = "#334155";
-      ctx.fillText(body, canvas.width / 2, 620, canvas.width - 200);
-
-      ctx.font = "30px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillStyle = "#64748b";
-      ctx.fillText(t.certDate(formatDate()), canvas.width / 2, 860);
-
-      const link = document.createElement("a");
-      const safeName = state.name.trim().replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, "_");
-      link.download = `certificate_${state.level}_${safeName}.jpg`;
-      link.href = canvas.toDataURL("image/jpeg", 0.94);
-      link.click();
-    }
-
-    function setTab(which) {
-      [els.tabLearn, els.tabPlay, els.tabExplore].forEach((b) => b.classList.remove("active"));
-      [els.panelLearn, els.panelPlay, els.panelExplore].forEach((p) => p.classList.remove("active"));
-      if (which === "learn") { els.tabLearn.classList.add("active"); els.panelLearn.classList.add("active"); }
-      if (which === "play") { els.tabPlay.classList.add("active"); els.panelPlay.classList.add("active"); }
-      if (which === "explore") { els.tabExplore.classList.add("active"); els.panelExplore.classList.add("active"); }
-    }
-
-    els.langSelect.addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
-    els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; lastAttempt = null; saveState(); render(); });
-    els.ageSelect.addEventListener("change", (e) => { state.age = e.target.value; saveState(); render(); });
-    els.learnerName.addEventListener("input", (e) => { state.name = e.target.value; saveState(); syncPrintCertificate(); });
-
-    els.hintBtn.addEventListener("click", () => els.hintBox.classList.toggle("open"));
-    els.stopBtn.addEventListener("click", () => stopSession(false));
-    els.gameToggleBtn.addEventListener("click", () => (sprintActive ? stopSession(false) : startSprint()));
-    els.startSprintBtn.addEventListener("click", startSprint);
-
-    els.resumeBtn.addEventListener("click", () => {
-      const t = I18N[state.lang] || I18N.id;
-      isStopped = false;
-      state.lastAction = { type: "resume", level: state.level, index: (state.currentIndex[state.level] || 0) + 1 };
-      saveState();
-      render();
-      els.feedbackText.textContent = t.resumedMsg;
-      els.feedbackText.className = "feedback ok";
-    });
-
-    els.prevBtn.addEventListener("click", () => {
-      state.currentIndex[state.level] = Math.max(0, (state.currentIndex[state.level] || 0) - 1);
-      lastAttempt = null;
-      saveState();
-      render();
-    });
-
-    els.nextBtn.addEventListener("click", () => {
-      state.currentIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.level] || 0) + 1);
-      lastAttempt = null;
-      saveState();
-      render();
-    });
-
-    els.tabLearn.addEventListener("click", () => setTab("learn"));
-    els.tabPlay.addEventListener("click", () => setTab("play"));
-    els.tabExplore.addEventListener("click", () => setTab("explore"));
-    els.exploreNum.addEventListener("input", () => renderExplore(I18N[state.lang] || I18N.id));
-    els.newPatternBtn.addEventListener("click", () => {
-      patternSeed = (patternSeed % 5) + 1;
-      renderExplore(I18N[state.lang] || I18N.id);
-    });
-
-    els.clearBtn.addEventListener("click", () => {
-      clearInterval(sprintTimer);
-      sprintActive = false;
-      sprintLeft = 60;
-      isStopped = false;
+    function clearStorageAll() {
       localStorage.removeItem(STORAGE_KEY);
+      const keepIp = state.ip;
       state = defaultState();
-      state.lastAction = { type: "clear", level: state.level, index: 1 };
+      state.ip = keepIp;
+      state.lastAction = "Clear Storage dijalankan (histori dihapus)";
       lastAttempt = null;
+      isStopped = false;
       saveState();
       render();
-      const t = I18N[state.lang] || I18N.id;
-      els.feedbackText.textContent = t.cleared;
-      els.feedbackText.className = "feedback ok";
+      renderHistoryTable();
+      $("feedbackText").textContent = "Penyimpanan & histori berhasil dihapus.";
+      $("feedbackText").className = "feedback ok";
+    }
+
+    $("ageSelect").addEventListener("change", (e) => { state.age = e.target.value; lastAttempt = null; saveState(); render(); });
+    $("levelSelect").addEventListener("change", (e) => { state.level = e.target.value; lastAttempt = null; saveState(); render(); });
+    $("learnerName").addEventListener("input", (e) => { state.name = e.target.value; saveState(); });
+    $("hintBtn").addEventListener("click", () => $("hintBox").classList.toggle("open"));
+    $("stopBtn").addEventListener("click", () => { isStopped = true; state.lastAction = `Berhenti di usia ${state.age} (${state.level})`; saveState(); render(); });
+    $("resumeBtn").addEventListener("click", () => { isStopped = false; state.lastAction = `Melanjutkan usia ${state.age} (${state.level})`; saveState(); render(); });
+
+    $("prevBtn").addEventListener("click", () => {
+      state.cursor[state.age][state.level] = Math.max(0, state.cursor[state.age][state.level] - 1);
+      lastAttempt = null; saveState(); render();
+    });
+    $("nextBtn").addEventListener("click", () => {
+      const max = BANK[state.age][state.level].length - 1;
+      state.cursor[state.age][state.level] = Math.min(max, state.cursor[state.age][state.level] + 1);
+      lastAttempt = null; saveState(); render();
+    });
+    $("nextUnfinishedBtn").addEventListener("click", () => {
+      const list = BANK[state.age][state.level];
+      const found = list.findIndex((item) => !state.solvedIds.includes(item.id));
+      if (found >= 0) { state.cursor[state.age][state.level] = found; lastAttempt = null; saveState(); render(); }
     });
 
-    els.printPdfBtn.addEventListener("click", () => {
-      if (!validateName()) return;
-      syncPrintCertificate();
-      window.print();
+    $("tabLab").addEventListener("click", () => {
+      $("tabLab").classList.add("active"); $("tabPattern").classList.remove("active");
+      $("panelLab").classList.add("active"); $("panelPattern").classList.remove("active");
     });
+    $("tabPattern").addEventListener("click", () => {
+      $("tabPattern").classList.add("active"); $("tabLab").classList.remove("active");
+      $("panelPattern").classList.add("active"); $("panelLab").classList.remove("active");
+    });
+    ["labA", "labOp", "labB", "patNum"].forEach((id) => $(id).addEventListener("input", renderLab));
 
-    els.downloadJpgBtn.addEventListener("click", exportCertificateJpg);
+    $("historyBtn").addEventListener("click", () => { renderHistoryTable(); $("historyModal").classList.add("open"); });
+    $("closeHistoryBtn").addEventListener("click", () => $("historyModal").classList.remove("open"));
+    $("clearBtn").addEventListener("click", clearStorageAll);
+    $("clearFromModalBtn").addEventListener("click", clearStorageAll);
+    $("printBtn").addEventListener("click", () => window.print());
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ name: state.name, ip: state.ip, history: state.history }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "histori-matematika.json";
+      a.click();
+    });
 
     render();
+    detectIp();
   </script>
 </body>
 </html>

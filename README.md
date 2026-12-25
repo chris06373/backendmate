@@ -1,5 +1,4 @@
 #Belajar dan bermain matematika
-- Pengembangan = user bisa melakukan ttd digital jika dalam keadaan offline atau tanpa internet
-- Pengembangan = Menyeimbangkan throughput (kecepatan menjawab) dengan quality gate (akurasi di histori), sekaligus meminimalkan kelelahan lewat stop/resume.
-- Pengembangan = Menambahkan tahun lahir sebelum mengerjakan soal, jadi user wajib memasukan tahun lahir, otomatis soal mengikuti
-- Pengembangan = Menambahkan batas histori untuk nama yg sama hanya ada 3 kali saja
+- Pengembangan = Catat auditTrail terpisah dari history
+- Pengembangan = Mengumpulkan soal yang terakhir salah dijawab (tetap menghormati batas 3 histori per nama sebagai pemicu) menjadi sesi latihan ulang singkat.
+- Pengembangan = Menampilkan rekap satu layar berisi throughput, status quality gate, jumlah stop/resume, kepatuhan batas histori, serta stempel waktu TTD digital.

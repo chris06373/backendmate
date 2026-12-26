@@ -1,4 +1,5 @@
 #Belajar dan bermain matematika
-- Pengembangan = Catat auditTrail terpisah dari history
-- Pengembangan = Mengumpulkan soal yang terakhir salah dijawab (tetap menghormati batas 3 histori per nama sebagai pemicu) menjadi sesi latihan ulang singkat.
-- Pengembangan = Menampilkan rekap satu layar berisi throughput, status quality gate, jumlah stop/resume, kepatuhan batas histori, serta stempel waktu TTD digital.
+- Pengembangan = Membuat Mode Audio/Suara & Pembaca Soal Ramah Usia Dini
+- Pengembangan = Membuat Pemetaan Kesalahan per Topik/Kompetensi
+- Pengembangan = Membuat Paket Latihan Berbagi (Shareable Session Preset) & Mode Kelas/Komunitas
+- Pengembangan = Membuat Kunci Akses Orangtua/Fasilitator & Validasi Integritas TTD

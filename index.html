@@ -128,12 +128,44 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       font-size: 0.86rem;
     }
     .gate-pill { font-weight: 700; padding: 3px 9px; border-radius: 999px; }
     .gate-ok { background: #dcfce7; color: #166534; }
     .gate-warn { background: #fef3c7; color: #92400e; }
+
+    .recap-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: #f1f5ff;
+      border: 1px solid #cbd8f6;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+    }
+    @media (max-width: 760px) { .recap-strip { grid-template-columns: repeat(2, 1fr); } }
+    .recap-item { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .recap-item span { display: block; color: var(--muted); font-size: 0.72rem; }
+    .recap-item strong { font-size: 0.86rem; color: var(--ink); }
+
+    .review-banner {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .review-banner.open { display: flex; }
 
     .toolbar-row {
       display: flex;
@@ -149,6 +181,7 @@
     .badge.geo { background: #ecfdf5; color: #047857; }
     .badge.alg { background: #fef3c7; color: #92400e; }
     .badge.stopped { background: #fee2e2; color: #991b1b; }
+    .badge.review { background: #ffedd5; color: #c2410c; }
 
     .prompt { font-size: clamp(1.1rem, 2.4vw, 1.4rem); font-weight: 700; margin: 0 0 14px; text-align: center; }
 
@@ -243,7 +276,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
-      width: 100%; max-width: 900px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
+      width: 100%; max-width: 960px; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden;
     }
     .birth-modal { max-width: 440px; }
     .modal-head, .modal-foot { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -306,6 +339,7 @@
           <option value="11">11</option>
         </select>
         <button id="historyBtn" type="button"></button>
+        <button id="auditBtn" type="button"></button>
         <button id="clearBtn" class="danger" type="button"></button>
       </div>
     </header>
@@ -348,12 +382,44 @@
             </label>
           </div>
 
+          <div class="recap-strip" aria-label="Rekap Satu Layar">
+            <div class="recap-item">
+              <span id="recapLblThroughput"></span>
+              <strong id="recapThroughput">0.0/mnt</strong>
+            </div>
+            <div class="recap-item">
+              <span id="recapLblGate"></span>
+              <strong id="recapGate">-</strong>
+            </div>
+            <div class="recap-item">
+              <span id="recapLblStopResume"></span>
+              <strong id="recapStopResume">0 / 0</strong>
+            </div>
+            <div class="recap-item">
+              <span id="recapLblCompliance"></span>
+              <strong id="recapCompliance">PATUH (≤3)</strong>
+            </div>
+            <div class="recap-item">
+              <span id="recapLblSigTs"></span>
+              <strong id="recapSigTs">-</strong>
+            </div>
+          </div>
+
+          <div class="review-banner" id="reviewBanner">
+            <span id="reviewBannerText"></span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="startReviewBtn" class="warn" type="button"></button>
+              <button id="exitReviewBtn" type="button"></button>
+            </div>
+          </div>
+
           <div class="toolbar-row">
             <div class="question-meta">
               <span class="badge" id="levelBadge"></span>
               <span class="badge geo" id="modeBadge"></span>
               <span id="opBadge"></span>
               <span id="ipBadge" style="font-weight:600;"></span>
+              <span class="badge review" id="reviewBadge" style="display:none;"></span>
               <span class="badge stopped" id="statusBadge" style="display:none;"></span>
             </div>
             <div class="controls">
@@ -476,6 +542,7 @@
             <span id="sigStatusText" style="font-size:0.78rem;color:var(--muted);"></span>
             <button id="clearSigBtn" type="button"></button>
           </div>
+          <div id="sigTimestampText" style="font-size:0.76rem;color:var(--muted);margin-top:4px;"></div>
         </div>
 
         <div class="action-box">
@@ -551,10 +618,38 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="auditModal" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="auditTitle"></strong>
+        <button id="closeAuditBtn" type="button"></button>
+      </div>
+      <div class="modal-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Event</th>
+              <th>Nama</th>
+              <th>Detail</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody id="auditTbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <span id="auditMeta" style="font-size:0.85rem;color:var(--muted);"></span>
+        <button id="clearAuditBtn" class="warn" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "little_sprouts_math_v8";
+    const STORAGE_KEY = "little_sprouts_math_v9";
     const QUESTIONS_PER_LEVEL = 20;
     const MAX_HISTORY_PER_NAME = 3;
+    const MAX_AUDIT_TRAIL = 200;
     const QUALITY_GATE_MIN_ACC = 70;
     const AGES = ["2-3", "4-5", "6-8", "8-10", "11"];
     const LEVELS = ["easy", "medium", "hard"];
@@ -567,10 +662,11 @@
       id: {
         htmlLang: "id",
         title: "Studio Matematika Tunas Muda",
-        subtitle: "Aritmetika",
+        subtitle: "Aritmetika · Audit Trail · Sesi Ulang Singkat",
         modeArith: "Mode: Aritmetika & Aljabar",
         modeGeo: "Mode: Bangun & Ruang",
         historyBtn: (n) => `Histori (${n})`,
+        auditBtn: (n) => `Audit Trail (${n})`,
         clear: "Hapus Penyimpanan",
         levelEasy: "Mudah",
         levelMedium: "Agak Susah",
@@ -585,6 +681,19 @@
         gatePass: (acc) => `LOLOS (${acc}%)`,
         gateWarn: (acc) => `PERLU TELITI (${acc}%)`,
         autoAdvance: "Lanjut Otomatis (saat LOLOS)",
+        recapThroughput: "Throughput",
+        recapGate: "Quality Gate",
+        recapStopResume: "Stop / Resume",
+        recapCompliance: "Kepatuhan Histori",
+        recapSigTs: "Stem. Waktu TTD",
+        complianceOk: "PATUH (≤3/nama)",
+        complianceWarn: "CEK BATAS",
+        reviewBadge: "Sesi Ulang Singkat",
+        reviewReady: (count, name) => `Pemicu aktif (3 histori "${name}"): ${count} soal terakhir salah siap diulang singkat.`,
+        reviewNotTriggered: (count, name) => `Butuh 3 histori untuk "${name}" sebagai pemicu sesi ulang (soal salah terdeteksi: ${count}).`,
+        startReview: "Mulai Latihan Ulang Singkat",
+        exitReview: "Keluar Sesi Ulang",
+        reviewDone: "Sesi latihan ulang singkat selesai! Kembali ke soal utama.",
         opNames: { add: "Penjumlahan (+)", sub: "Pengurangan (−)", mul: "Perkalian (×)", div: "Pembagian (÷)" },
         algName: "Aljabar Sederhana (Cari x)",
         geoNames: {
@@ -604,10 +713,10 @@
           cube: "Kubus (3D)",
           cylinder: "Tabung (3D)"
         },
-        questionPrompt: (idx, a, sym, b) => `Soal ${idx}/20: Berapa hasil dari ${a} ${sym} ${b}?`,
-        algPrompt: (idx, eq) => `Soal ${idx}/20: Tentukan nilai x dari ${eq}`,
+        questionPrompt: (idx, a, sym, b) => `Soal ${idx}: Berapa hasil dari ${a} ${sym} ${b}?`,
+        algPrompt: (idx, eq) => `Soal ${idx}: Tentukan nilai x dari ${eq}`,
         algSub: "Selesaikan persamaan linear sederhana untuk mencari nilai x.",
-        geoPrompt: (idx, label, dims) => `Soal ${idx}/20: Hitung ${label} dengan ${dims}.`,
+        geoPrompt: (idx, label, dims) => `Soal ${idx}: Hitung ${label} dengan ${dims}.`,
         visualSub: "Ilustrasi visual objek (maksimal 24 ikon tampil agar tetap rapi)",
         geoSub: "Ilustrasi bangun datar & bangun ruang (8–10 & 11 fokus geometri & pengukuran)",
         hintBtn: "Petunjuk Konsep",
@@ -622,8 +731,8 @@
         stoppedBadge: "Sesi Dihentikan",
         prevBtn: "Soal Sebelumnya",
         nextBtn: "Soal Berikutnya",
-        ok: "Benar! Tercatat di histori (maks 3/nama) dan bintang bertambah.",
-        err: "Belum tepat. Coba perhatikan ilustrasi/petunjuk lalu pilih lagi.",
+        ok: "Benar! Tercatat di histori (maks 3/nama) & auditTrail terpisah.",
+        err: "Belum tepat. Tercatat di auditTrail & antrean salah terakhir.",
         stoppedMsg: "Sesi dihentikan. Aksi terakhir tersimpan untuk sertifikat.",
         resumedMsg: "Sesi dilanjutkan kembali.",
         tabLearn: "1. Belajar",
@@ -662,6 +771,7 @@
         sigLabel: "Tanda Tangan Digital (Offline)",
         sigSaved: "TTD tersimpan offline",
         sigEmpty: "Belum ada TTD (bisa digambar offline)",
+        sigTsPrefix: (ts) => `Stempel waktu TTD: ${ts}`,
         clearSig: "Hapus TTD",
         sigPrintLabel: "Tanda Tangan Digital (Offline)",
         lblLastAction: "Aksi Terakhir Tercatat",
@@ -673,17 +783,19 @@
         actCleared: "Menghapus penyimpanan & histori (Clear Storage)",
         printPdf: "Cetak / Simpan PDF",
         downloadJpg: "Unduh JPG",
-        storageNote: "TTD offline, throughput & quality gate, stop/resume, tahun lahir wajib, batas 3 histori/nama, Clear Storage.",
+        storageNote: "auditTrail terpisah, sesi ulang singkat (batas 3 histori/nama), rekap 1 layar, TTD offline + stempel waktu.",
         needName: "Masukkan nama peserta didik sebelum mengekspor sertifikat.",
         cleared: "Penyimpanan lokal & histori berhasil dihapus.",
         unnamed: "Peserta Didik",
         certTitle: "Sertifikat Capaian Matematika",
         presented: "Diberikan kepada",
-        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
-          `Atas capaian latihan matematika (Usia ${age}, Level ${levelLabel}), mengerjakan ${attempted} percobaan (${uniqueSolved} soal unik selesai, akurasi ${acc}%) dengan ${stars} bintang. Aksi terakhir: ${lastAction}.`,
+        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
+          `Capaian latihan matematika (Usia ${age}, Level ${levelLabel}), ${attempted} percobaan (${uniqueSolved} unik selesai, akurasi ${acc}%), ${stars} bintang, Stop/Resume: ${stopCnt}/${resumeCnt}, TTD: ${sigTs}. Aksi terakhir: ${lastAction}.`,
         certDate: (date, ip) => `Tanggal: ${date} · IP: ${ip}`,
         historyTitle: "Histori Pengerjaan (Maks 3 / Nama)",
+        auditTitle: "Audit Trail Terpisah (Log Sistem & Aksi)",
         closeBtn: "Tutup",
+        clearAudit: "Bersihkan Audit Trail",
         th: ["Waktu", "Nama", "Usia", "Level", "Soal", "Jawaban", "Status", "IP"],
         okTag: "Benar",
         errTag: "Salah"
@@ -691,10 +803,11 @@
       en: {
         htmlLang: "en",
         title: "Little Sprouts Math Studio",
-        subtitle: "Arithmetic",
+        subtitle: "Arithmetic · Audit Trail · Short Review",
         modeArith: "Mode: Arithmetic & Algebra",
         modeGeo: "Mode: Shapes & Solids",
         historyBtn: (n) => `History (${n})`,
+        auditBtn: (n) => `Audit Trail (${n})`,
         clear: "Clear Storage",
         levelEasy: "Easy",
         levelMedium: "Medium",
@@ -709,6 +822,19 @@
         gatePass: (acc) => `PASS (${acc}%)`,
         gateWarn: (acc) => `CHECK (${acc}%)`,
         autoAdvance: "Auto Advance (on PASS)",
+        recapThroughput: "Throughput",
+        recapGate: "Quality Gate",
+        recapStopResume: "Stop / Resume",
+        recapCompliance: "History Limit",
+        recapSigTs: "Sig Timestamp",
+        complianceOk: "COMPLIANT (≤3)",
+        complianceWarn: "CHECK LIMIT",
+        reviewBadge: "Short Review",
+        reviewReady: (count, name) => `Trigger met (3 history for "${name}"): ${count} last wrong item(s) ready for short review.`,
+        reviewNotTriggered: (count, name) => `Needs 3 history items for "${name}" to trigger review (wrong items: ${count}).`,
+        startReview: "Start Short Review",
+        exitReview: "Exit Review",
+        reviewDone: "Short review complete! Returning to main bank.",
         opNames: { add: "Addition (+)", sub: "Subtraction (−)", mul: "Multiplication (×)", div: "Division (÷)" },
         algName: "Simple Algebra (Solve for x)",
         geoNames: {
@@ -728,10 +854,10 @@
           cube: "Cube (3D)",
           cylinder: "Cylinder (3D)"
         },
-        questionPrompt: (idx, a, sym, b) => `Q ${idx}/20: What is ${a} ${sym} ${b}?`,
-        algPrompt: (idx, eq) => `Q ${idx}/20: Solve for x in ${eq}`,
+        questionPrompt: (idx, a, sym, b) => `Q ${idx}: What is ${a} ${sym} ${b}?`,
+        algPrompt: (idx, eq) => `Q ${idx}: Solve for x in ${eq}`,
         algSub: "Solve the linear equation to find x.",
-        geoPrompt: (idx, label, dims) => `Q ${idx}/20: Find ${label} for ${dims}.`,
+        geoPrompt: (idx, label, dims) => `Q ${idx}: Find ${label} for ${dims}.`,
         visualSub: "Visual object aid (up to 24 icons shown for clarity)",
         geoSub: "2D shapes & 3D solids visual (8–10 & 11 geometry & measurement)",
         hintBtn: "Concept Hint",
@@ -746,8 +872,8 @@
         stoppedBadge: "Stopped",
         prevBtn: "Previous",
         nextBtn: "Next",
-        ok: "Correct! Logged to history (max 3/name) and star awarded.",
-        err: "Not quite. Check the visual aid/hint and try again.",
+        ok: "Correct! Saved to history (max 3/name) & separate auditTrail.",
+        err: "Not quite. Logged to auditTrail & last wrong review queue.",
         stoppedMsg: "Session stopped. Last action saved for the certificate.",
         resumedMsg: "Session resumed.",
         tabLearn: "1. Learn",
@@ -786,6 +912,7 @@
         sigLabel: "Digital Signature (Offline)",
         sigSaved: "Signature saved offline",
         sigEmpty: "No signature yet (offline ready)",
+        sigTsPrefix: (ts) => `Sig timestamp: ${ts}`,
         clearSig: "Clear Signature",
         sigPrintLabel: "Digital Signature (Offline)",
         lblLastAction: "Last Recorded Action",
@@ -797,17 +924,19 @@
         actCleared: "Cleared storage & history",
         printPdf: "Print / Save PDF",
         downloadJpg: "Download JPG",
-        storageNote: "Offline signature, throughput & quality gate, stop/resume, required birth year, max 3 history/name.",
+        storageNote: "Separate auditTrail, short review (max 3 history/name), 1-screen recap, offline sig + timestamp.",
         needName: "Enter a learner name before exporting the certificate.",
         cleared: "Local storage & history cleared.",
         unnamed: "Learner",
         certTitle: "Certificate of Math Achievement",
         presented: "Awarded to",
-        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
-          `For math practice (Age ${age}, ${levelLabel}), completed ${attempted} attempts (${uniqueSolved} unique solved, ${acc}% accuracy) with ${stars} stars. Last action: ${lastAction}.`,
+        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
+          `Math practice (Age ${age}, ${levelLabel}), ${attempted} attempts (${uniqueSolved} solved, ${acc}% acc), ${stars} stars, Stop/Resume: ${stopCnt}/${resumeCnt}, Sig: ${sigTs}. Last action: ${lastAction}.`,
         certDate: (date, ip) => `Date: ${date} · IP: ${ip}`,
         historyTitle: "Attempt History (Max 3 / Name)",
+        auditTitle: "Separate Audit Trail",
         closeBtn: "Close",
+        clearAudit: "Clear Audit Trail",
         th: ["Time", "Name", "Age", "Level", "Question", "Answer", "Status", "IP"],
         okTag: "Correct",
         errTag: "Wrong"
@@ -815,10 +944,11 @@
       es: {
         htmlLang: "es",
         title: "Estudio Matemático Brotes",
-        subtitle: "Aritmética",
+        subtitle: "Aritmética · Auditoría · Repaso",
         modeArith: "Modo: Aritmética y Álgebra",
         modeGeo: "Modo: Figuras y Cuerpos",
         historyBtn: (n) => `Historial (${n})`,
+        auditBtn: (n) => `Auditoría (${n})`,
         clear: "Borrar almacenamiento",
         levelEasy: "Fácil",
         levelMedium: "Intermedio",
@@ -833,6 +963,19 @@
         gatePass: (acc) => `APTO (${acc}%)`,
         gateWarn: (acc) => `REVISAR (${acc}%)`,
         autoAdvance: "Avance auto (si APTO)",
+        recapThroughput: "Rendimiento",
+        recapGate: "Calidad",
+        recapStopResume: "Stop / Resume",
+        recapCompliance: "Límite Hist.",
+        recapSigTs: "Hora Firma",
+        complianceOk: "CUMPLE (≤3)",
+        complianceWarn: "REVISAR",
+        reviewBadge: "Repaso Corto",
+        reviewReady: (count, name) => `Activado (3 historial "${name}"): ${count} error(es) para repaso.`,
+        reviewNotTriggered: (count, name) => `Requiere 3 historial para "${name}" (errores: ${count}).`,
+        startReview: "Iniciar Repaso Corto",
+        exitReview: "Salir de Repaso",
+        reviewDone: "¡Repaso corto completado!",
         opNames: { add: "Suma (+)", sub: "Resta (−)", mul: "Multiplicación (×)", div: "División (÷)" },
         algName: "Álgebra simple (Hallar x)",
         geoNames: {
@@ -852,10 +995,10 @@
           cube: "Cubo (3D)",
           cylinder: "Cilindro (3D)"
         },
-        questionPrompt: (idx, a, sym, b) => `Pregunta ${idx}/20: ¿Cuánto es ${a} ${sym} ${b}?`,
-        algPrompt: (idx, eq) => `Pregunta ${idx}/20: Resuelve para x en ${eq}`,
+        questionPrompt: (idx, a, sym, b) => `Pregunta ${idx}: ¿Cuánto es ${a} ${sym} ${b}?`,
+        algPrompt: (idx, eq) => `Pregunta ${idx}: Resuelve para x en ${eq}`,
         algSub: "Ecuación lineal simple.",
-        geoPrompt: (idx, label, dims) => `Pregunta ${idx}/20: Calcula ${label} con ${dims}.`,
+        geoPrompt: (idx, label, dims) => `Pregunta ${idx}: Calcula ${label} con ${dims}.`,
         visualSub: "Apoyo visual de objetos (hasta 24 iconos)",
         geoSub: "Figuras 2D y cuerpos 3D (8–10 y 11)",
         hintBtn: "Pista",
@@ -868,7 +1011,7 @@
         stoppedBadge: "Detenido",
         prevBtn: "Anterior",
         nextBtn: "Siguiente",
-        ok: "¡Correcto! Guardado en historial (máx 3/nombre).",
+        ok: "¡Correcto! Guardado en historial (máx 3/nombre) y auditoría.",
         err: "Inténtelo de nuevo.",
         stoppedMsg: "Sesión detenida.",
         resumedMsg: "Sesión reanudada.",
@@ -908,6 +1051,7 @@
         sigLabel: "Firma digital (Offline)",
         sigSaved: "Firma guardada offline",
         sigEmpty: "Sin firma (offline)",
+        sigTsPrefix: (ts) => `Hora firma: ${ts}`,
         clearSig: "Borrar firma",
         sigPrintLabel: "Firma digital (Offline)",
         lblLastAction: "Última acción registrada",
@@ -919,17 +1063,19 @@
         actCleared: "Almacenamiento e historial borrados",
         printPdf: "Imprimir / Guardar PDF",
         downloadJpg: "Descargar JPG",
-        storageNote: "Firma offline, rendimiento y calidad, stop/resume, año obligatorio, máx 3/nombre.",
+        storageNote: "Auditoría separada, repaso corto (máx 3/nombre), resumen 1 pantalla, firma offline.",
         needName: "Ingrese el nombre antes de exportar.",
         cleared: "Almacenamiento e historial eliminados.",
         unnamed: "Estudiante",
         certTitle: "Certificado de Logro Matemático",
         presented: "Otorgado a",
-        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
-          `Por su práctica (${age}, ${levelLabel}), ${attempted} intentos (${uniqueSolved} únicas, ${acc}% precisión), ${stars} estrellas. Última acción: ${lastAction}.`,
+        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
+          `Práctica (${age}, ${levelLabel}), ${attempted} intentos (${uniqueSolved} únicas, ${acc}%), ${stars} estrellas, Stop/Resume: ${stopCnt}/${resumeCnt}, Firma: ${sigTs}. Última acción: ${lastAction}.`,
         certDate: (date, ip) => `Fecha: ${date} · IP: ${ip}`,
         historyTitle: "Historial (Máx 3 / Nombre)",
+        auditTitle: "Auditoría Separada",
         closeBtn: "Cerrar",
+        clearAudit: "Limpiar Auditoría",
         th: ["Hora", "Nombre", "Edad", "Nivel", "Pregunta", "Respuesta", "Estado", "IP"],
         okTag: "Bien",
         errTag: "Error"
@@ -937,10 +1083,11 @@
       zh: {
         htmlLang: "zh-CN",
         title: "萌芽数学启蒙工作室",
-        subtitle: "四则运算",
+        subtitle: "四则运算 · 审计日志 · 短时复练",
         modeArith: "模式：四则运算与代数",
         modeGeo: "模式：图形与立体",
         historyBtn: (n) => `历史 (${n})`,
+        auditBtn: (n) => `审计 (${n})`,
         clear: "清除存储",
         levelEasy: "简单",
         levelMedium: "较难",
@@ -955,6 +1102,19 @@
         gatePass: (acc) => `通过 (${acc}%)`,
         gateWarn: (acc) => `需复查 (${acc}%)`,
         autoAdvance: "通过后自动下一题",
+        recapThroughput: "吞吐率",
+        recapGate: "质量门控",
+        recapStopResume: "停止 / 继续",
+        recapCompliance: "历史合规",
+        recapSigTs: "签名时间戳",
+        complianceOk: "合规 (≤3)",
+        complianceWarn: "需检查",
+        reviewBadge: "短时复练",
+        reviewReady: (count, name) => `已触发（“${name}”有3条历史）：${count} 道错题可短时复练。`,
+        reviewNotTriggered: (count, name) => `需“${name}”满3条历史触发复练（错题：${count}）。`,
+        startReview: "开始短时复练",
+        exitReview: "退出复练",
+        reviewDone: "短时复练完成！",
         opNames: { add: "加法 (+)", sub: "减法 (−)", mul: "乘法 (×)", div: "除法 (÷)" },
         algName: "简易代数（求 x）",
         geoNames: {
@@ -974,10 +1134,10 @@
           cube: "正方体 (3D)",
           cylinder: "圆柱 (3D)"
         },
-        questionPrompt: (idx, a, sym, b) => `第 ${idx}/20 题：${a} ${sym} ${b} 等于多少？`,
-        algPrompt: (idx, eq) => `第 ${idx}/20 题：求 ${eq} 中的 x`,
+        questionPrompt: (idx, a, sym, b) => `第 ${idx} 题：${a} ${sym} ${b} 等于多少？`,
+        algPrompt: (idx, eq) => `第 ${idx} 题：求 ${eq} 中的 x`,
         algSub: "解一元一次方程。",
-        geoPrompt: (idx, label, dims) => `第 ${idx}/20 题：计算${label}（${dims}）。`,
+        geoPrompt: (idx, label, dims) => `第 ${idx} 题：计算${label}（${dims}）。`,
         visualSub: "实物图示辅助（最多显示 24 个图标）",
         geoSub: "平面图形与立体图形图示（8–10 与 11 几何与测量）",
         hintBtn: "解题提示",
@@ -990,8 +1150,8 @@
         stoppedBadge: "已停止",
         prevBtn: "上一题",
         nextBtn: "下一题",
-        ok: "回答正确！已记录到历史（同名最多3条）。",
-        err: "再观察一下图示或提示，重新作答。",
+        ok: "回答正确！已写入历史（同名最多3条）与独立审计日志。",
+        err: "再试一次，已写入审计日志与错题复练队列。",
         stoppedMsg: "已停止练习。",
         resumedMsg: "已继续练习。",
         tabLearn: "1. 学习",
@@ -1030,6 +1190,7 @@
         sigLabel: "离线电子签名",
         sigSaved: "签名已离线保存",
         sigEmpty: "暂无签名（支持离线手写）",
+        sigTsPrefix: (ts) => `签名时间：${ts}`,
         clearSig: "清除签名",
         sigPrintLabel: "离线电子签名",
         lblLastAction: "最近操作记录",
@@ -1041,17 +1202,19 @@
         actCleared: "已清除存储与历史",
         printPdf: "打印 / 保存 PDF",
         downloadJpg: "下载 JPG",
-        storageNote: "离线签名、吞吐率与质量门控、启停、必填出生年份、同名最多3条历史。",
+        storageNote: "独立 auditTrail、短时复练（同名最多3条）、单屏汇总、离线签名与时间戳。",
         needName: "导出证书前请先输入学员姓名。",
         cleared: "本地存储与历史已清除。",
         unnamed: "未命名学员",
         certTitle: "数学成就证书",
         presented: "兹授予",
-        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction) =>
-          `表彰在练习（${age}岁，${levelLabel}）中完成 ${attempted} 次作答（${uniqueSolved} 题完成，准确率 ${acc}%），获得 ${stars} 颗星星。最近操作：${lastAction}。`,
+        certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
+          `练习（${age}岁，${levelLabel}），作答 ${attempted} 次（${uniqueSolved} 题完成，准确率 ${acc}%），${stars} 颗星，停/继：${stopCnt}/${resumeCnt}，签名：${sigTs}。最近操作：${lastAction}。`,
         certDate: (date, ip) => `日期：${date} · IP：${ip}`,
         historyTitle: "作答历史（同名最多3条）",
+        auditTitle: "独立审计日志 (auditTrail)",
         closeBtn: "关闭",
+        clearAudit: "清空审计日志",
         th: ["时间", "姓名", "年龄", "难度", "题目", "答案", "状态", "IP"],
         okTag: "正确",
         errTag: "错误"
@@ -1254,6 +1417,20 @@
     const BANK = buildAgeQuestionBank();
     const GEO_BANK = buildGeoBank();
 
+    function findQuestionById(id) {
+      for (const age of AGES) {
+        for (const lvl of LEVELS) {
+          const found = BANK[age][lvl].find((q) => q.id === id);
+          if (found) return { q: found, isGeo: false };
+        }
+      }
+      for (const lvl of LEVELS) {
+        const found = GEO_BANK[lvl].find((q) => q.id === id);
+        if (found) return { q: found, isGeo: true };
+      }
+      return null;
+    }
+
     function createIndexMap(val = 0) {
       const map = {};
       AGES.forEach((a) => { map[a] = { easy: val, medium: val, hard: val }; });
@@ -1279,15 +1456,20 @@
         birthYear: null,
         name: "",
         signatureData: "",
+        signatureTimestamp: "",
         autoAdvance: true,
         stars: 0,
         streak: 0,
         bestSprint: 0,
+        stopCount: 0,
+        resumeCount: 0,
         ip: "lokal/offline",
         currentIndex: createIndexMap(0),
         geoIndex: { easy: 0, medium: 0, hard: 0 },
         solvedIds: [],
         history: [],
+        auditTrail: [],
+        lastWrongByName: {},
         lastAction: null
       };
     }
@@ -1295,6 +1477,7 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem("little_sprouts_math_v8")
           || localStorage.getItem("little_sprouts_math_v7")
           || localStorage.getItem("little_sprouts_math_v6");
         if (!raw) return defaultState();
@@ -1314,8 +1497,13 @@
         merged.geoIndex = { ...def.geoIndex, ...(parsed.geoIndex || {}) };
         merged.solvedIds = Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [];
         merged.history = Array.isArray(parsed.history) ? parsed.history : [];
+        merged.auditTrail = Array.isArray(parsed.auditTrail) ? parsed.auditTrail : [];
+        merged.lastWrongByName = (parsed.lastWrongByName && typeof parsed.lastWrongByName === "object") ? parsed.lastWrongByName : {};
         merged.signatureData = typeof parsed.signatureData === "string" ? parsed.signatureData : "";
+        merged.signatureTimestamp = typeof parsed.signatureTimestamp === "string" ? parsed.signatureTimestamp : "";
         merged.autoAdvance = typeof parsed.autoAdvance === "boolean" ? parsed.autoAdvance : true;
+        merged.stopCount = Number(parsed.stopCount) || 0;
+        merged.resumeCount = Number(parsed.resumeCount) || 0;
         return merged;
       } catch {
         return defaultState();
@@ -1331,6 +1519,22 @@
     let sprintTimer = null;
     let patternSeed = 2;
     let sessionStartMs = Date.now();
+    let reviewSession = { active: false, queue: [], idx: 0 };
+
+    function recordAudit(event, detail, customName = null) {
+      const t = I18N[state.lang] || I18N.id;
+      const entry = {
+        time: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID"),
+        event,
+        name: (customName || state.name || "").trim() || t.unnamed,
+        detail,
+        ip: navigator.onLine ? state.ip : "offline"
+      };
+      state.auditTrail.push(entry);
+      if (state.auditTrail.length > MAX_AUDIT_TRAIL) {
+        state.auditTrail = state.auditTrail.slice(-MAX_AUDIT_TRAIL);
+      }
+    }
 
     const els = {
       titleText: document.getElementById("titleText"),
@@ -1340,6 +1544,7 @@
       levelSelect: document.getElementById("levelSelect"),
       ageSelect: document.getElementById("ageSelect"),
       historyBtn: document.getElementById("historyBtn"),
+      auditBtn: document.getElementById("auditBtn"),
       clearBtn: document.getElementById("clearBtn"),
       lblProgress: document.getElementById("lblProgress"),
       valProgress: document.getElementById("valProgress"),
@@ -1357,10 +1562,25 @@
       valQualityGate: document.getElementById("valQualityGate"),
       lblAutoAdvance: document.getElementById("lblAutoAdvance"),
       autoAdvanceToggle: document.getElementById("autoAdvanceToggle"),
+      recapLblThroughput: document.getElementById("recapLblThroughput"),
+      recapThroughput: document.getElementById("recapThroughput"),
+      recapLblGate: document.getElementById("recapLblGate"),
+      recapGate: document.getElementById("recapGate"),
+      recapLblStopResume: document.getElementById("recapLblStopResume"),
+      recapStopResume: document.getElementById("recapStopResume"),
+      recapLblCompliance: document.getElementById("recapLblCompliance"),
+      recapCompliance: document.getElementById("recapCompliance"),
+      recapLblSigTs: document.getElementById("recapLblSigTs"),
+      recapSigTs: document.getElementById("recapSigTs"),
+      reviewBanner: document.getElementById("reviewBanner"),
+      reviewBannerText: document.getElementById("reviewBannerText"),
+      startReviewBtn: document.getElementById("startReviewBtn"),
+      exitReviewBtn: document.getElementById("exitReviewBtn"),
       levelBadge: document.getElementById("levelBadge"),
       modeBadge: document.getElementById("modeBadge"),
       opBadge: document.getElementById("opBadge"),
       ipBadge: document.getElementById("ipBadge"),
+      reviewBadge: document.getElementById("reviewBadge"),
       statusBadge: document.getElementById("statusBadge"),
       hintBtn: document.getElementById("hintBtn"),
       hintBox: document.getElementById("hintBox"),
@@ -1421,6 +1641,7 @@
       lblSignature: document.getElementById("lblSignature"),
       sigCanvas: document.getElementById("sigCanvas"),
       sigStatusText: document.getElementById("sigStatusText"),
+      sigTimestampText: document.getElementById("sigTimestampText"),
       clearSigBtn: document.getElementById("clearSigBtn"),
       lblLastAction: document.getElementById("lblLastAction"),
       lastActionText: document.getElementById("lastActionText"),
@@ -1447,7 +1668,13 @@
       closeHistoryBtn: document.getElementById("closeHistoryBtn"),
       historyTbody: document.getElementById("historyTbody"),
       historyMeta: document.getElementById("historyMeta"),
-      clearModalBtn: document.getElementById("clearModalBtn")
+      clearModalBtn: document.getElementById("clearModalBtn"),
+      auditModal: document.getElementById("auditModal"),
+      auditTitle: document.getElementById("auditTitle"),
+      closeAuditBtn: document.getElementById("closeAuditBtn"),
+      auditTbody: document.getElementById("auditTbody"),
+      auditMeta: document.getElementById("auditMeta"),
+      clearAuditBtn: document.getElementById("clearAuditBtn")
     };
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -1492,6 +1719,32 @@
       if (act.type === "sprintEnd") return t.actSprintEnd(act.score || 0);
       if (act.type === "clear") return t.actCleared;
       return t.initialAction;
+    }
+
+    function getActiveNameKey() {
+      const t = I18N[state.lang] || I18N.id;
+      return (state.name.trim() || t.unnamed).toLowerCase();
+    }
+
+    function getNameHistoryCount() {
+      const key = getActiveNameKey();
+      return state.history.filter((h) => (h.name || "").trim().toLowerCase() === key).length;
+    }
+
+    function getWrongQueueForActiveName() {
+      const key = getActiveNameKey();
+      const map = state.lastWrongByName[key] || {};
+      return Object.values(map).filter((item) => item && item.questionId);
+    }
+
+    function isHistoryLimitCompliant() {
+      const counts = {};
+      for (const h of state.history) {
+        const k = (h.name || "").trim().toLowerCase();
+        counts[k] = (counts[k] || 0) + 1;
+        if (counts[k] > MAX_HISTORY_PER_NAME) return false;
+      }
+      return true;
     }
 
     function buildShapeSvg(shape) {
@@ -1668,14 +1921,18 @@
       const t = I18N[state.lang] || I18N.id;
       const m = getMetrics();
       const lastAction = formatLastAction(t);
+      const sigTs = state.signatureTimestamp || "-";
       renderSummary(t);
       els.lastActionText.textContent = lastAction;
       els.certIpText.textContent = state.ip;
       els.certTitlePrint.textContent = t.certTitle;
       els.certPresentedPrint.textContent = t.presented;
       els.certNamePrint.textContent = state.name.trim() || t.unnamed;
-      els.certBodyPrint.textContent = t.certBody(state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc, state.stars, lastAction);
-      els.certSigLabelPrint.textContent = t.sigPrintLabel;
+      els.certBodyPrint.textContent = t.certBody(
+        state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc,
+        state.stars, lastAction, state.stopCount, state.resumeCount, sigTs
+      );
+      els.certSigLabelPrint.textContent = `${t.sigPrintLabel} · ${t.sigTsPrefix(sigTs)}`;
       if (state.signatureData) {
         els.certSigPrint.src = state.signatureData;
         els.certSigPrint.style.display = "block";
@@ -1711,17 +1968,43 @@
       els.historyMeta.textContent = `${t.solved}: ${state.history.length} (maks ${MAX_HISTORY_PER_NAME}/nama) · IP: ${state.ip}`;
     }
 
+    function renderAuditModal() {
+      const t = I18N[state.lang] || I18N.id;
+      els.auditTitle.textContent = t.auditTitle;
+      els.closeAuditBtn.textContent = t.closeBtn;
+      els.clearAuditBtn.textContent = t.clearAudit;
+      els.auditTbody.innerHTML = "";
+      [...state.auditTrail].reverse().forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.time}</td>
+          <td><strong>${item.event}</strong></td>
+          <td>${item.name}</td>
+          <td>${item.detail}</td>
+          <td>${item.ip}</td>
+        `;
+        els.auditTbody.appendChild(tr);
+      });
+      els.auditMeta.textContent = `Total auditTrail: ${state.auditTrail.length}/${MAX_AUDIT_TRAIL} (terpisah dari history)`;
+    }
+
     function getActiveQuestion() {
+      if (reviewSession.active && reviewSession.queue.length > 0) {
+        const safeIdx = Math.max(0, Math.min(reviewSession.queue.length - 1, reviewSession.idx));
+        const item = reviewSession.queue[safeIdx];
+        const found = findQuestionById(item.questionId);
+        if (found) return { q: found.q, idx: safeIdx, isGeo: found.isGeo, isReview: true, total: reviewSession.queue.length };
+      }
       const canGeo = state.age === "8-10" || state.age === "11";
       const isGeo = state.mode === "geo" && canGeo;
       if (isGeo) {
         const list = GEO_BANK[state.level];
         const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.geoIndex[state.level] || 0));
-        return { q: list[idx], idx, isGeo: true };
+        return { q: list[idx], idx, isGeo: true, isReview: false, total: QUESTIONS_PER_LEVEL };
       }
       const list = BANK[state.age][state.level];
       const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.currentIndex[state.age]?.[state.level] || 0));
-      return { q: list[idx], idx, isGeo: false };
+      return { q: list[idx], idx, isGeo: false, isReview: false, total: QUESTIONS_PER_LEVEL };
     }
 
     function openBirthModalIfNeeded() {
@@ -1758,6 +2041,7 @@
       state.age = deriveAgeFromBirthYear(year);
       if (state.mode === "geo" && state.age !== "8-10" && state.age !== "11") state.mode = "arith";
       lastAttempt = null;
+      recordAudit("BIRTH_YEAR", `Tahun lahir ${year} → usia ${state.age}`);
       saveState();
       if (fromModal) els.birthModal.classList.remove("open");
       render();
@@ -1790,6 +2074,7 @@
       els.modeSelect.options[0].textContent = t.modeArith;
       els.modeSelect.options[1].textContent = t.modeGeo;
       els.historyBtn.textContent = t.historyBtn(state.history.length);
+      els.auditBtn.textContent = t.auditBtn(state.auditTrail.length);
       els.clearBtn.textContent = t.clear;
       els.levelSelect.options[0].textContent = t.levelEasy;
       els.levelSelect.options[1].textContent = t.levelMedium;
@@ -1805,11 +2090,11 @@
       els.applyBirthYearBtn.textContent = t.applyBirthYear;
       els.lblBirthYear.textContent = t.birthYearLabel;
 
-      const { q, idx, isGeo } = getActiveQuestion();
+      const { q, idx, isGeo, isReview, total } = getActiveQuestion();
       const m = getMetrics();
 
       els.lblProgress.textContent = t.progress;
-      els.valProgress.textContent = `${q.index}/${QUESTIONS_PER_LEVEL}`;
+      els.valProgress.textContent = isReview ? `${idx + 1}/${total}` : `${q.index}/${QUESTIONS_PER_LEVEL}`;
       els.lblStars.textContent = t.stars;
       els.valStars.textContent = String(state.stars);
       els.lblSolved.textContent = t.solved;
@@ -1828,11 +2113,44 @@
       els.lblAutoAdvance.textContent = t.autoAdvance;
       els.autoAdvanceToggle.checked = Boolean(state.autoAdvance);
 
+      // Rekap satu layar
+      els.recapLblThroughput.textContent = t.recapThroughput;
+      els.recapThroughput.textContent = `${m.throughput}/mnt`;
+      els.recapLblGate.textContent = t.recapGate;
+      els.recapGate.textContent = gatePassed ? t.gatePass(m.acc) : t.gateWarn(m.acc);
+      els.recapLblStopResume.textContent = t.recapStopResume;
+      els.recapStopResume.textContent = `${state.stopCount} / ${state.resumeCount}`;
+      els.recapLblCompliance.textContent = t.recapCompliance;
+      els.recapCompliance.textContent = isHistoryLimitCompliant() ? t.complianceOk : t.complianceWarn;
+      els.recapLblSigTs.textContent = t.recapSigTs;
+      els.recapSigTs.textContent = state.signatureTimestamp || "-";
+
+      // Banner pemicu sesi latihan ulang singkat (batas 3 histori per nama)
+      const nameHistCount = getNameHistoryCount();
+      const wrongQueue = getWrongQueueForActiveName();
+      const displayName = state.name.trim() || t.unnamed;
+      if (wrongQueue.length > 0 || reviewSession.active) {
+        els.reviewBanner.classList.add("open");
+        if (nameHistCount >= MAX_HISTORY_PER_NAME) {
+          els.reviewBannerText.textContent = t.reviewReady(wrongQueue.length, displayName);
+          els.startReviewBtn.disabled = wrongQueue.length === 0;
+        } else {
+          els.reviewBannerText.textContent = t.reviewNotTriggered(wrongQueue.length, displayName);
+          els.startReviewBtn.disabled = true;
+        }
+        els.startReviewBtn.textContent = t.startReview;
+        els.exitReviewBtn.textContent = t.exitReview;
+      } else {
+        els.reviewBanner.classList.remove("open");
+      }
+
       els.levelBadge.textContent = `${levelLabel(state.level, t)} · ${state.age}`;
       els.modeBadge.className = q.type === "algebra" && !isGeo ? "badge alg" : "badge geo";
       els.modeBadge.textContent = isGeo ? t.modeGeo : (q.type === "algebra" ? t.algName : t.modeArith);
       els.opBadge.textContent = isGeo ? t.geoNames[q.kind] : (q.type === "algebra" ? q.equation : t.opNames[q.op]);
       els.ipBadge.textContent = `IP: ${state.ip}`;
+      els.reviewBadge.style.display = isReview ? "inline-block" : "none";
+      els.reviewBadge.textContent = t.reviewBadge;
       els.statusBadge.style.display = isStopped ? "inline-block" : "none";
       els.statusBadge.textContent = t.stoppedBadge;
 
@@ -1845,9 +2163,10 @@
       els.resumeBtn.textContent = t.resumeBtn;
       els.resumeBtn.disabled = !isStopped;
 
+      const displayIdx = isReview ? `${idx + 1}/${total}` : `${q.index}/${QUESTIONS_PER_LEVEL}`;
       els.promptText.textContent = isGeo
-        ? t.geoPrompt(q.index, t.geoNames[q.kind], q.dimsText)
-        : (q.type === "algebra" ? t.algPrompt(q.index, q.equation) : t.questionPrompt(q.index, q.a, OP_SYM[q.op], q.b));
+        ? t.geoPrompt(displayIdx, t.geoNames[q.kind], q.dimsText)
+        : (q.type === "algebra" ? t.algPrompt(displayIdx, q.equation) : t.questionPrompt(displayIdx, q.a, OP_SYM[q.op], q.b));
       renderVisualObjects(q, t, isGeo);
 
       els.choicesGrid.innerHTML = "";
@@ -1859,14 +2178,14 @@
         btn.disabled = isStopped;
         if (state.solvedIds.includes(q.id) && opt === q.answer) btn.classList.add("correct");
         else if (lastAttempt && lastAttempt.id === q.id && lastAttempt.chosen === opt && !lastAttempt.ok) btn.classList.add("wrong");
-        btn.addEventListener("click", () => handleAnswer(q, opt, isGeo));
+        btn.addEventListener("click", () => handleAnswer(q, opt, isGeo, isReview));
         els.choicesGrid.appendChild(btn);
       });
 
       els.prevBtn.textContent = t.prevBtn;
       els.nextBtn.textContent = t.nextBtn;
       els.prevBtn.disabled = idx === 0;
-      els.nextBtn.disabled = idx === QUESTIONS_PER_LEVEL - 1;
+      els.nextBtn.disabled = idx >= total - 1;
 
       els.tabLearn.textContent = t.tabLearn;
       els.tabPlay.textContent = t.tabPlay;
@@ -1902,6 +2221,7 @@
       els.lblName.textContent = t.nameLabel;
       els.lblSignature.textContent = t.sigLabel;
       els.sigStatusText.textContent = state.signatureData ? t.sigSaved : t.sigEmpty;
+      els.sigTimestampText.textContent = state.signatureTimestamp ? t.sigTsPrefix(state.signatureTimestamp) : "";
       els.clearSigBtn.textContent = t.clearSig;
       els.lblLastAction.textContent = t.lblLastAction;
       els.printPdfBtn.textContent = t.printPdf;
@@ -1922,6 +2242,7 @@
       syncSignatureCanvas();
       syncPrintCertificate();
       if (els.historyModal.classList.contains("open")) renderHistoryModal();
+      if (els.auditModal.classList.contains("open")) renderAuditModal();
     }
 
     function stopSession(fromSprintTimeout = false) {
@@ -1929,11 +2250,14 @@
       const { idx } = getActiveQuestion();
       clearInterval(sprintTimer);
       sprintTimer = null;
+      state.stopCount = (Number(state.stopCount) || 0) + 1;
       if (sprintActive) {
         state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
         state.lastAction = { type: "sprintEnd", level: state.level, index: idx + 1, score: sprintScore };
+        recordAudit("SPRINT_STOP", `Skor ${sprintScore} (total stop: ${state.stopCount})`);
       } else if (!fromSprintTimeout) {
         state.lastAction = { type: "stop", level: state.level, index: idx + 1 };
+        recordAudit("SESSION_STOP", `Berhenti di ${state.level} #${idx + 1} (total stop: ${state.stopCount})`);
       }
       sprintActive = false;
       isStopped = true;
@@ -1947,19 +2271,27 @@
       sprintActive = true;
       sprintScore = 0;
       sprintLeft = 60;
+      recordAudit("SPRINT_START", "Tantangan kilat 60 detik dimulai");
       clearInterval(sprintTimer);
       sprintTimer = setInterval(() => {
         sprintLeft -= 1;
         els.valTimer.textContent = `${sprintLeft}s`;
         if (sprintLeft <= 0) stopSession(true);
       }, 1000);
+      saveState();
       render();
     }
 
-    function handleAnswer(q, chosen, isGeo) {
+    function handleAnswer(q, chosen, isGeo, isReview) {
       if (isStopped) return;
       const ok = chosen === q.answer;
       lastAttempt = { id: q.id, chosen, ok };
+
+      const t = I18N[state.lang] || I18N.id;
+      const nameKey = getActiveNameKey();
+      const qLabel = isGeo
+        ? `${t.geoNames[q.kind]} (${q.dimsText})`
+        : (q.type === "algebra" ? q.equation : `${q.a} ${OP_SYM[q.op]} ${q.b}`);
 
       if (ok) {
         if (!state.solvedIds.includes(q.id)) {
@@ -1967,28 +2299,54 @@
           state.stars += 1;
         }
         state.streak += 1;
+        if (state.lastWrongByName[nameKey] && state.lastWrongByName[nameKey][q.id]) {
+          delete state.lastWrongByName[nameKey][q.id];
+        }
       } else {
         state.streak = 0;
+        if (!state.lastWrongByName[nameKey]) state.lastWrongByName[nameKey] = {};
+        state.lastWrongByName[nameKey][q.id] = {
+          questionId: q.id,
+          label: qLabel,
+          chosen,
+          updatedAt: new Date().toISOString()
+        };
       }
 
-      const t = I18N[state.lang] || I18N.id;
       pushHistoryWithNameCap({
         time: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID"),
         name: state.name.trim() || t.unnamed,
         age: state.age,
         level: state.level,
-        question: isGeo
-          ? `${t.geoNames[q.kind]} (${q.dimsText})`
-          : (q.type === "algebra" ? q.equation : `${q.a} ${OP_SYM[q.op]} ${q.b}`),
+        question: qLabel,
         chosen,
         ok,
         ip: navigator.onLine ? state.ip : "offline"
       });
+
+      recordAudit(
+        ok ? "ANSWER_OK" : "ANSWER_ERR",
+        `${isReview ? "[REVIEW] " : ""}${q.id}: jawab ${chosen} (kunci ${q.answer})`
+      );
       state.lastAction = { type: "answer", level: state.level, index: q.index, ok };
 
       const m = getMetrics();
       const gatePassed = m.acc >= QUALITY_GATE_MIN_ACC;
-      if (sprintActive && ok) {
+
+      if (isReview && ok) {
+        reviewSession.queue = reviewSession.queue.filter((item) => item.questionId !== q.id);
+        if (reviewSession.queue.length === 0) {
+          reviewSession.active = false;
+          reviewSession.idx = 0;
+          saveState();
+          render();
+          els.feedbackText.textContent = t.reviewDone;
+          els.feedbackText.className = "feedback ok";
+          return;
+        }
+        reviewSession.idx = Math.min(reviewSession.idx, reviewSession.queue.length - 1);
+        lastAttempt = null;
+      } else if (sprintActive && ok) {
         sprintScore += 1;
         state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
         if (isGeo) state.geoIndex[state.level] = (state.geoIndex[state.level] + 1) % QUESTIONS_PER_LEVEL;
@@ -2019,7 +2377,11 @@
       const t = I18N[state.lang] || I18N.id;
       const m = getMetrics();
       const lastAction = formatLastAction(t);
-      const body = t.certBody(state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc, state.stars, lastAction);
+      const sigTs = state.signatureTimestamp || "-";
+      const body = t.certBody(
+        state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc,
+        state.stars, lastAction, state.stopCount, state.resumeCount, sigTs
+      );
 
       const canvas = document.createElement("canvas");
       canvas.width = 1600;
@@ -2045,7 +2407,7 @@
       ctx.font = "bold 80px 'Segoe UI', 'PingFang SC', sans-serif";
       ctx.fillText(state.name.trim(), canvas.width / 2, 410, canvas.width - 200);
 
-      ctx.font = "29px 'Segoe UI', 'PingFang SC', sans-serif";
+      ctx.font = "28px 'Segoe UI', 'PingFang SC', sans-serif";
       ctx.fillStyle = "#334155";
       ctx.fillText(body, canvas.width / 2, 560, canvas.width - 200);
 
@@ -2059,6 +2421,8 @@
         link.download = `certificate_${state.age}_${state.level}_${safeName}.jpg`;
         link.href = canvas.toDataURL("image/jpeg", 0.94);
         link.click();
+        recordAudit("EXPORT_JPG", `Unduh sertifikat ${safeName}`);
+        saveState();
       };
 
       if (state.signatureData) {
@@ -2073,7 +2437,7 @@
           ctx.stroke();
           ctx.font = "26px 'Segoe UI', 'PingFang SC', sans-serif";
           ctx.fillStyle = "#334155";
-          ctx.fillText(t.sigPrintLabel, canvas.width / 2, 822);
+          ctx.fillText(`${t.sigPrintLabel} (${sigTs})`, canvas.width / 2, 822);
           drawFooter();
         };
         sigImg.src = state.signatureData;
@@ -2089,14 +2453,17 @@
       sprintActive = false;
       sprintLeft = 60;
       isStopped = false;
+      reviewSession = { active: false, queue: [], idx: 0 };
       sessionStartMs = Date.now();
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem("little_sprouts_math_v8");
       localStorage.removeItem("little_sprouts_math_v7");
       localStorage.removeItem("little_sprouts_math_v6");
       state = defaultState();
       state.ip = keepIp;
       state.lang = keepLang;
       state.lastAction = { type: "clear", level: state.level, index: 1 };
+      recordAudit("CLEAR_STORAGE", "Reset penyimpanan, histori & auditTrail");
       lastAttempt = null;
       saveState();
       render();
@@ -2115,7 +2482,7 @@
       if (which === "geo") { els.tabGeoLab.classList.add("active"); els.panelGeoLab.classList.add("active"); }
     }
 
-    // TTD Digital Offline (Pointer Events)
+    // TTD Digital Offline (Pointer Events) + stempel waktu
     let drawingSig = false;
     function getCanvasPoint(e) {
       const rect = els.sigCanvas.getBoundingClientRect();
@@ -2145,41 +2512,64 @@
       if (!drawingSig) return;
       drawingSig = false;
       state.signatureData = els.sigCanvas.toDataURL("image/png");
+      state.signatureTimestamp = new Date().toLocaleString(LOCALE_MAP[state.lang] || "id-ID");
+      recordAudit("SIG_SAVE", `TTD digital disimpan (${state.signatureTimestamp})`);
       saveState();
-      syncPrintCertificate();
-      const t = I18N[state.lang] || I18N.id;
-      els.sigStatusText.textContent = t.sigSaved;
+      render();
     };
     els.sigCanvas.addEventListener("pointerup", finishSigStroke);
     els.sigCanvas.addEventListener("pointercancel", finishSigStroke);
     els.clearSigBtn.addEventListener("click", () => {
       state.signatureData = "";
+      state.signatureTimestamp = "";
+      recordAudit("SIG_CLEAR", "TTD digital dihapus");
       saveState();
       render();
     });
 
     els.autoAdvanceToggle.addEventListener("change", (e) => {
       state.autoAdvance = Boolean(e.target.checked);
+      recordAudit("AUTO_ADVANCE", `Lanjut otomatis: ${state.autoAdvance ? "ON" : "OFF"}`);
       saveState();
+    });
+
+    els.startReviewBtn.addEventListener("click", () => {
+      if (getNameHistoryCount() < MAX_HISTORY_PER_NAME) return;
+      const queue = getWrongQueueForActiveName();
+      if (!queue.length) return;
+      reviewSession = { active: true, queue, idx: 0 };
+      lastAttempt = null;
+      recordAudit("REVIEW_START", `Sesi ulang singkat (${queue.length} soal)`);
+      saveState();
+      render();
+    });
+
+    els.exitReviewBtn.addEventListener("click", () => {
+      reviewSession = { active: false, queue: [], idx: 0 };
+      lastAttempt = null;
+      recordAudit("REVIEW_EXIT", "Keluar dari sesi ulang singkat");
+      render();
     });
 
     els.langSelect.addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
     els.modeSelect.addEventListener("change", (e) => {
       state.mode = e.target.value;
       if (state.mode === "geo" && state.age !== "8-10" && state.age !== "11") state.age = "8-10";
+      reviewSession.active = false;
       lastAttempt = null;
       saveState();
       render();
     });
-    els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; lastAttempt = null; saveState(); render(); });
+    els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; reviewSession.active = false; lastAttempt = null; saveState(); render(); });
     els.ageSelect.addEventListener("change", (e) => {
       state.age = e.target.value;
       if ((state.age === "8-10" || state.age === "11") && state.mode === "geo") setTab("geo");
+      reviewSession.active = false;
       lastAttempt = null;
       saveState();
       render();
     });
-    els.learnerName.addEventListener("input", (e) => { state.name = e.target.value; saveState(); syncPrintCertificate(); });
+    els.learnerName.addEventListener("input", (e) => { state.name = e.target.value; reviewSession.active = false; saveState(); render(); });
     els.applyBirthYearBtn.addEventListener("click", () => applyBirthYear(els.birthYearInput.value, false));
     els.saveBirthModalBtn.addEventListener("click", () => applyBirthYear(els.modalBirthYear.value, true));
     els.modalBirthYear.addEventListener("keydown", (e) => { if (e.key === "Enter") applyBirthYear(els.modalBirthYear.value, true); });
@@ -2193,7 +2583,9 @@
       const t = I18N[state.lang] || I18N.id;
       isStopped = false;
       const { idx } = getActiveQuestion();
+      state.resumeCount = (Number(state.resumeCount) || 0) + 1;
       state.lastAction = { type: "resume", level: state.level, index: idx + 1 };
+      recordAudit("SESSION_RESUME", `Melanjutkan di ${state.level} #${idx + 1} (total resume: ${state.resumeCount})`);
       saveState();
       render();
       els.feedbackText.textContent = t.resumedMsg;
@@ -2201,16 +2593,24 @@
     });
 
     els.prevBtn.addEventListener("click", () => {
-      const { isGeo } = getActiveQuestion();
-      if (isGeo) state.geoIndex[state.level] = Math.max(0, (state.geoIndex[state.level] || 0) - 1);
-      else state.currentIndex[state.age][state.level] = Math.max(0, (state.currentIndex[state.age][state.level] || 0) - 1);
+      if (reviewSession.active) {
+        reviewSession.idx = Math.max(0, reviewSession.idx - 1);
+      } else {
+        const { isGeo } = getActiveQuestion();
+        if (isGeo) state.geoIndex[state.level] = Math.max(0, (state.geoIndex[state.level] || 0) - 1);
+        else state.currentIndex[state.age][state.level] = Math.max(0, (state.currentIndex[state.age][state.level] || 0) - 1);
+      }
       lastAttempt = null; saveState(); render();
     });
 
     els.nextBtn.addEventListener("click", () => {
-      const { isGeo } = getActiveQuestion();
-      if (isGeo) state.geoIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.geoIndex[state.level] || 0) + 1);
-      else state.currentIndex[state.age][state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.age][state.level] || 0) + 1);
+      if (reviewSession.active) {
+        reviewSession.idx = Math.min(reviewSession.queue.length - 1, reviewSession.idx + 1);
+      } else {
+        const { isGeo } = getActiveQuestion();
+        if (isGeo) state.geoIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.geoIndex[state.level] || 0) + 1);
+        else state.currentIndex[state.age][state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.age][state.level] || 0) + 1);
+      }
       lastAttempt = null; saveState(); render();
     });
 
@@ -2226,10 +2626,24 @@
 
     els.historyBtn.addEventListener("click", () => { renderHistoryModal(); els.historyModal.classList.add("open"); });
     els.closeHistoryBtn.addEventListener("click", () => els.historyModal.classList.remove("open"));
+    els.auditBtn.addEventListener("click", () => { renderAuditModal(); els.auditModal.classList.add("open"); });
+    els.closeAuditBtn.addEventListener("click", () => els.auditModal.classList.remove("open"));
+    els.clearAuditBtn.addEventListener("click", () => {
+      state.auditTrail = [];
+      recordAudit("AUDIT_CLEAR", "Audit trail dibersihkan (history tetap)");
+      saveState();
+      render();
+    });
     els.clearBtn.addEventListener("click", clearStorageAll);
     els.clearModalBtn.addEventListener("click", clearStorageAll);
 
-    els.printPdfBtn.addEventListener("click", () => { if (!validateName()) return; syncPrintCertificate(); window.print(); });
+    els.printPdfBtn.addEventListener("click", () => {
+      if (!validateName()) return;
+      recordAudit("EXPORT_PDF", `Cetak/PDF sertifikat ${state.name.trim()}`);
+      saveState();
+      syncPrintCertificate();
+      window.print();
+    });
     els.downloadJpgBtn.addEventListener("click", exportCertificateJpg);
 
     render();

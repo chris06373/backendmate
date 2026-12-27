@@ -29,7 +29,7 @@
     }
 
     .app {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -66,7 +66,7 @@
       align-items: center;
     }
 
-    select, input, button {
+    select, input, textarea, button {
       font: inherit;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -74,10 +74,10 @@
       min-height: 44px;
     }
 
-    input {
+    input, textarea {
       background: #fff;
       color: var(--ink);
-      min-width: 190px;
+      min-width: 170px;
     }
 
     button {
@@ -96,7 +96,7 @@
     button.danger { background: #fff5f5; border-color: #fecaca; color: #b91c1c; }
 
     .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 880px) { .grid { grid-template-columns: 1.55fr 0.9fr; } }
+    @media (min-width: 900px) { .grid { grid-template-columns: 1.55fr 0.95fr; } }
 
     .card {
       background: var(--surface);
@@ -118,7 +118,7 @@
     .stat .label { font-size: 0.76rem; color: var(--muted); }
     .stat .value { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
 
-    .gate-bar {
+    .gate-bar, .audio-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -134,6 +134,7 @@
     .gate-pill { font-weight: 700; padding: 3px 9px; border-radius: 999px; }
     .gate-ok { background: #dcfce7; color: #166534; }
     .gate-warn { background: #fef3c7; color: #92400e; }
+    .gate-bad { background: #fee2e2; color: #991b1b; }
 
     .recap-strip {
       display: grid;
@@ -151,21 +152,20 @@
     .recap-item span { display: block; color: var(--muted); font-size: 0.72rem; }
     .recap-item strong { font-size: 0.86rem; color: var(--ink); }
 
-    .review-banner {
+    .review-banner, .preset-banner {
       display: none;
       flex-wrap: wrap;
       gap: 10px;
       justify-content: space-between;
       align-items: center;
-      background: #fff7ed;
-      border: 1px solid #fdba74;
-      color: #9a3412;
       border-radius: 14px;
       padding: 10px 14px;
       margin-bottom: 12px;
       font-size: 0.86rem;
     }
-    .review-banner.open { display: flex; }
+    .review-banner { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+    .preset-banner { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
+    .review-banner.open, .preset-banner.open { display: flex; }
 
     .toolbar-row {
       display: flex;
@@ -182,6 +182,7 @@
     .badge.alg { background: #fef3c7; color: #92400e; }
     .badge.stopped { background: #fee2e2; color: #991b1b; }
     .badge.review { background: #ffedd5; color: #c2410c; }
+    .badge.class { background: #e0e7ff; color: #3730a3; }
 
     .prompt { font-size: clamp(1.1rem, 2.4vw, 1.4rem); font-weight: 700; margin: 0 0 14px; text-align: center; }
 
@@ -248,6 +249,14 @@
     .place-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .place-box strong { display: block; font-size: 1.45rem; color: var(--primary); }
 
+    .topic-bar-wrap { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .topic-row { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .topic-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--success); transition: width 0.25s ease; }
+    .bar-fill.mid { background: var(--warn); }
+    .bar-fill.low { background: #dc2626; }
+
     .pattern-row, .sim-visual { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
     .pattern-chip { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-weight: 700; }
     .sim-ten { padding: 6px 10px; border-radius: 8px; background: #dbeafe; border: 1px solid #93c5fd; font-weight: 700; }
@@ -256,7 +265,7 @@
     .profile-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
     .birth-row { display: flex; gap: 8px; align-items: center; }
     .birth-row input { min-width: 0; flex: 1; }
-    .level-summary, .action-box { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: #f8faff; margin-bottom: 14px; font-size: 0.88rem; }
+    .level-summary, .action-box, .guard-box { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: #f8faff; margin-bottom: 14px; font-size: 0.88rem; }
     .level-summary div { display: flex; justify-content: space-between; margin: 4px 0; }
 
     .sig-box { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: #f8faff; margin-bottom: 14px; }
@@ -276,9 +285,9 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
-      width: 100%; max-width: 960px; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden;
+      width: 100%; max-width: 980px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
     }
-    .birth-modal { max-width: 440px; }
+    .birth-modal { max-width: 480px; }
     .modal-head, .modal-foot { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .modal-foot { border-bottom: 0; border-top: 1px solid var(--border); }
     .modal-body { padding: 14px 18px; overflow: auto; }
@@ -338,6 +347,9 @@
           <option value="8-10">8–10</option>
           <option value="11">11</option>
         </select>
+        <button id="presetBtn" type="button">Paket Berbagi</button>
+        <button id="classBtn" type="button">Mode Kelas</button>
+        <button id="parentLockBtn" class="warn" type="button">Kunci Orangtua</button>
         <button id="historyBtn" type="button"></button>
         <button id="auditBtn" type="button"></button>
         <button id="clearBtn" class="danger" type="button"></button>
@@ -382,6 +394,30 @@
             </label>
           </div>
 
+          <div class="audio-bar" aria-label="Audio & Early Childhood Reader">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button id="speakQuestionBtn" type="button" class="primary">🔊 Baca Soal</button>
+              <button id="speakHintBtn" type="button">💡 Baca Petunjuk</button>
+              <button id="stopSpeechBtn" type="button">⏹ Diam</button>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;">
+                <input id="autoReadToggle" type="checkbox" style="min-height:auto;min-width:auto;" />
+                <span>Auto-Baca</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;">
+                <input id="soundFxToggle" type="checkbox" style="min-height:auto;min-width:auto;" />
+                <span>Efek Suara</span>
+              </label>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:0.78rem;color:var(--muted);">Kecepatan:</span>
+              <select id="speechRateSelect" style="min-height:36px;padding:4px 8px;">
+                <option value="0.72">Sangat Pelan (PAUD)</option>
+                <option value="0.88">Ramah Anak</option>
+                <option value="1.0">Normal</option>
+              </select>
+            </div>
+          </div>
+
           <div class="recap-strip" aria-label="Rekap Satu Layar">
             <div class="recap-item">
               <span id="recapLblThroughput"></span>
@@ -405,6 +441,11 @@
             </div>
           </div>
 
+          <div class="preset-banner" id="presetBanner">
+            <span id="presetBannerText"></span>
+            <button id="exitPresetBtn" type="button">Keluar Preset</button>
+          </div>
+
           <div class="review-banner" id="reviewBanner">
             <span id="reviewBannerText"></span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -419,6 +460,7 @@
               <span class="badge geo" id="modeBadge"></span>
               <span id="opBadge"></span>
               <span id="ipBadge" style="font-weight:600;"></span>
+              <span class="badge class" id="classBadge" style="display:none;"></span>
               <span class="badge review" id="reviewBadge" style="display:none;"></span>
               <span class="badge stopped" id="statusBadge" style="display:none;"></span>
             </div>
@@ -448,6 +490,7 @@
             <button id="tabPlay" class="tab-btn" type="button"></button>
             <button id="tabExplore" class="tab-btn" type="button"></button>
             <button id="tabGeoLab" class="tab-btn" type="button"></button>
+            <button id="tabCompetency" class="tab-btn" type="button">5. Peta Kesalahan</button>
           </div>
 
           <div id="panelLearn" class="lab-panel active">
@@ -518,6 +561,18 @@
             </div>
             <div class="place-grid cols-3" id="geoMetricsGrid"></div>
           </div>
+
+          <div id="panelCompetency" class="lab-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>Pemetaan Kesalahan per Topik / Kompetensi</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="drillWeakTopicBtn" class="warn" type="button">Latih Topik Terlemah</button>
+                <button id="resetTopicStatsBtn" type="button">Reset Peta</button>
+              </div>
+            </div>
+            <p style="margin:6px 0 0;color:var(--muted);font-size:0.86rem;" id="weakTopicSummary">Belum ada data kesalahan per topik.</p>
+            <div class="topic-bar-wrap" id="topicMapContainer"></div>
+          </div>
         </section>
       </div>
 
@@ -535,14 +590,28 @@
 
         <div class="level-summary" id="levelSummary"></div>
 
+        <div class="guard-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>Status Kunci Orangtua/Fasilitator</strong>
+            <span id="parentLockPill" class="gate-pill gate-ok">TANPA PIN</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;" id="parentLockDesc">
+            PIN belum diatur. Klik "Kunci Orangtua" untuk mengatur PIN.
+          </div>
+        </div>
+
         <div class="sig-box">
           <div style="font-size:0.86rem;font-weight:700;margin-bottom:6px;" id="lblSignature"></div>
           <canvas id="sigCanvas" class="sig-canvas" width="520" height="140"></canvas>
           <div class="sig-actions">
             <span id="sigStatusText" style="font-size:0.78rem;color:var(--muted);"></span>
-            <button id="clearSigBtn" type="button"></button>
+            <div style="display:flex;gap:6px;">
+              <button id="verifySigBtn" type="button">Cek Integritas</button>
+              <button id="clearSigBtn" type="button"></button>
+            </div>
           </div>
           <div id="sigTimestampText" style="font-size:0.76rem;color:var(--muted);margin-top:4px;"></div>
+          <div id="sigIntegrityText" style="font-size:0.76rem;font-weight:700;margin-top:2px;"></div>
         </div>
 
         <div class="action-box">
@@ -571,11 +640,10 @@
     </section>
   </div>
 
+  <!-- Modal Tahun Lahir -->
   <div class="modal-backdrop" id="birthModal" role="dialog" aria-modal="true" aria-labelledby="birthModalTitle">
     <div class="modal birth-modal">
-      <div class="modal-head">
-        <strong id="birthModalTitle"></strong>
-      </div>
+      <div class="modal-head"><strong id="birthModalTitle"></strong></div>
       <div class="modal-body">
         <p id="birthModalDesc" style="margin:0 0 12px;color:var(--muted);font-size:0.92rem;"></p>
         <label for="modalBirthYear" id="modalBirthLabel" style="display:block;font-weight:600;margin-bottom:6px;"></label>
@@ -588,6 +656,87 @@
     </div>
   </div>
 
+  <!-- Modal Paket Berbagi -->
+  <div class="modal-backdrop" id="presetModal" role="dialog" aria-modal="true">
+    <div class="modal birth-modal" style="max-width:620px;">
+      <div class="modal-head">
+        <strong>Paket Latihan Berbagi (Shareable Session Preset)</strong>
+        <button id="closePresetBtn" type="button">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="presetTitleInput" type="text" placeholder="Judul paket (mis. Latihan Kelas 2A)" style="flex:1;" />
+          <button id="generatePresetBtn" class="primary" type="button">Buat Kode Preset</button>
+          <button id="copyPresetBtn" type="button">Salin</button>
+        </div>
+        <textarea id="presetCodeArea" rows="5" style="width:100%;font-family:monospace;font-size:0.82rem;" placeholder="Tempel kode preset di sini lalu klik Terapkan..."></textarea>
+        <div id="presetStatusText" style="margin-top:8px;font-size:0.85rem;font-weight:600;color:var(--primary);"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="applyPresetBtn" class="success" type="button">Terapkan Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mode Kelas / Komunitas -->
+  <div class="modal-backdrop" id="classModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Mode Kelas / Komunitas (Roster & Rekap)</strong>
+        <button id="closeClassBtn" type="button">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <input id="classNameInput" type="text" placeholder="Nama Kelas / Komunitas" style="min-width:220px;" />
+          <button id="saveClassInfoBtn" class="primary" type="button">Simpan Kelas</button>
+          <button id="syncRosterBtn" class="success" type="button">Catat Peserta Aktif ke Roster</button>
+          <button id="exportClassJsonBtn" type="button">Unduh JSON Kelas</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Peserta</th>
+              <th>Usia</th>
+              <th>Level</th>
+              <th>Bintang</th>
+              <th>Akurasi</th>
+              <th>Topik Terlemah</th>
+              <th>TTD</th>
+            </tr>
+          </thead>
+          <tbody id="classRosterTbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <span id="classMetaText" style="font-size:0.85rem;color:var(--muted);"></span>
+        <button id="clearClassBtn" class="danger" type="button">Hapus Roster</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kunci Orangtua / Fasilitator -->
+  <div class="modal-backdrop" id="parentLockModal" role="dialog" aria-modal="true">
+    <div class="modal birth-modal">
+      <div class="modal-head">
+        <strong>Kunci Akses Orangtua / Fasilitator</strong>
+        <button id="closeParentLockBtn" type="button">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);" id="parentLockModalDesc">
+          Masukkan PIN 4–8 digit untuk mengunci/membuka akses sensitif (Reset Penyimpanan, Audit Trail, Roster Kelas, Ubah PIN).
+        </p>
+        <input id="parentPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (4-8 digit)" style="width:100%;" />
+        <div id="parentPinMsg" style="margin-top:8px;font-size:0.85rem;font-weight:700;min-height:20px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="setOrUnlockPinBtn" class="primary" type="button">Simpan / Buka Kunci</button>
+        <button id="lockNowBtn" class="warn" type="button">Kunci Sekarang</button>
+        <button id="removePinBtn" class="danger" type="button">Hapus PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Histori -->
   <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
     <div class="modal">
       <div class="modal-head">
@@ -618,6 +767,7 @@
     </div>
   </div>
 
+  <!-- Modal Audit Trail -->
   <div class="modal-backdrop" id="auditModal" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
     <div class="modal">
       <div class="modal-head">
@@ -646,7 +796,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "little_sprouts_math_v9";
+    const STORAGE_KEY = "little_sprouts_math_v10";
     const QUESTIONS_PER_LEVEL = 20;
     const MAX_HISTORY_PER_NAME = 3;
     const MAX_AUDIT_TRAIL = 200;
@@ -654,15 +804,31 @@
     const AGES = ["2-3", "4-5", "6-8", "8-10", "11"];
     const LEVELS = ["easy", "medium", "hard"];
     const LOCALE_MAP = { id: "id-ID", en: "en-US", es: "es-ES", zh: "zh-CN" };
+    const SPEECH_LOCALE_MAP = { id: "id-ID", en: "en-US", es: "es-ES", zh: "zh-CN" };
     const TOKENS = ["🍎", "⭐", "🦋", "🌸", "🐢", "🎈"];
     const OP_ORDER = ["add", "sub", "mul", "div"];
     const OP_SYM = { add: "+", sub: "−", mul: "×", div: "÷" };
+
+    const TOPIC_LABELS = {
+      add: "Penjumlahan (+)",
+      sub: "Pengurangan (−)",
+      mul: "Perkalian (×)",
+      div: "Pembagian (÷)",
+      algebra: "Aljabar Linear (x)",
+      geo_rectArea: "Geometri: Luas Persegi Panjang",
+      geo_rectPerim: "Geometri: Keliling Persegi Panjang",
+      geo_triArea: "Geometri: Luas Segitiga",
+      geo_boxVol: "Geometri: Volume Balok",
+      geo_cubeVol: "Geometri: Volume Kubus",
+      geo_cubeSurf: "Geometri: Luas Permukaan Kubus",
+      geo_cylVol: "Geometri: Volume Tabung"
+    };
 
     const I18N = {
       id: {
         htmlLang: "id",
         title: "Studio Matematika Tunas Muda",
-        subtitle: "Aritmetika · Audit Trail · Sesi Ulang Singkat",
+        subtitle: "Aritmetika · Audio PAUD · Peta Kesalahan · Preset & Kelas · Kunci TTD",
         modeArith: "Mode: Aritmetika & Aljabar",
         modeGeo: "Mode: Bangun & Ruang",
         historyBtn: (n) => `Histori (${n})`,
@@ -705,14 +871,7 @@
           cubeSurf: "Luas Permukaan Kubus",
           cylVol: "Volume Tabung (π≈3)"
         },
-        shapeLabels: {
-          rect: "Persegi Panjang (2D)",
-          tri: "Segitiga (2D)",
-          circle: "Lingkaran (2D)",
-          box: "Balok (3D)",
-          cube: "Kubus (3D)",
-          cylinder: "Tabung (3D)"
-        },
+        shapeLabels: { rect: "Persegi Panjang (2D)", tri: "Segitiga (2D)", circle: "Lingkaran (2D)", box: "Balok (3D)", cube: "Kubus (3D)", cylinder: "Tabung (3D)" },
         questionPrompt: (idx, a, sym, b) => `Soal ${idx}: Berapa hasil dari ${a} ${sym} ${b}?`,
         algPrompt: (idx, eq) => `Soal ${idx}: Tentukan nilai x dari ${eq}`,
         algSub: "Selesaikan persamaan linear sederhana untuk mencari nilai x.",
@@ -720,9 +879,7 @@
         visualSub: "Ilustrasi visual objek (maksimal 24 ikon tampil agar tetap rapi)",
         geoSub: "Ilustrasi bangun datar & bangun ruang (8–10 & 11 fokus geometri & pengukuran)",
         hintBtn: "Petunjuk Konsep",
-        hintText: (q, age) => age === "2-3"
-          ? `Usia 2–3: Hitung benda ${q.token} perlahan (${q.a} ${OP_SYM[q.op]} ${q.b}).`
-          : `Belajar: ${q.a} ${OP_SYM[q.op]} ${q.b} menggunakan kelompok visual.`,
+        hintText: (q, age) => age === "2-3" ? `Usia 2–3: Hitung benda ${q.token} perlahan (${q.a} ${OP_SYM[q.op]} ${q.b}).` : `Belajar: ${q.a} ${OP_SYM[q.op]} ${q.b} menggunakan kelompok visual.`,
         algHint: (q) => `Langkah aljabar (${q.equation}): ${q.stepHint}.`,
         geoHint: (q) => `Rumus ${q.label}: ${q.formula}.`,
         gameToggleStart: "Mulai Kilat",
@@ -731,8 +888,8 @@
         stoppedBadge: "Sesi Dihentikan",
         prevBtn: "Soal Sebelumnya",
         nextBtn: "Soal Berikutnya",
-        ok: "Benar! Tercatat di histori (maks 3/nama) & auditTrail terpisah.",
-        err: "Belum tepat. Tercatat di auditTrail & antrean salah terakhir.",
+        ok: "Benar! Tercatat di histori, peta kompetensi & auditTrail terpisah.",
+        err: "Belum tepat. Tercatat di peta kesalahan, auditTrail & antrean salah terakhir.",
         stoppedMsg: "Sesi dihentikan. Aksi terakhir tersimpan untuk sertifikat.",
         resumedMsg: "Sesi dilanjutkan kembali.",
         tabLearn: "1. Belajar",
@@ -783,7 +940,7 @@
         actCleared: "Menghapus penyimpanan & histori (Clear Storage)",
         printPdf: "Cetak / Simpan PDF",
         downloadJpg: "Unduh JPG",
-        storageNote: "auditTrail terpisah, sesi ulang singkat (batas 3 histori/nama), rekap 1 layar, TTD offline + stempel waktu.",
+        storageNote: "Audio PAUD, peta kesalahan per topik, preset berbagi, mode kelas, kunci PIN & integritas SHA-256 TTD.",
         needName: "Masukkan nama peserta didik sebelum mengekspor sertifikat.",
         cleared: "Penyimpanan lokal & histori berhasil dihapus.",
         unnamed: "Peserta Didik",
@@ -803,7 +960,7 @@
       en: {
         htmlLang: "en",
         title: "Little Sprouts Math Studio",
-        subtitle: "Arithmetic · Audit Trail · Short Review",
+        subtitle: "Arithmetic · Audio Reader · Error Map · Presets & Class · PIN & Sig Hash",
         modeArith: "Mode: Arithmetic & Algebra",
         modeGeo: "Mode: Shapes & Solids",
         historyBtn: (n) => `History (${n})`,
@@ -837,23 +994,8 @@
         reviewDone: "Short review complete! Returning to main bank.",
         opNames: { add: "Addition (+)", sub: "Subtraction (−)", mul: "Multiplication (×)", div: "Division (÷)" },
         algName: "Simple Algebra (Solve for x)",
-        geoNames: {
-          rectArea: "Rectangle Area",
-          rectPerim: "Rectangle Perimeter",
-          triArea: "Triangle Area",
-          boxVol: "Cuboid Volume",
-          cubeVol: "Cube Volume",
-          cubeSurf: "Cube Surface Area",
-          cylVol: "Cylinder Volume (π≈3)"
-        },
-        shapeLabels: {
-          rect: "Rectangle (2D)",
-          tri: "Triangle (2D)",
-          circle: "Circle (2D)",
-          box: "Cuboid (3D)",
-          cube: "Cube (3D)",
-          cylinder: "Cylinder (3D)"
-        },
+        geoNames: { rectArea: "Rectangle Area", rectPerim: "Rectangle Perimeter", triArea: "Triangle Area", boxVol: "Cuboid Volume", cubeVol: "Cube Volume", cubeSurf: "Cube Surface Area", cylVol: "Cylinder Volume (π≈3)" },
+        shapeLabels: { rect: "Rectangle (2D)", tri: "Triangle (2D)", circle: "Circle (2D)", box: "Cuboid (3D)", cube: "Cube (3D)", cylinder: "Cylinder (3D)" },
         questionPrompt: (idx, a, sym, b) => `Q ${idx}: What is ${a} ${sym} ${b}?`,
         algPrompt: (idx, eq) => `Q ${idx}: Solve for x in ${eq}`,
         algSub: "Solve the linear equation to find x.",
@@ -861,9 +1003,7 @@
         visualSub: "Visual object aid (up to 24 icons shown for clarity)",
         geoSub: "2D shapes & 3D solids visual (8–10 & 11 geometry & measurement)",
         hintBtn: "Concept Hint",
-        hintText: (q, age) => age === "2-3"
-          ? `Ages 2–3: Count ${q.token} carefully (${q.a} ${OP_SYM[q.op]} ${q.b}).`
-          : `Learn: ${q.a} ${OP_SYM[q.op]} ${q.b} using visual groups.`,
+        hintText: (q, age) => age === "2-3" ? `Ages 2–3: Count ${q.token} carefully (${q.a} ${OP_SYM[q.op]} ${q.b}).` : `Learn: ${q.a} ${OP_SYM[q.op]} ${q.b} using visual groups.`,
         algHint: (q) => `Algebra step (${q.equation}): ${q.stepHint}.`,
         geoHint: (q) => `Formula for ${q.label}: ${q.formula}.`,
         gameToggleStart: "Start Sprint",
@@ -872,16 +1012,16 @@
         stoppedBadge: "Stopped",
         prevBtn: "Previous",
         nextBtn: "Next",
-        ok: "Correct! Saved to history (max 3/name) & separate auditTrail.",
-        err: "Not quite. Logged to auditTrail & last wrong review queue.",
-        stoppedMsg: "Session stopped. Last action saved for the certificate.",
+        ok: "Correct! Saved to history, competency map & auditTrail.",
+        err: "Not quite. Logged to error map, auditTrail & review queue.",
+        stoppedMsg: "Session stopped.",
         resumedMsg: "Session resumed.",
         tabLearn: "1. Learn",
         tabPlay: "2. Play",
         tabExplore: "3. Number Lab",
         tabGeoLab: "4. Shapes & Solids Lab",
         learnTitle: "Guided Learning Strategies",
-        learnDesc: "2–3 count tokens; 4–5 groups; 6–8 mul/div & place value; 8–10 distinct level banks + geometry; 11 simple algebra (solve for x).",
+        learnDesc: "2–3 count tokens; 4–5 groups; 6–8 mul/div & place value; 8–10 distinct level banks + geometry; 11 simple algebra.",
         playTitle: "60-Second Sprint Game",
         playDesc: "Answer as many questions as possible before time runs out.",
         startSprint: "Start 60s Sprint",
@@ -924,7 +1064,7 @@
         actCleared: "Cleared storage & history",
         printPdf: "Print / Save PDF",
         downloadJpg: "Download JPG",
-        storageNote: "Separate auditTrail, short review (max 3 history/name), 1-screen recap, offline sig + timestamp.",
+        storageNote: "Early audio, topic error map, shareable presets, class mode, PIN lock & SHA-256 sig integrity.",
         needName: "Enter a learner name before exporting the certificate.",
         cleared: "Local storage & history cleared.",
         unnamed: "Learner",
@@ -944,7 +1084,7 @@
       es: {
         htmlLang: "es",
         title: "Estudio Matemático Brotes",
-        subtitle: "Aritmética · Auditoría · Repaso",
+        subtitle: "Aritmética · Audio · Mapa de Errores · Presets y Clase · PIN y Firma",
         modeArith: "Modo: Aritmética y Álgebra",
         modeGeo: "Modo: Figuras y Cuerpos",
         historyBtn: (n) => `Historial (${n})`,
@@ -978,23 +1118,8 @@
         reviewDone: "¡Repaso corto completado!",
         opNames: { add: "Suma (+)", sub: "Resta (−)", mul: "Multiplicación (×)", div: "División (÷)" },
         algName: "Álgebra simple (Hallar x)",
-        geoNames: {
-          rectArea: "Área del rectángulo",
-          rectPerim: "Perímetro del rectángulo",
-          triArea: "Área del triángulo",
-          boxVol: "Volumen del prisma",
-          cubeVol: "Volumen del cubo",
-          cubeSurf: "Área total del cubo",
-          cylVol: "Volumen del cilindro (π≈3)"
-        },
-        shapeLabels: {
-          rect: "Rectángulo (2D)",
-          tri: "Triángulo (2D)",
-          circle: "Círculo (2D)",
-          box: "Prisma (3D)",
-          cube: "Cubo (3D)",
-          cylinder: "Cilindro (3D)"
-        },
+        geoNames: { rectArea: "Área del rectángulo", rectPerim: "Perímetro del rectángulo", triArea: "Área del triángulo", boxVol: "Volumen del prisma", cubeVol: "Volumen del cubo", cubeSurf: "Área total del cubo", cylVol: "Volumen del cilindro (π≈3)" },
+        shapeLabels: { rect: "Rectángulo (2D)", tri: "Triángulo (2D)", circle: "Círculo (2D)", box: "Prisma (3D)", cube: "Cubo (3D)", cylinder: "Cilindro (3D)" },
         questionPrompt: (idx, a, sym, b) => `Pregunta ${idx}: ¿Cuánto es ${a} ${sym} ${b}?`,
         algPrompt: (idx, eq) => `Pregunta ${idx}: Resuelve para x en ${eq}`,
         algSub: "Ecuación lineal simple.",
@@ -1011,7 +1136,7 @@
         stoppedBadge: "Detenido",
         prevBtn: "Anterior",
         nextBtn: "Siguiente",
-        ok: "¡Correcto! Guardado en historial (máx 3/nombre) y auditoría.",
+        ok: "¡Correcto! Guardado en historial, mapa y auditoría.",
         err: "Inténtelo de nuevo.",
         stoppedMsg: "Sesión detenida.",
         resumedMsg: "Sesión reanudada.",
@@ -1063,7 +1188,7 @@
         actCleared: "Almacenamiento e historial borrados",
         printPdf: "Imprimir / Guardar PDF",
         downloadJpg: "Descargar JPG",
-        storageNote: "Auditoría separada, repaso corto (máx 3/nombre), resumen 1 pantalla, firma offline.",
+        storageNote: "Audio, mapa de errores, presets, clase, PIN y firma SHA-256.",
         needName: "Ingrese el nombre antes de exportar.",
         cleared: "Almacenamiento e historial eliminados.",
         unnamed: "Estudiante",
@@ -1083,7 +1208,7 @@
       zh: {
         htmlLang: "zh-CN",
         title: "萌芽数学启蒙工作室",
-        subtitle: "四则运算 · 审计日志 · 短时复练",
+        subtitle: "四则运算 · 语音朗读 · 错题图谱 · 预设与班级 · PIN与签名校验",
         modeArith: "模式：四则运算与代数",
         modeGeo: "模式：图形与立体",
         historyBtn: (n) => `历史 (${n})`,
@@ -1117,23 +1242,8 @@
         reviewDone: "短时复练完成！",
         opNames: { add: "加法 (+)", sub: "减法 (−)", mul: "乘法 (×)", div: "除法 (÷)" },
         algName: "简易代数（求 x）",
-        geoNames: {
-          rectArea: "长方形面积",
-          rectPerim: "长方形周长",
-          triArea: "三角形面积",
-          boxVol: "长方体体积",
-          cubeVol: "正方体体积",
-          cubeSurf: "正方体表面积",
-          cylVol: "圆柱体积 (π≈3)"
-        },
-        shapeLabels: {
-          rect: "长方形 (2D)",
-          tri: "三角形 (2D)",
-          circle: "圆形 (2D)",
-          box: "长方体 (3D)",
-          cube: "正方体 (3D)",
-          cylinder: "圆柱 (3D)"
-        },
+        geoNames: { rectArea: "长方形面积", rectPerim: "长方形周长", triArea: "三角形面积", boxVol: "长方体体积", cubeVol: "正方体体积", cubeSurf: "正方体表面积", cylVol: "圆柱体积 (π≈3)" },
+        shapeLabels: { rect: "长方形 (2D)", tri: "三角形 (2D)", circle: "圆形 (2D)", box: "长方体 (3D)", cube: "正方体 (3D)", cylinder: "圆柱 (3D)" },
         questionPrompt: (idx, a, sym, b) => `第 ${idx} 题：${a} ${sym} ${b} 等于多少？`,
         algPrompt: (idx, eq) => `第 ${idx} 题：求 ${eq} 中的 x`,
         algSub: "解一元一次方程。",
@@ -1150,8 +1260,8 @@
         stoppedBadge: "已停止",
         prevBtn: "上一题",
         nextBtn: "下一题",
-        ok: "回答正确！已写入历史（同名最多3条）与独立审计日志。",
-        err: "再试一次，已写入审计日志与错题复练队列。",
+        ok: "回答正确！已写入历史、能力图谱与审计日志。",
+        err: "再试一次，已写入错题图谱与审计日志。",
         stoppedMsg: "已停止练习。",
         resumedMsg: "已继续练习。",
         tabLearn: "1. 学习",
@@ -1202,7 +1312,7 @@
         actCleared: "已清除存储与历史",
         printPdf: "打印 / 保存 PDF",
         downloadJpg: "下载 JPG",
-        storageNote: "独立 auditTrail、短时复练（同名最多3条）、单屏汇总、离线签名与时间戳。",
+        storageNote: "语音朗读、错题图谱、预设分享、班级模式、PIN锁与SHA-256签名校验。",
         needName: "导出证书前请先输入学员姓名。",
         cleared: "本地存储与历史已清除。",
         unnamed: "未命名学员",
@@ -1230,15 +1340,8 @@
         if (cand >= 0 && cand !== answer) distractors.add(cand);
       }
       let extra = 2;
-      while (distractors.size < 4) {
-        distractors.add(answer + extra * stepBase + 1);
-        extra += 1;
-      }
-      return Array.from(distractors).sort((x, y) => {
-        const hx = (x * 37 + seed * 13) % 17;
-        const hy = (y * 37 + seed * 13) % 17;
-        return hx - hy || x - y;
-      });
+      while (distractors.size < 4) { distractors.add(answer + extra * stepBase + 1); extra += 1; }
+      return Array.from(distractors).sort((x, y) => ((x * 37 + seed * 13) % 17) - ((y * 37 + seed * 13) % 17) || x - y);
     }
 
     function buildAgeQuestionBank() {
@@ -1249,57 +1352,18 @@
           const list = [];
           for (let i = 0; i < QUESTIONS_PER_LEVEL; i++) {
             const k = Math.floor(i / 4) + 1;
-
             if (age === "11") {
-              const x = level === "easy"
-                ? ((i * 2 + 3) % 15) + 2
-                : level === "medium"
-                  ? ((i * 3 + 5) % 22) + 4
-                  : ((i * 5 + 7) % 30) + 6;
-              let equation = "";
-              let stepHint = "";
+              const x = level === "easy" ? ((i * 2 + 3) % 15) + 2 : level === "medium" ? ((i * 3 + 5) % 22) + 4 : ((i * 5 + 7) % 30) + 6;
+              let equation = "", stepHint = "";
               const kind = (i + lIdx) % (level === "easy" ? 3 : 4);
-
-              if (kind === 0) {
-                const b = (i % 9) + 4 + lIdx * 5;
-                const c = x + b;
-                equation = `x + ${b} = ${c}`;
-                stepHint = `x = ${c} − ${b}`;
-              } else if (kind === 1) {
-                const a = x + (i % 8) + 6 + lIdx * 4;
-                const c = a - x;
-                equation = `${a} − x = ${c}`;
-                stepHint = `x = ${a} − ${c}`;
-              } else if (kind === 2) {
-                const m = level === "easy" ? (i % 3) + 2 : (i % 4) + 3;
-                const c = m * x;
-                equation = `${m}x = ${c}`;
-                stepHint = `x = ${c} ÷ ${m}`;
-              } else {
-                const d = (i % 6) + 3 + lIdx * 2;
-                const m = (i % 2) + 2;
-                const total = m * x + d;
-                equation = `${m}x + ${d} = ${total}`;
-                stepHint = `x = (${total} − ${d}) ÷ ${m}`;
-              }
-
-              list.push({
-                id: `alg-11-${level}-${i + 1}`,
-                index: i + 1,
-                age,
-                level,
-                type: "algebra",
-                equation,
-                stepHint,
-                answer: x,
-                options: buildOptions(x, i * 19 + lIdx * 29 + 7, level === "hard" ? 3 : 2)
-              });
+              if (kind === 0) { const b = (i % 9) + 4 + lIdx * 5; equation = `x + ${b} = ${x + b}`; stepHint = `x = ${x + b} − ${b}`; }
+              else if (kind === 1) { const a = x + (i % 8) + 6 + lIdx * 4; equation = `${a} − x = ${a - x}`; stepHint = `x = ${a} − ${a - x}`; }
+              else if (kind === 2) { const m = level === "easy" ? (i % 3) + 2 : (i % 4) + 3; equation = `${m}x = ${m * x}`; stepHint = `x = ${m * x} ÷ ${m}`; }
+              else { const d = (i % 6) + 3 + lIdx * 2; const m = (i % 2) + 2; equation = `${m}x + ${d} = ${m * x + d}`; stepHint = `x = (${m * x + d} − ${d}) ÷ ${m}`; }
+              list.push({ id: `alg-11-${level}-${i + 1}`, index: i + 1, age, level, type: "algebra", topic: "algebra", equation, stepHint, answer: x, options: buildOptions(x, i * 19 + lIdx * 29 + 7, level === "hard" ? 3 : 2) });
               continue;
             }
-
-            let op = OP_ORDER[i % 4];
-            let a = 1, b = 1, answer = 1;
-
+            let op = OP_ORDER[i % 4], a = 1, b = 1, answer = 1;
             if (age === "2-3") {
               op = (level === "easy" || i % 3 !== 0) ? "add" : "sub";
               const cap = level === "easy" ? 5 : level === "medium" ? 7 : 9;
@@ -1319,37 +1383,12 @@
               if (op === "mul") { a = k + 3 * scale; b = (i % 2 === 0) ? 5 : 7; answer = a * b; }
               if (op === "div") { b = (i % 2 === 0) ? 4 : 6; answer = k + 2 * scale; a = b * answer; }
             } else {
-              if (level === "easy") {
-                op = (i % 2 === 0) ? "add" : "sub";
-                if (op === "add") { a = (i + 2) * 4 + 3; b = (k * 5) + 2; answer = a + b; }
-                else { b = (k * 4) + 3; a = b + (i + 3) * 5; answer = a - b; }
-              } else if (level === "medium") {
-                op = (i % 2 === 0) ? "mul" : "div";
-                if (op === "mul") { a = k + 4; b = (i % 3 === 0) ? 6 : 8; answer = a * b; }
-                else { b = (i % 2 === 0) ? 5 : 7; answer = k * 2 + 5; a = b * answer; }
-              } else {
-                op = OP_ORDER[(i * 3 + 2) % 4];
-                if (op === "add") { a = k * 27 + 34; b = k * 19 + 28; answer = a + b; }
-                if (op === "sub") { b = k * 23 + 17; a = b + k * 31 + 29; answer = a - b; }
-                if (op === "mul") { a = k * 4 + 11; b = (i % 2 === 0) ? 12 : 14; answer = a * b; }
-                if (op === "div") { b = (i % 2 === 0) ? 9 : 12; answer = k * 3 + 11; a = b * answer; }
-              }
+              if (level === "easy") { op = (i % 2 === 0) ? "add" : "sub"; if (op === "add") { a = (i + 2) * 4 + 3; b = k * 5 + 2; answer = a + b; } else { b = k * 4 + 3; a = b + (i + 3) * 5; answer = a - b; } }
+              else if (level === "medium") { op = (i % 2 === 0) ? "mul" : "div"; if (op === "mul") { a = k + 4; b = (i % 3 === 0) ? 6 : 8; answer = a * b; } else { b = (i % 2 === 0) ? 5 : 7; answer = k * 2 + 5; a = b * answer; } }
+              else { op = OP_ORDER[(i * 3 + 2) % 4]; if (op === "add") { a = k * 27 + 34; b = k * 19 + 28; answer = a + b; } if (op === "sub") { b = k * 23 + 17; a = b + k * 31 + 29; answer = a - b; } if (op === "mul") { a = k * 4 + 11; b = (i % 2 === 0) ? 12 : 14; answer = a * b; } if (op === "div") { b = (i % 2 === 0) ? 9 : 12; answer = k * 3 + 11; a = b * answer; } }
             }
-
             const stepBase = age === "8-10" ? (level === "easy" ? 2 : level === "medium" ? 5 : 9) : 2;
-            list.push({
-              id: `arith-${age}-${level}-${i + 1}`,
-              index: i + 1,
-              age,
-              level,
-              type: "arith",
-              op,
-              a,
-              b,
-              answer,
-              options: buildOptions(answer, i * 13 + lIdx * 31 + aIdx * 7 + 3, stepBase),
-              token: TOKENS[(i + lIdx * 2 + aIdx) % TOKENS.length]
-            });
+            list.push({ id: `arith-${age}-${level}-${i + 1}`, index: i + 1, age, level, type: "arith", topic: op, op, a, b, answer, options: buildOptions(answer, i * 13 + lIdx * 31 + aIdx * 7 + 3, stepBase), token: TOKENS[(i + lIdx * 2 + aIdx) % TOKENS.length] });
           }
           bank[age][level] = list;
         });
@@ -1366,48 +1405,14 @@
           const k = (i % 5) + 1;
           const kindIdx = i % 7;
           let kind = "rectArea", shape = "rect", dimsText = "", formula = "", answer = 1;
-
-          if (kindIdx === 0) {
-            const p = (k + 2) * mult, l = (k + 1) * mult;
-            kind = "rectArea"; shape = "rect";
-            dimsText = `p=${p}, l=${l}`; formula = "p × l"; answer = p * l;
-          } else if (kindIdx === 1) {
-            const p = (k + 3) * mult, l = (k + 1) * mult;
-            kind = "rectPerim"; shape = "rect";
-            dimsText = `p=${p}, l=${l}`; formula = "2 × (p + l)"; answer = 2 * (p + l);
-          } else if (kindIdx === 2) {
-            const a = (k + 2) * 2 * mult, h = (k + 1) * mult;
-            kind = "triArea"; shape = "tri";
-            dimsText = `a=${a}, t=${h}`; formula = "½ × a × t"; answer = (a * h) / 2;
-          } else if (kindIdx === 3) {
-            const p = (k + 2) * mult, l = (k + 1) * mult, t = k * mult + 1;
-            kind = "boxVol"; shape = "box";
-            dimsText = `p=${p}, l=${l}, t=${t}`; formula = "p × l × t"; answer = p * l * t;
-          } else if (kindIdx === 4) {
-            const s = (k + 1) * mult;
-            kind = "cubeVol"; shape = "cube";
-            dimsText = `s=${s}`; formula = "s³"; answer = s * s * s;
-          } else if (kindIdx === 5) {
-            const s = (k + 1) * mult;
-            kind = "cubeSurf"; shape = "cube";
-            dimsText = `s=${s}`; formula = "6 × s²"; answer = 6 * s * s;
-          } else {
-            const r = k * mult, t = (k + 2) * mult;
-            kind = "cylVol"; shape = "cylinder";
-            dimsText = `r=${r}, t=${t}`; formula = "π × r² × t (π≈3)"; answer = 3 * r * r * t;
-          }
-
-          list.push({
-            id: `geo-${level}-${i + 1}`,
-            index: i + 1,
-            level,
-            kind,
-            shape,
-            dimsText,
-            formula,
-            answer,
-            options: buildOptions(answer, i * 11 + lIdx * 19 + 5, 4)
-          });
+          if (kindIdx === 0) { const p = (k + 2) * mult, l = (k + 1) * mult; kind = "rectArea"; shape = "rect"; dimsText = `p=${p}, l=${l}`; formula = "p × l"; answer = p * l; }
+          else if (kindIdx === 1) { const p = (k + 3) * mult, l = (k + 1) * mult; kind = "rectPerim"; shape = "rect"; dimsText = `p=${p}, l=${l}`; formula = "2 × (p + l)"; answer = 2 * (p + l); }
+          else if (kindIdx === 2) { const a = (k + 2) * 2 * mult, h = (k + 1) * mult; kind = "triArea"; shape = "tri"; dimsText = `a=${a}, t=${h}`; formula = "½ × a × t"; answer = (a * h) / 2; }
+          else if (kindIdx === 3) { const p = (k + 2) * mult, l = (k + 1) * mult, t = k * mult + 1; kind = "boxVol"; shape = "box"; dimsText = `p=${p}, l=${l}, t=${t}`; formula = "p × l × t"; answer = p * l * t; }
+          else if (kindIdx === 4) { const s = (k + 1) * mult; kind = "cubeVol"; shape = "cube"; dimsText = `s=${s}`; formula = "s³"; answer = s * s * s; }
+          else if (kindIdx === 5) { const s = (k + 1) * mult; kind = "cubeSurf"; shape = "cube"; dimsText = `s=${s}`; formula = "6 × s²"; answer = 6 * s * s; }
+          else { const r = k * mult, t = (k + 2) * mult; kind = "cylVol"; shape = "cylinder"; dimsText = `r=${r}, t=${t}`; formula = "π × r² × t (π≈3)"; answer = 3 * r * r * t; }
+          list.push({ id: `geo-${level}-${i + 1}`, index: i + 1, level, kind, topic: `geo_${kind}`, shape, dimsText, formula, answer, options: buildOptions(answer, i * 11 + lIdx * 19 + 5, 4) });
         }
         bank[level] = list;
       });
@@ -1418,11 +1423,9 @@
     const GEO_BANK = buildGeoBank();
 
     function findQuestionById(id) {
-      for (const age of AGES) {
-        for (const lvl of LEVELS) {
-          const found = BANK[age][lvl].find((q) => q.id === id);
-          if (found) return { q: found, isGeo: false };
-        }
+      for (const age of AGES) for (const lvl of LEVELS) {
+        const found = BANK[age][lvl].find((q) => q.id === id);
+        if (found) return { q: found, isGeo: false };
       }
       for (const lvl of LEVELS) {
         const found = GEO_BANK[lvl].find((q) => q.id === id);
@@ -1438,8 +1441,7 @@
     }
 
     function deriveAgeFromBirthYear(year) {
-      const nowYear = new Date().getFullYear();
-      const age = Math.max(0, nowYear - year);
+      const age = Math.max(0, new Date().getFullYear() - year);
       if (age <= 3) return "2-3";
       if (age <= 5) return "4-5";
       if (age <= 8) return "6-8";
@@ -1447,36 +1449,72 @@
       return "11";
     }
 
+    function fallbackHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16).padStart(8, "0");
+    }
+
+    async function sha256Hex(str) {
+      try {
+        if (crypto?.subtle) {
+          const buf = new TextEncoder().encode(str);
+          const digest = await crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch { /* fallback */ }
+      return "fb-" + fallbackHash(str);
+    }
+
+    function playTone(ok) {
+      if (!state.soundFx) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = ok ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(ok ? 587.33 : 240, ctx.currentTime);
+        if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (ok ? 0.25 : 0.22));
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + (ok ? 0.26 : 0.23));
+      } catch { /* ignore */ }
+    }
+
+    function stopSpeech() { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = SPEECH_LOCALE_MAP[state.lang] || "id-ID";
+        const baseRate = Number(state.speechRate) || 0.88;
+        utter.rate = (state.age === "2-3" || state.age === "4-5") ? Math.min(baseRate, 0.82) : baseRate;
+        utter.pitch = (state.age === "2-3" || state.age === "4-5") ? 1.15 : 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch { /* ignore */ }
+    }
+
     function defaultState() {
       return {
-        lang: "id",
-        mode: "arith",
-        level: "easy",
-        age: "2-3",
-        birthYear: null,
-        name: "",
-        signatureData: "",
-        signatureTimestamp: "",
-        autoAdvance: true,
-        stars: 0,
-        streak: 0,
-        bestSprint: 0,
-        stopCount: 0,
-        resumeCount: 0,
-        ip: "lokal/offline",
-        currentIndex: createIndexMap(0),
-        geoIndex: { easy: 0, medium: 0, hard: 0 },
-        solvedIds: [],
-        history: [],
-        auditTrail: [],
-        lastWrongByName: {},
-        lastAction: null
+        lang: "id", mode: "arith", level: "easy", age: "2-3", birthYear: null, name: "",
+        signatureData: "", signatureTimestamp: "", signatureHash: "",
+        autoAdvance: true, autoRead: false, soundFx: true, speechRate: "0.88",
+        parentPinHash: "", parentLocked: false, className: "", classRoster: [], topicStats: {},
+        stars: 0, streak: 0, bestSprint: 0, stopCount: 0, resumeCount: 0, ip: "lokal/offline",
+        currentIndex: createIndexMap(0), geoIndex: { easy: 0, medium: 0, hard: 0 },
+        solvedIds: [], history: [], auditTrail: [], lastWrongByName: {}, lastAction: null
       };
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem("little_sprouts_math_v9")
           || localStorage.getItem("little_sprouts_math_v8")
           || localStorage.getItem("little_sprouts_math_v7")
           || localStorage.getItem("little_sprouts_math_v6");
@@ -1499,15 +1537,16 @@
         merged.history = Array.isArray(parsed.history) ? parsed.history : [];
         merged.auditTrail = Array.isArray(parsed.auditTrail) ? parsed.auditTrail : [];
         merged.lastWrongByName = (parsed.lastWrongByName && typeof parsed.lastWrongByName === "object") ? parsed.lastWrongByName : {};
+        merged.topicStats = (parsed.topicStats && typeof parsed.topicStats === "object") ? parsed.topicStats : {};
+        merged.classRoster = Array.isArray(parsed.classRoster) ? parsed.classRoster : [];
         merged.signatureData = typeof parsed.signatureData === "string" ? parsed.signatureData : "";
         merged.signatureTimestamp = typeof parsed.signatureTimestamp === "string" ? parsed.signatureTimestamp : "";
+        merged.signatureHash = typeof parsed.signatureHash === "string" ? parsed.signatureHash : "";
         merged.autoAdvance = typeof parsed.autoAdvance === "boolean" ? parsed.autoAdvance : true;
         merged.stopCount = Number(parsed.stopCount) || 0;
         merged.resumeCount = Number(parsed.resumeCount) || 0;
         return merged;
-      } catch {
-        return defaultState();
-      }
+      } catch { return defaultState(); }
     }
 
     let state = loadState();
@@ -1520,6 +1559,9 @@
     let patternSeed = 2;
     let sessionStartMs = Date.now();
     let reviewSession = { active: false, queue: [], idx: 0 };
+    let activePreset = null;
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
     function recordAudit(event, detail, customName = null) {
       const t = I18N[state.lang] || I18N.id;
@@ -1531,153 +1573,80 @@
         ip: navigator.onLine ? state.ip : "offline"
       };
       state.auditTrail.push(entry);
-      if (state.auditTrail.length > MAX_AUDIT_TRAIL) {
-        state.auditTrail = state.auditTrail.slice(-MAX_AUDIT_TRAIL);
-      }
+      if (state.auditTrail.length > MAX_AUDIT_TRAIL) state.auditTrail = state.auditTrail.slice(-MAX_AUDIT_TRAIL);
     }
 
-    const els = {
-      titleText: document.getElementById("titleText"),
-      subtitleText: document.getElementById("subtitleText"),
-      langSelect: document.getElementById("langSelect"),
-      modeSelect: document.getElementById("modeSelect"),
-      levelSelect: document.getElementById("levelSelect"),
-      ageSelect: document.getElementById("ageSelect"),
-      historyBtn: document.getElementById("historyBtn"),
-      auditBtn: document.getElementById("auditBtn"),
-      clearBtn: document.getElementById("clearBtn"),
-      lblProgress: document.getElementById("lblProgress"),
-      valProgress: document.getElementById("valProgress"),
-      lblStars: document.getElementById("lblStars"),
-      valStars: document.getElementById("valStars"),
-      lblSolved: document.getElementById("lblSolved"),
-      valSolved: document.getElementById("valSolved"),
-      lblStreak: document.getElementById("lblStreak"),
-      valStreak: document.getElementById("valStreak"),
-      lblTimer: document.getElementById("lblTimer"),
-      valTimer: document.getElementById("valTimer"),
-      lblThroughput: document.getElementById("lblThroughput"),
-      valThroughput: document.getElementById("valThroughput"),
-      lblQualityGate: document.getElementById("lblQualityGate"),
-      valQualityGate: document.getElementById("valQualityGate"),
-      lblAutoAdvance: document.getElementById("lblAutoAdvance"),
-      autoAdvanceToggle: document.getElementById("autoAdvanceToggle"),
-      recapLblThroughput: document.getElementById("recapLblThroughput"),
-      recapThroughput: document.getElementById("recapThroughput"),
-      recapLblGate: document.getElementById("recapLblGate"),
-      recapGate: document.getElementById("recapGate"),
-      recapLblStopResume: document.getElementById("recapLblStopResume"),
-      recapStopResume: document.getElementById("recapStopResume"),
-      recapLblCompliance: document.getElementById("recapLblCompliance"),
-      recapCompliance: document.getElementById("recapCompliance"),
-      recapLblSigTs: document.getElementById("recapLblSigTs"),
-      recapSigTs: document.getElementById("recapSigTs"),
-      reviewBanner: document.getElementById("reviewBanner"),
-      reviewBannerText: document.getElementById("reviewBannerText"),
-      startReviewBtn: document.getElementById("startReviewBtn"),
-      exitReviewBtn: document.getElementById("exitReviewBtn"),
-      levelBadge: document.getElementById("levelBadge"),
-      modeBadge: document.getElementById("modeBadge"),
-      opBadge: document.getElementById("opBadge"),
-      ipBadge: document.getElementById("ipBadge"),
-      reviewBadge: document.getElementById("reviewBadge"),
-      statusBadge: document.getElementById("statusBadge"),
-      hintBtn: document.getElementById("hintBtn"),
-      hintBox: document.getElementById("hintBox"),
-      gameToggleBtn: document.getElementById("gameToggleBtn"),
-      stopBtn: document.getElementById("stopBtn"),
-      resumeBtn: document.getElementById("resumeBtn"),
-      promptText: document.getElementById("promptText"),
-      objectsStage: document.getElementById("objectsStage"),
-      choicesGrid: document.getElementById("choicesGrid"),
-      feedbackText: document.getElementById("feedbackText"),
-      prevBtn: document.getElementById("prevBtn"),
-      nextBtn: document.getElementById("nextBtn"),
-      tabLearn: document.getElementById("tabLearn"),
-      tabPlay: document.getElementById("tabPlay"),
-      tabExplore: document.getElementById("tabExplore"),
-      tabGeoLab: document.getElementById("tabGeoLab"),
-      panelLearn: document.getElementById("panelLearn"),
-      panelPlay: document.getElementById("panelPlay"),
-      panelExplore: document.getElementById("panelExplore"),
-      panelGeoLab: document.getElementById("panelGeoLab"),
-      learnTitle: document.getElementById("learnTitle"),
-      learnDesc: document.getElementById("learnDesc"),
-      playTitle: document.getElementById("playTitle"),
-      playDesc: document.getElementById("playDesc"),
-      startSprintBtn: document.getElementById("startSprintBtn"),
-      sprintScoreText: document.getElementById("sprintScoreText"),
-      exploreTitle: document.getElementById("exploreTitle"),
-      exploreNumLabel: document.getElementById("exploreNumLabel"),
-      exploreNum: document.getElementById("exploreNum"),
-      newPatternBtn: document.getElementById("newPatternBtn"),
-      tensLabel: document.getElementById("tensLabel"),
-      onesLabel: document.getElementById("onesLabel"),
-      tensValue: document.getElementById("tensValue"),
-      onesValue: document.getElementById("onesValue"),
-      patternRow: document.getElementById("patternRow"),
-      simTitle: document.getElementById("simTitle"),
-      simA: document.getElementById("simA"),
-      simOp: document.getElementById("simOp"),
-      simB: document.getElementById("simB"),
-      simResult: document.getElementById("simResult"),
-      simVisual: document.getElementById("simVisual"),
-      geoLabTitle: document.getElementById("geoLabTitle"),
-      geoShapeSelect: document.getElementById("geoShapeSelect"),
-      geoPLabel: document.getElementById("geoPLabel"),
-      geoP: document.getElementById("geoP"),
-      geoLLabel: document.getElementById("geoLLabel"),
-      geoL: document.getElementById("geoL"),
-      geoTLabel: document.getElementById("geoTLabel"),
-      geoT: document.getElementById("geoT"),
-      geoMetricsGrid: document.getElementById("geoMetricsGrid"),
-      certHeading: document.getElementById("certHeading"),
-      lblName: document.getElementById("lblName"),
-      learnerName: document.getElementById("learnerName"),
-      lblBirthYear: document.getElementById("lblBirthYear"),
-      birthYearInput: document.getElementById("birthYearInput"),
-      applyBirthYearBtn: document.getElementById("applyBirthYearBtn"),
-      levelSummary: document.getElementById("levelSummary"),
-      lblSignature: document.getElementById("lblSignature"),
-      sigCanvas: document.getElementById("sigCanvas"),
-      sigStatusText: document.getElementById("sigStatusText"),
-      sigTimestampText: document.getElementById("sigTimestampText"),
-      clearSigBtn: document.getElementById("clearSigBtn"),
-      lblLastAction: document.getElementById("lblLastAction"),
-      lastActionText: document.getElementById("lastActionText"),
-      certIpText: document.getElementById("certIpText"),
-      printPdfBtn: document.getElementById("printPdfBtn"),
-      downloadJpgBtn: document.getElementById("downloadJpgBtn"),
-      storageNote: document.getElementById("storageNote"),
-      certTitlePrint: document.getElementById("certTitlePrint"),
-      certPresentedPrint: document.getElementById("certPresentedPrint"),
-      certNamePrint: document.getElementById("certNamePrint"),
-      certBodyPrint: document.getElementById("certBodyPrint"),
-      certSigPrint: document.getElementById("certSigPrint"),
-      certSigLabelPrint: document.getElementById("certSigLabelPrint"),
-      certMetaPrint: document.getElementById("certMetaPrint"),
-      birthModal: document.getElementById("birthModal"),
-      birthModalTitle: document.getElementById("birthModalTitle"),
-      birthModalDesc: document.getElementById("birthModalDesc"),
-      modalBirthLabel: document.getElementById("modalBirthLabel"),
-      modalBirthYear: document.getElementById("modalBirthYear"),
-      birthErrorText: document.getElementById("birthErrorText"),
-      saveBirthModalBtn: document.getElementById("saveBirthModalBtn"),
-      historyModal: document.getElementById("historyModal"),
-      historyTitle: document.getElementById("historyTitle"),
-      closeHistoryBtn: document.getElementById("closeHistoryBtn"),
-      historyTbody: document.getElementById("historyTbody"),
-      historyMeta: document.getElementById("historyMeta"),
-      clearModalBtn: document.getElementById("clearModalBtn"),
-      auditModal: document.getElementById("auditModal"),
-      auditTitle: document.getElementById("auditTitle"),
-      closeAuditBtn: document.getElementById("closeAuditBtn"),
-      auditTbody: document.getElementById("auditTbody"),
-      auditMeta: document.getElementById("auditMeta"),
-      clearAuditBtn: document.getElementById("clearAuditBtn")
-    };
+    function requireParentUnlocked(actionLabel = "Aksi ini") {
+      if (state.parentPinHash && state.parentLocked) {
+        els.feedbackText.textContent = `${actionLabel} terkunci. Buka Kunci Orangtua/Fasilitator terlebih dahulu.`;
+        els.feedbackText.className = "feedback err";
+        els.parentLockModal.classList.add("open");
+        return false;
+      }
+      return true;
+    }
 
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      titleText: $("titleText"), subtitleText: $("subtitleText"),
+      langSelect: $("langSelect"), modeSelect: $("modeSelect"), levelSelect: $("levelSelect"), ageSelect: $("ageSelect"),
+      presetBtn: $("presetBtn"), classBtn: $("classBtn"), parentLockBtn: $("parentLockBtn"),
+      historyBtn: $("historyBtn"), auditBtn: $("auditBtn"), clearBtn: $("clearBtn"),
+      lblProgress: $("lblProgress"), valProgress: $("valProgress"), lblStars: $("lblStars"), valStars: $("valStars"),
+      lblSolved: $("lblSolved"), valSolved: $("valSolved"), lblStreak: $("lblStreak"), valStreak: $("valStreak"),
+      lblTimer: $("lblTimer"), valTimer: $("valTimer"),
+      lblThroughput: $("lblThroughput"), valThroughput: $("valThroughput"),
+      lblQualityGate: $("lblQualityGate"), valQualityGate: $("valQualityGate"),
+      lblAutoAdvance: $("lblAutoAdvance"), autoAdvanceToggle: $("autoAdvanceToggle"),
+      speakQuestionBtn: $("speakQuestionBtn"), speakHintBtn: $("speakHintBtn"), stopSpeechBtn: $("stopSpeechBtn"),
+      autoReadToggle: $("autoReadToggle"), soundFxToggle: $("soundFxToggle"), speechRateSelect: $("speechRateSelect"),
+      recapLblThroughput: $("recapLblThroughput"), recapThroughput: $("recapThroughput"),
+      recapLblGate: $("recapLblGate"), recapGate: $("recapGate"),
+      recapLblStopResume: $("recapLblStopResume"), recapStopResume: $("recapStopResume"),
+      recapLblCompliance: $("recapLblCompliance"), recapCompliance: $("recapCompliance"),
+      recapLblSigTs: $("recapLblSigTs"), recapSigTs: $("recapSigTs"),
+      presetBanner: $("presetBanner"), presetBannerText: $("presetBannerText"), exitPresetBtn: $("exitPresetBtn"),
+      reviewBanner: $("reviewBanner"), reviewBannerText: $("reviewBannerText"), startReviewBtn: $("startReviewBtn"), exitReviewBtn: $("exitReviewBtn"),
+      levelBadge: $("levelBadge"), modeBadge: $("modeBadge"), opBadge: $("opBadge"), ipBadge: $("ipBadge"),
+      classBadge: $("classBadge"), reviewBadge: $("reviewBadge"), statusBadge: $("statusBadge"),
+      hintBtn: $("hintBtn"), hintBox: $("hintBox"), gameToggleBtn: $("gameToggleBtn"), stopBtn: $("stopBtn"), resumeBtn: $("resumeBtn"),
+      promptText: $("promptText"), objectsStage: $("objectsStage"), choicesGrid: $("choicesGrid"), feedbackText: $("feedbackText"),
+      prevBtn: $("prevBtn"), nextBtn: $("nextBtn"),
+      tabLearn: $("tabLearn"), tabPlay: $("tabPlay"), tabExplore: $("tabExplore"), tabGeoLab: $("tabGeoLab"), tabCompetency: $("tabCompetency"),
+      panelLearn: $("panelLearn"), panelPlay: $("panelPlay"), panelExplore: $("panelExplore"), panelGeoLab: $("panelGeoLab"), panelCompetency: $("panelCompetency"),
+      learnTitle: $("learnTitle"), learnDesc: $("learnDesc"), playTitle: $("playTitle"), playDesc: $("playDesc"),
+      startSprintBtn: $("startSprintBtn"), sprintScoreText: $("sprintScoreText"),
+      exploreTitle: $("exploreTitle"), exploreNumLabel: $("exploreNumLabel"), exploreNum: $("exploreNum"), newPatternBtn: $("newPatternBtn"),
+      tensLabel: $("tensLabel"), onesLabel: $("onesLabel"), tensValue: $("tensValue"), onesValue: $("onesValue"), patternRow: $("patternRow"),
+      simTitle: $("simTitle"), simA: $("simA"), simOp: $("simOp"), simB: $("simB"), simResult: $("simResult"), simVisual: $("simVisual"),
+      geoLabTitle: $("geoLabTitle"), geoShapeSelect: $("geoShapeSelect"), geoPLabel: $("geoPLabel"), geoP: $("geoP"),
+      geoLLabel: $("geoLLabel"), geoL: $("geoL"), geoTLabel: $("geoTLabel"), geoT: $("geoT"), geoMetricsGrid: $("geoMetricsGrid"),
+      weakTopicSummary: $("weakTopicSummary"), topicMapContainer: $("topicMapContainer"),
+      drillWeakTopicBtn: $("drillWeakTopicBtn"), resetTopicStatsBtn: $("resetTopicStatsBtn"),
+      certHeading: $("certHeading"), lblName: $("lblName"), learnerName: $("learnerName"),
+      lblBirthYear: $("lblBirthYear"), birthYearInput: $("birthYearInput"), applyBirthYearBtn: $("applyBirthYearBtn"),
+      levelSummary: $("levelSummary"),
+      parentLockPill: $("parentLockPill"), parentLockDesc: $("parentLockDesc"),
+      lblSignature: $("lblSignature"), sigCanvas: $("sigCanvas"), sigStatusText: $("sigStatusText"),
+      sigTimestampText: $("sigTimestampText"), sigIntegrityText: $("sigIntegrityText"),
+      verifySigBtn: $("verifySigBtn"), clearSigBtn: $("clearSigBtn"),
+      lblLastAction: $("lblLastAction"), lastActionText: $("lastActionText"), certIpText: $("certIpText"),
+      printPdfBtn: $("printPdfBtn"), downloadJpgBtn: $("downloadJpgBtn"), storageNote: $("storageNote"),
+      certTitlePrint: $("certTitlePrint"), certPresentedPrint: $("certPresentedPrint"), certNamePrint: $("certNamePrint"),
+      certBodyPrint: $("certBodyPrint"), certSigPrint: $("certSigPrint"), certSigLabelPrint: $("certSigLabelPrint"), certMetaPrint: $("certMetaPrint"),
+      birthModal: $("birthModal"), birthModalTitle: $("birthModalTitle"), birthModalDesc: $("birthModalDesc"),
+      modalBirthLabel: $("modalBirthLabel"), modalBirthYear: $("modalBirthYear"), birthErrorText: $("birthErrorText"), saveBirthModalBtn: $("saveBirthModalBtn"),
+      presetModal: $("presetModal"), closePresetBtn: $("closePresetBtn"), presetTitleInput: $("presetTitleInput"),
+      generatePresetBtn: $("generatePresetBtn"), copyPresetBtn: $("copyPresetBtn"), presetCodeArea: $("presetCodeArea"),
+      presetStatusText: $("presetStatusText"), applyPresetBtn: $("applyPresetBtn"),
+      classModal: $("classModal"), closeClassBtn: $("closeClassBtn"), classNameInput: $("classNameInput"),
+      saveClassInfoBtn: $("saveClassInfoBtn"), syncRosterBtn: $("syncRosterBtn"), exportClassJsonBtn: $("exportClassJsonBtn"),
+      classRosterTbody: $("classRosterTbody"), classMetaText: $("classMetaText"), clearClassBtn: $("clearClassBtn"),
+      parentLockModal: $("parentLockModal"), closeParentLockBtn: $("closeParentLockBtn"), parentPinInput: $("parentPinInput"),
+      parentPinMsg: $("parentPinMsg"), setOrUnlockPinBtn: $("setOrUnlockPinBtn"), lockNowBtn: $("lockNowBtn"), removePinBtn: $("removePinBtn"),
+      historyModal: $("historyModal"), historyTitle: $("historyTitle"), closeHistoryBtn: $("closeHistoryBtn"), historyTbody: $("historyTbody"), historyMeta: $("historyMeta"), clearModalBtn: $("clearModalBtn"),
+      auditModal: $("auditModal"), auditTitle: $("auditTitle"), closeAuditBtn: $("closeAuditBtn"), auditTbody: $("auditTbody"), auditMeta: $("auditMeta"), clearAuditBtn: $("clearAuditBtn")
+    };
 
     async function detectIp() {
       if (!navigator.onLine) { state.ip = "offline"; render(); return; }
@@ -1689,24 +1658,12 @@
         if (!res.ok) return;
         const data = await res.json();
         if (data?.ip) { state.ip = data.ip; saveState(); render(); }
-      } catch {
-        state.ip = "lokal/offline";
-      }
+      } catch { state.ip = "lokal/offline"; }
     }
 
-    function levelLabel(level, t) {
-      if (level === "easy") return t.levelEasy;
-      if (level === "medium") return t.levelMedium;
-      return t.levelHard;
-    }
-
-    function countSolvedInLevel(age, level) {
-      return BANK[age][level].filter((q) => state.solvedIds.includes(q.id)).length;
-    }
-
-    function countGeoSolvedInLevel(level) {
-      return GEO_BANK[level].filter((q) => state.solvedIds.includes(q.id)).length;
-    }
+    function levelLabel(level, t) { return level === "easy" ? t.levelEasy : level === "medium" ? t.levelMedium : t.levelHard; }
+    function countSolvedInLevel(age, level) { return BANK[age][level].filter((q) => state.solvedIds.includes(q.id)).length; }
+    function countGeoSolvedInLevel(level) { return GEO_BANK[level].filter((q) => state.solvedIds.includes(q.id)).length; }
 
     function formatLastAction(t) {
       const act = state.lastAction;
@@ -1721,22 +1678,9 @@
       return t.initialAction;
     }
 
-    function getActiveNameKey() {
-      const t = I18N[state.lang] || I18N.id;
-      return (state.name.trim() || t.unnamed).toLowerCase();
-    }
-
-    function getNameHistoryCount() {
-      const key = getActiveNameKey();
-      return state.history.filter((h) => (h.name || "").trim().toLowerCase() === key).length;
-    }
-
-    function getWrongQueueForActiveName() {
-      const key = getActiveNameKey();
-      const map = state.lastWrongByName[key] || {};
-      return Object.values(map).filter((item) => item && item.questionId);
-    }
-
+    function getActiveNameKey() { return (state.name.trim() || (I18N[state.lang] || I18N.id).unnamed).toLowerCase(); }
+    function getNameHistoryCount() { const key = getActiveNameKey(); return state.history.filter((h) => (h.name || "").trim().toLowerCase() === key).length; }
+    function getWrongQueueForActiveName() { return Object.values(state.lastWrongByName[getActiveNameKey()] || {}).filter((item) => item && item.questionId); }
     function isHistoryLimitCompliant() {
       const counts = {};
       for (const h of state.history) {
@@ -1745,6 +1689,37 @@
         if (counts[k] > MAX_HISTORY_PER_NAME) return false;
       }
       return true;
+    }
+
+    function getWeakestTopic() {
+      let worst = null, worstAcc = 101;
+      Object.entries(state.topicStats || {}).forEach(([topic, s]) => {
+        if (!s || !s.attempts) return;
+        const acc = (s.correct / s.attempts) * 100;
+        if (acc < worstAcc || (acc === worstAcc && s.wrong > (worst?.stats?.wrong || 0))) {
+          worstAcc = acc; worst = { topic, stats: s, acc: Math.round(acc) };
+        }
+      });
+      return worst;
+    }
+
+    function renderCompetencyMap() {
+      const entries = Object.entries(state.topicStats || {});
+      const weakest = getWeakestTopic();
+      els.weakTopicSummary.textContent = weakest
+        ? `Topik terlemah: ${TOPIC_LABELS[weakest.topic] || weakest.topic} (akurasi ${weakest.acc}%, salah ${weakest.stats.wrong}/${weakest.stats.attempts}).`
+        : "Belum ada data kesalahan per topik. Jawab beberapa soal untuk memetakan kompetensi.";
+      els.topicMapContainer.innerHTML = "";
+      entries
+        .sort((a, b) => (a[1].correct / Math.max(1, a[1].attempts)) - (b[1].correct / Math.max(1, b[1].attempts)))
+        .forEach(([topic, s]) => {
+          const acc = s.attempts ? Math.round((s.correct / s.attempts) * 100) : 0;
+          const cls = acc >= 75 ? "" : acc >= 50 ? "mid" : "low";
+          const row = document.createElement("div");
+          row.className = "topic-row";
+          row.innerHTML = `<div class="topic-head"><span>${TOPIC_LABELS[topic] || topic}</span><span>${acc}% (${s.correct}/${s.attempts} benar · ${s.wrong} salah)</span></div><div class="bar-track"><div class="bar-fill ${cls}" style="width:${acc}%"></div></div>`;
+          els.topicMapContainer.appendChild(row);
+        });
     }
 
     function buildShapeSvg(shape) {
@@ -1759,65 +1734,26 @@
     function renderVisualObjects(q, t, isGeo) {
       els.objectsStage.innerHTML = "";
       if (isGeo) {
-        const card = document.createElement("div");
-        card.className = "geo-card";
-        card.innerHTML = `
-          <div>${buildShapeSvg(q.shape)}</div>
-          <div class="geo-specs">
-            <div><strong>${t.shapeLabels[q.shape]}</strong></div>
-            <div>${t.geoNames[q.kind]}</div>
-            <div>${q.dimsText}</div>
-          </div>
-        `;
-        els.objectsStage.appendChild(card);
-        const note = document.createElement("div");
-        note.className = "visual-note";
-        note.textContent = t.geoSub;
-        els.objectsStage.appendChild(note);
+        els.objectsStage.innerHTML = `<div class="geo-card"><div>${buildShapeSvg(q.shape)}</div><div class="geo-specs"><div><strong>${t.shapeLabels[q.shape]}</strong></div><div>${t.geoNames[q.kind]}</div><div>${q.dimsText}</div></div></div><div class="visual-note">${t.geoSub}</div>`;
         return;
       }
-
       if (q.type === "algebra") {
-        const card = document.createElement("div");
-        card.className = "alg-card";
-        card.innerHTML = `
-          <div class="alg-eq">${q.equation}</div>
-          <div class="alg-sub">${t.algSub}</div>
-        `;
-        els.objectsStage.appendChild(card);
+        els.objectsStage.innerHTML = `<div class="alg-card"><div class="alg-eq">${q.equation}</div><div class="alg-sub">${t.algSub}</div></div>`;
         return;
       }
-
       const makeGroup = (count) => {
-        const box = document.createElement("div");
-        box.className = "group-box";
-        const shown = Math.min(count, 24);
-        for (let i = 0; i < shown; i++) {
-          const tok = document.createElement("div");
-          tok.className = "token";
-          tok.textContent = q.token;
-          box.appendChild(tok);
-        }
+        const box = document.createElement("div"); box.className = "group-box";
+        for (let i = 0; i < Math.min(count, 24); i++) { const tok = document.createElement("div"); tok.className = "token"; tok.textContent = q.token; box.appendChild(tok); }
         return box;
       };
-
       if (q.op === "add" || q.op === "sub") {
         els.objectsStage.appendChild(makeGroup(q.a));
-        const sep = document.createElement("div");
-        sep.className = "group-sep";
-        sep.textContent = OP_SYM[q.op];
-        els.objectsStage.appendChild(sep);
+        const sep = document.createElement("div"); sep.className = "group-sep"; sep.textContent = OP_SYM[q.op]; els.objectsStage.appendChild(sep);
         els.objectsStage.appendChild(makeGroup(q.b));
       } else {
-        const groupsShown = Math.min(q.op === "mul" ? q.a : q.answer, 6);
-        const perGroupShown = Math.min(q.b, 4);
-        for (let g = 0; g < groupsShown; g++) els.objectsStage.appendChild(makeGroup(perGroupShown));
+        for (let g = 0; g < Math.min(q.op === "mul" ? q.a : q.answer, 6); g++) els.objectsStage.appendChild(makeGroup(Math.min(q.b, 4)));
       }
-
-      const note = document.createElement("div");
-      note.className = "visual-note";
-      note.textContent = t.visualSub;
-      els.objectsStage.appendChild(note);
+      const note = document.createElement("div"); note.className = "visual-note"; note.textContent = t.visualSub; els.objectsStage.appendChild(note);
     }
 
     function renderExplore() {
@@ -1825,38 +1761,18 @@
       els.exploreNum.value = String(n);
       els.tensValue.textContent = String(Math.floor(n / 10));
       els.onesValue.textContent = String(n % 10);
-
       const step = state.age === "2-3" ? 1 : (state.age === "6-8" || state.age === "8-10" || state.age === "11") ? patternSeed * 2 : patternSeed;
       const start = Math.max(1, n % 10);
-      const seq = [0, 1, 2, 3, 4].map((i) => start + i * step);
       els.patternRow.innerHTML = "";
-      seq.forEach((val, i) => {
-        const chip = document.createElement("div");
-        chip.className = "pattern-chip";
-        chip.textContent = i === 4 ? "?" : String(val);
-        els.patternRow.appendChild(chip);
-      });
-
+      [0, 1, 2, 3, 4].forEach((i) => { const chip = document.createElement("div"); chip.className = "pattern-chip"; chip.textContent = i === 4 ? "?" : String(start + i * step); els.patternRow.appendChild(chip); });
       const a = Math.max(0, Math.min(50, Number(els.simA.value) || 0));
       const b = Math.max(0, Math.min(12, Number(els.simB.value) || 0));
       const op = els.simOp.value;
       const res = op === "add" ? a + b : op === "sub" ? Math.max(0, a - b) : a * b;
       els.simResult.textContent = `= ${res}`;
       els.simVisual.innerHTML = "";
-      const tens = Math.floor(res / 10);
-      const ones = res % 10;
-      for (let i = 0; i < Math.min(tens, 8); i++) {
-        const d = document.createElement("div");
-        d.className = "sim-ten";
-        d.textContent = "10";
-        els.simVisual.appendChild(d);
-      }
-      for (let i = 0; i < Math.min(ones, 20); i++) {
-        const d = document.createElement("div");
-        d.className = "sim-one";
-        d.textContent = "1";
-        els.simVisual.appendChild(d);
-      }
+      for (let i = 0; i < Math.min(Math.floor(res / 10), 8); i++) { const d = document.createElement("div"); d.className = "sim-ten"; d.textContent = "10"; els.simVisual.appendChild(d); }
+      for (let i = 0; i < Math.min(res % 10, 20); i++) { const d = document.createElement("div"); d.className = "sim-one"; d.textContent = "1"; els.simVisual.appendChild(d); }
     }
 
     function renderGeoLab(t) {
@@ -1864,7 +1780,6 @@
       const p = Math.max(1, Math.min(50, Number(els.geoP.value) || 1));
       const l = Math.max(1, Math.min(50, Number(els.geoL.value) || 1));
       const h = Math.max(1, Math.min(50, Number(els.geoT.value) || 1));
-
       let area = "-", perim = "-", vol = "-";
       if (shape === "rect") { area = String(p * l); perim = String(2 * (p + l)); }
       else if (shape === "tri") { area = String((p * l) / 2); perim = t.shapeLabels.tri; }
@@ -1872,12 +1787,7 @@
       else if (shape === "cube") { area = String(6 * p * p); perim = String(12 * p); vol = String(p * p * p); }
       else if (shape === "box") { area = String(2 * (p * l + p * h + l * h)); perim = String(4 * (p + l + h)); vol = String(p * l * h); }
       else if (shape === "cylinder") { area = (2 * Math.PI * p * (p + h)).toFixed(2); perim = (2 * Math.PI * p).toFixed(2); vol = (Math.PI * p * p * h).toFixed(2); }
-
-      els.geoMetricsGrid.innerHTML = `
-        <div class="place-box"><span>${t.geoAreaLbl}</span><strong>${area}</strong></div>
-        <div class="place-box"><span>${t.geoPerimLbl}</span><strong>${perim}</strong></div>
-        <div class="place-box"><span>${t.geoVolLbl}</span><strong>${vol}</strong></div>
-      `;
+      els.geoMetricsGrid.innerHTML = `<div class="place-box"><span>${t.geoAreaLbl}</span><strong>${area}</strong></div><div class="place-box"><span>${t.geoPerimLbl}</span><strong>${perim}</strong></div><div class="place-box"><span>${t.geoVolLbl}</span><strong>${vol}</strong></div>`;
     }
 
     function getMetrics() {
@@ -1886,22 +1796,18 @@
       const acc = attempted ? Math.round((correct / attempted) * 100) : 0;
       const uniqueSolved = state.solvedIds.length;
       const elapsedMin = Math.max((Date.now() - sessionStartMs) / 60000, 1 / 60);
-      const throughput = (attempted / elapsedMin).toFixed(1);
-      return { attempted, correct, acc, uniqueSolved, throughput };
+      return { attempted, correct, acc, uniqueSolved, throughput: (attempted / elapsedMin).toFixed(1) };
     }
 
     function renderSummary(t) {
       const m = getMetrics();
-      const e = countSolvedInLevel(state.age, "easy");
-      const med = countSolvedInLevel(state.age, "medium");
-      const h = countSolvedInLevel(state.age, "hard");
       const geoDone = countGeoSolvedInLevel("easy") + countGeoSolvedInLevel("medium") + countGeoSolvedInLevel("hard");
       els.levelSummary.innerHTML = `
         <div><span>${t.birthYearLabel}</span><strong>${state.birthYear || "-"}</strong></div>
         <div><span>${t.solved}</span><strong>${m.attempted} (${m.acc}%)</strong></div>
-        <div><span>${t.levelEasy} (${state.age})</span><strong>${e}/20</strong></div>
-        <div><span>${t.levelMedium} (${state.age})</span><strong>${med}/20</strong></div>
-        <div><span>${t.levelHard} (${state.age})</span><strong>${h}/20</strong></div>
+        <div><span>${t.levelEasy} (${state.age})</span><strong>${countSolvedInLevel(state.age, "easy")}/20</strong></div>
+        <div><span>${t.levelMedium} (${state.age})</span><strong>${countSolvedInLevel(state.age, "medium")}/20</strong></div>
+        <div><span>${t.levelHard} (${state.age})</span><strong>${countSolvedInLevel(state.age, "hard")}/20</strong></div>
         <div><span>${t.modeGeo}</span><strong>${geoDone}/60</strong></div>
       `;
     }
@@ -1917,109 +1823,65 @@
       img.src = state.signatureData;
     }
 
+    async function verifySignatureIntegrity(showFeedback = false) {
+      if (!state.signatureData) { els.sigIntegrityText.textContent = ""; return false; }
+      const computed = await sha256Hex(`${state.signatureData}|${state.signatureTimestamp}`);
+      const ok = Boolean(state.signatureHash && computed === state.signatureHash);
+      els.sigIntegrityText.textContent = ok ? `✓ Integritas TTD Valid (SHA-256: ${computed.slice(0, 10)}…)` : "⚠ Integritas TTD Tidak Cocok / Belum Terverifikasi";
+      els.sigIntegrityText.style.color = ok ? "var(--success)" : "#b91c1c";
+      if (showFeedback) recordAudit("SIG_VERIFY", ok ? "Valid" : "Mismatch");
+      return ok;
+    }
+
     function syncPrintCertificate() {
       const t = I18N[state.lang] || I18N.id;
       const m = getMetrics();
       const lastAction = formatLastAction(t);
       const sigTs = state.signatureTimestamp || "-";
       renderSummary(t);
-      els.lastActionText.textContent = lastAction;
-      els.certIpText.textContent = state.ip;
-      els.certTitlePrint.textContent = t.certTitle;
-      els.certPresentedPrint.textContent = t.presented;
-      els.certNamePrint.textContent = state.name.trim() || t.unnamed;
-      els.certBodyPrint.textContent = t.certBody(
-        state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc,
-        state.stars, lastAction, state.stopCount, state.resumeCount, sigTs
-      );
-      els.certSigLabelPrint.textContent = `${t.sigPrintLabel} · ${t.sigTsPrefix(sigTs)}`;
-      if (state.signatureData) {
-        els.certSigPrint.src = state.signatureData;
-        els.certSigPrint.style.display = "block";
-      } else {
-        els.certSigPrint.style.display = "none";
-      }
+      els.lastActionText.textContent = lastAction; els.certIpText.textContent = state.ip;
+      els.certTitlePrint.textContent = t.certTitle; els.certPresentedPrint.textContent = t.presented; els.certNamePrint.textContent = state.name.trim() || t.unnamed;
+      els.certBodyPrint.textContent = t.certBody(state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc, state.stars, lastAction, state.stopCount, state.resumeCount, sigTs);
+      els.certSigLabelPrint.textContent = `${t.sigPrintLabel} · ${t.sigTsPrefix(sigTs)} · Hash: ${(state.signatureHash || "-").slice(0, 10)}`;
+      if (state.signatureData) { els.certSigPrint.src = state.signatureData; els.certSigPrint.style.display = "block"; } else els.certSigPrint.style.display = "none";
       els.certMetaPrint.textContent = t.certDate(formatDate(), state.ip);
     }
 
-    function renderHistoryModal() {
-      const t = I18N[state.lang] || I18N.id;
-      els.historyTitle.textContent = t.historyTitle;
-      els.closeHistoryBtn.textContent = t.closeBtn;
-      els.clearModalBtn.textContent = t.clear;
-      const thIds = ["thTime", "thName", "thAge", "thLevel", "thQ", "thAns", "thStatus", "thIp"];
-      thIds.forEach((id, i) => { document.getElementById(id).textContent = t.th[i]; });
-
-      els.historyTbody.innerHTML = "";
-      [...state.history].reverse().forEach((item) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.time}</td>
-          <td>${item.name}</td>
-          <td>${item.age}</td>
-          <td>${item.level}</td>
-          <td>${item.question}</td>
-          <td>${item.chosen}</td>
-          <td class="${item.ok ? "tag-ok" : "tag-err"}">${item.ok ? t.okTag : t.errTag}</td>
-          <td>${item.ip}</td>
-        `;
-        els.historyTbody.appendChild(tr);
-      });
-      els.historyMeta.textContent = `${t.solved}: ${state.history.length} (maks ${MAX_HISTORY_PER_NAME}/nama) · IP: ${state.ip}`;
-    }
-
-    function renderAuditModal() {
-      const t = I18N[state.lang] || I18N.id;
-      els.auditTitle.textContent = t.auditTitle;
-      els.closeAuditBtn.textContent = t.closeBtn;
-      els.clearAuditBtn.textContent = t.clearAudit;
-      els.auditTbody.innerHTML = "";
-      [...state.auditTrail].reverse().forEach((item) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.time}</td>
-          <td><strong>${item.event}</strong></td>
-          <td>${item.name}</td>
-          <td>${item.detail}</td>
-          <td>${item.ip}</td>
-        `;
-        els.auditTbody.appendChild(tr);
-      });
-      els.auditMeta.textContent = `Total auditTrail: ${state.auditTrail.length}/${MAX_AUDIT_TRAIL} (terpisah dari history)`;
-    }
-
     function getActiveQuestion() {
+      if (activePreset && activePreset.questionIds?.length) {
+        const idx = Math.max(0, Math.min(activePreset.questionIds.length - 1, activePreset.idx || 0));
+        const found = findQuestionById(activePreset.questionIds[idx]);
+        if (found) return { q: found.q, idx, isGeo: found.isGeo, isReview: false, isPreset: true, total: activePreset.questionIds.length };
+      }
       if (reviewSession.active && reviewSession.queue.length > 0) {
         const safeIdx = Math.max(0, Math.min(reviewSession.queue.length - 1, reviewSession.idx));
-        const item = reviewSession.queue[safeIdx];
-        const found = findQuestionById(item.questionId);
-        if (found) return { q: found.q, idx: safeIdx, isGeo: found.isGeo, isReview: true, total: reviewSession.queue.length };
+        const found = findQuestionById(reviewSession.queue[safeIdx].questionId);
+        if (found) return { q: found.q, idx: safeIdx, isGeo: found.isGeo, isReview: true, isPreset: false, total: reviewSession.queue.length };
       }
-      const canGeo = state.age === "8-10" || state.age === "11";
-      const isGeo = state.mode === "geo" && canGeo;
+      const isGeo = state.mode === "geo" && (state.age === "8-10" || state.age === "11");
       if (isGeo) {
-        const list = GEO_BANK[state.level];
         const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.geoIndex[state.level] || 0));
-        return { q: list[idx], idx, isGeo: true, isReview: false, total: QUESTIONS_PER_LEVEL };
+        return { q: GEO_BANK[state.level][idx], idx, isGeo: true, isReview: false, isPreset: false, total: QUESTIONS_PER_LEVEL };
       }
-      const list = BANK[state.age][state.level];
       const idx = Math.max(0, Math.min(QUESTIONS_PER_LEVEL - 1, state.currentIndex[state.age]?.[state.level] || 0));
-      return { q: list[idx], idx, isGeo: false, isReview: false, total: QUESTIONS_PER_LEVEL };
+      return { q: BANK[state.age][state.level][idx], idx, isGeo: false, isReview: false, isPreset: false, total: QUESTIONS_PER_LEVEL };
+    }
+
+    function getSpokenPrompt(q, isGeo) {
+      if (isGeo) return `Soal ${q.index}. Hitung ${(I18N[state.lang] || I18N.id).geoNames[q.kind]} dengan ${q.dimsText}.`;
+      if (q.type === "algebra") return `Soal ${q.index}. Tentukan nilai x dari ${q.equation}.`;
+      const opWord = q.op === "add" ? "ditambah" : q.op === "sub" ? "dikurang" : q.op === "mul" ? "dikali" : "dibagi";
+      return `Soal ${q.index}. ${q.a} ${opWord} ${q.b} sama dengan berapa?`;
     }
 
     function openBirthModalIfNeeded() {
       const t = I18N[state.lang] || I18N.id;
       const maxYear = new Date().getFullYear();
-      els.birthModalTitle.textContent = t.birthModalTitle;
-      els.birthModalDesc.textContent = t.birthModalDesc;
-      els.modalBirthLabel.textContent = t.birthYearLabel;
-      els.modalBirthYear.max = String(maxYear);
-      els.saveBirthModalBtn.textContent = t.saveBirthModal;
+      els.birthModalTitle.textContent = t.birthModalTitle; els.birthModalDesc.textContent = t.birthModalDesc;
+      els.modalBirthLabel.textContent = t.birthYearLabel; els.modalBirthYear.max = String(maxYear); els.saveBirthModalBtn.textContent = t.saveBirthModal;
       els.birthErrorText.textContent = "";
       if (!state.birthYear || state.birthYear < 1900 || state.birthYear > maxYear) {
-        els.modalBirthYear.value = "";
-        els.birthModal.classList.add("open");
-        setTimeout(() => els.modalBirthYear.focus(), 40);
+        els.modalBirthYear.value = ""; els.birthModal.classList.add("open"); setTimeout(() => els.modalBirthYear.focus(), 40);
       }
     }
 
@@ -2029,38 +1891,25 @@
       const year = Number(yearRaw);
       if (!Number.isInteger(year) || year < 1900 || year > maxYear) {
         const msg = t.birthInvalid(maxYear);
-        if (fromModal) {
-          els.birthErrorText.textContent = msg;
-        } else {
-          els.feedbackText.textContent = msg;
-          els.feedbackText.className = "feedback err";
-        }
+        if (fromModal) els.birthErrorText.textContent = msg; else { els.feedbackText.textContent = msg; els.feedbackText.className = "feedback err"; }
         return false;
       }
-      state.birthYear = year;
-      state.age = deriveAgeFromBirthYear(year);
+      state.birthYear = year; state.age = deriveAgeFromBirthYear(year);
       if (state.mode === "geo" && state.age !== "8-10" && state.age !== "11") state.mode = "arith";
-      lastAttempt = null;
-      recordAudit("BIRTH_YEAR", `Tahun lahir ${year} → usia ${state.age}`);
-      saveState();
-      if (fromModal) els.birthModal.classList.remove("open");
-      render();
-      els.feedbackText.textContent = t.birthApplied(year, state.age);
-      els.feedbackText.className = "feedback ok";
+      lastAttempt = null; recordAudit("BIRTH_YEAR", `Tahun lahir ${year} → usia ${state.age}`);
+      saveState(); if (fromModal) els.birthModal.classList.remove("open"); render();
+      els.feedbackText.textContent = t.birthApplied(year, state.age); els.feedbackText.className = "feedback ok";
       return true;
     }
 
     function pushHistoryWithNameCap(entry) {
       const key = entry.name.trim().toLowerCase();
       state.history.push(entry);
-      const sameNameIndices = [];
-      state.history.forEach((h, i) => {
-        if ((h.name || "").trim().toLowerCase() === key) sameNameIndices.push(i);
-      });
-      if (sameNameIndices.length > MAX_HISTORY_PER_NAME) {
-        const removeCount = sameNameIndices.length - MAX_HISTORY_PER_NAME;
-        const toRemove = new Set(sameNameIndices.slice(0, removeCount));
-        state.history = state.history.filter((_, i) => !toRemove.has(i));
+      const same = [];
+      state.history.forEach((h, i) => { if ((h.name || "").trim().toLowerCase() === key) same.push(i); });
+      if (same.length > MAX_HISTORY_PER_NAME) {
+        const rem = new Set(same.slice(0, same.length - MAX_HISTORY_PER_NAME));
+        state.history = state.history.filter((_, i) => !rem.has(i));
       }
     }
 
@@ -2069,581 +1918,409 @@
       const maxYear = new Date().getFullYear();
       document.documentElement.lang = t.htmlLang;
 
-      els.titleText.textContent = t.title;
-      els.subtitleText.textContent = t.subtitle;
-      els.modeSelect.options[0].textContent = t.modeArith;
-      els.modeSelect.options[1].textContent = t.modeGeo;
-      els.historyBtn.textContent = t.historyBtn(state.history.length);
-      els.auditBtn.textContent = t.auditBtn(state.auditTrail.length);
-      els.clearBtn.textContent = t.clear;
-      els.levelSelect.options[0].textContent = t.levelEasy;
-      els.levelSelect.options[1].textContent = t.levelMedium;
-      els.levelSelect.options[2].textContent = t.levelHard;
-      els.langSelect.value = state.lang;
-      els.modeSelect.value = state.mode;
-      els.levelSelect.value = state.level;
-      els.ageSelect.value = state.age;
-      els.learnerName.value = state.name;
-      els.learnerName.placeholder = t.namePlaceholder;
-      els.birthYearInput.max = String(maxYear);
-      els.birthYearInput.value = state.birthYear ? String(state.birthYear) : "";
-      els.applyBirthYearBtn.textContent = t.applyBirthYear;
-      els.lblBirthYear.textContent = t.birthYearLabel;
+      els.titleText.textContent = t.title; els.subtitleText.textContent = t.subtitle;
+      els.modeSelect.options[0].textContent = t.modeArith; els.modeSelect.options[1].textContent = t.modeGeo;
+      els.historyBtn.textContent = t.historyBtn(state.history.length); els.auditBtn.textContent = t.auditBtn(state.auditTrail.length); els.clearBtn.textContent = t.clear;
+      els.levelSelect.options[0].textContent = t.levelEasy; els.levelSelect.options[1].textContent = t.levelMedium; els.levelSelect.options[2].textContent = t.levelHard;
+      els.langSelect.value = state.lang; els.modeSelect.value = state.mode; els.levelSelect.value = state.level; els.ageSelect.value = state.age;
+      els.learnerName.value = state.name; els.learnerName.placeholder = t.namePlaceholder;
+      els.birthYearInput.max = String(maxYear); els.birthYearInput.value = state.birthYear ? String(state.birthYear) : "";
+      els.applyBirthYearBtn.textContent = t.applyBirthYear; els.lblBirthYear.textContent = t.birthYearLabel;
 
-      const { q, idx, isGeo, isReview, total } = getActiveQuestion();
+      els.autoReadToggle.checked = Boolean(state.autoRead); els.soundFxToggle.checked = Boolean(state.soundFx); els.speechRateSelect.value = String(state.speechRate || "0.88");
+
+      const hasPin = Boolean(state.parentPinHash);
+      els.parentLockPill.textContent = !hasPin ? "TANPA PIN" : (state.parentLocked ? "TERKUNCI" : "TERBUKA");
+      els.parentLockPill.className = `gate-pill ${!hasPin ? "gate-ok" : (state.parentLocked ? "gate-bad" : "gate-warn")}`;
+      els.parentLockDesc.textContent = !hasPin ? "PIN belum diatur. Klik 'Kunci Orangtua' untuk mengunci reset/kelas." : (state.parentLocked ? "Akses sensitif sedang dikunci oleh PIN." : "PIN terbuka untuk sesi ini.");
+
+      const { q, idx, isGeo, isReview, isPreset, total } = getActiveQuestion();
       const m = getMetrics();
 
-      els.lblProgress.textContent = t.progress;
-      els.valProgress.textContent = isReview ? `${idx + 1}/${total}` : `${q.index}/${QUESTIONS_PER_LEVEL}`;
-      els.lblStars.textContent = t.stars;
-      els.valStars.textContent = String(state.stars);
-      els.lblSolved.textContent = t.solved;
-      els.valSolved.textContent = String(m.attempted);
-      els.lblStreak.textContent = t.streak;
-      els.valStreak.textContent = String(state.streak);
-      els.lblTimer.textContent = t.timer;
-      els.valTimer.textContent = `${sprintLeft}s`;
+      els.lblProgress.textContent = t.progress; els.valProgress.textContent = (isReview || isPreset) ? `${idx + 1}/${total}` : `${q.index}/${QUESTIONS_PER_LEVEL}`;
+      els.lblStars.textContent = t.stars; els.valStars.textContent = String(state.stars);
+      els.lblSolved.textContent = t.solved; els.valSolved.textContent = String(m.attempted);
+      els.lblStreak.textContent = t.streak; els.valStreak.textContent = String(state.streak);
+      els.lblTimer.textContent = t.timer; els.valTimer.textContent = `${sprintLeft}s`;
 
-      els.lblThroughput.textContent = t.throughput;
-      els.valThroughput.textContent = `${m.throughput}/mnt`;
+      els.lblThroughput.textContent = t.throughput; els.valThroughput.textContent = `${m.throughput}/mnt`;
       els.lblQualityGate.textContent = t.qualityGate;
       const gatePassed = m.attempted === 0 || m.acc >= QUALITY_GATE_MIN_ACC;
       els.valQualityGate.className = `gate-pill ${gatePassed ? "gate-ok" : "gate-warn"}`;
       els.valQualityGate.textContent = gatePassed ? t.gatePass(m.acc) : t.gateWarn(m.acc);
-      els.lblAutoAdvance.textContent = t.autoAdvance;
-      els.autoAdvanceToggle.checked = Boolean(state.autoAdvance);
+      els.lblAutoAdvance.textContent = t.autoAdvance; els.autoAdvanceToggle.checked = Boolean(state.autoAdvance);
 
-      // Rekap satu layar
-      els.recapLblThroughput.textContent = t.recapThroughput;
-      els.recapThroughput.textContent = `${m.throughput}/mnt`;
-      els.recapLblGate.textContent = t.recapGate;
-      els.recapGate.textContent = gatePassed ? t.gatePass(m.acc) : t.gateWarn(m.acc);
-      els.recapLblStopResume.textContent = t.recapStopResume;
-      els.recapStopResume.textContent = `${state.stopCount} / ${state.resumeCount}`;
-      els.recapLblCompliance.textContent = t.recapCompliance;
-      els.recapCompliance.textContent = isHistoryLimitCompliant() ? t.complianceOk : t.complianceWarn;
-      els.recapLblSigTs.textContent = t.recapSigTs;
-      els.recapSigTs.textContent = state.signatureTimestamp || "-";
+      els.recapLblThroughput.textContent = t.recapThroughput; els.recapThroughput.textContent = `${m.throughput}/mnt`;
+      els.recapLblGate.textContent = t.recapGate; els.recapGate.textContent = gatePassed ? t.gatePass(m.acc) : t.gateWarn(m.acc);
+      els.recapLblStopResume.textContent = t.recapStopResume; els.recapStopResume.textContent = `${state.stopCount} / ${state.resumeCount}`;
+      els.recapLblCompliance.textContent = t.recapCompliance; els.recapCompliance.textContent = isHistoryLimitCompliant() ? t.complianceOk : t.complianceWarn;
+      els.recapLblSigTs.textContent = t.recapSigTs; els.recapSigTs.textContent = state.signatureTimestamp || "-";
 
-      // Banner pemicu sesi latihan ulang singkat (batas 3 histori per nama)
-      const nameHistCount = getNameHistoryCount();
-      const wrongQueue = getWrongQueueForActiveName();
-      const displayName = state.name.trim() || t.unnamed;
+      if (isPreset) { els.presetBanner.classList.add("open"); els.presetBannerText.textContent = `Paket Berbagi Aktif: "${activePreset.title}" (${idx + 1}/${total})`; }
+      else els.presetBanner.classList.remove("open");
+
+      const nameHistCount = getNameHistoryCount(), wrongQueue = getWrongQueueForActiveName(), displayName = state.name.trim() || t.unnamed;
       if (wrongQueue.length > 0 || reviewSession.active) {
         els.reviewBanner.classList.add("open");
-        if (nameHistCount >= MAX_HISTORY_PER_NAME) {
-          els.reviewBannerText.textContent = t.reviewReady(wrongQueue.length, displayName);
-          els.startReviewBtn.disabled = wrongQueue.length === 0;
-        } else {
-          els.reviewBannerText.textContent = t.reviewNotTriggered(wrongQueue.length, displayName);
-          els.startReviewBtn.disabled = true;
-        }
-        els.startReviewBtn.textContent = t.startReview;
-        els.exitReviewBtn.textContent = t.exitReview;
-      } else {
-        els.reviewBanner.classList.remove("open");
-      }
+        els.reviewBannerText.textContent = nameHistCount >= MAX_HISTORY_PER_NAME ? t.reviewReady(wrongQueue.length, displayName) : t.reviewNotTriggered(wrongQueue.length, displayName);
+        els.startReviewBtn.disabled = nameHistCount < MAX_HISTORY_PER_NAME || wrongQueue.length === 0;
+        els.startReviewBtn.textContent = t.startReview; els.exitReviewBtn.textContent = t.exitReview;
+      } else els.reviewBanner.classList.remove("open");
 
       els.levelBadge.textContent = `${levelLabel(state.level, t)} · ${state.age}`;
       els.modeBadge.className = q.type === "algebra" && !isGeo ? "badge alg" : "badge geo";
       els.modeBadge.textContent = isGeo ? t.modeGeo : (q.type === "algebra" ? t.algName : t.modeArith);
       els.opBadge.textContent = isGeo ? t.geoNames[q.kind] : (q.type === "algebra" ? q.equation : t.opNames[q.op]);
       els.ipBadge.textContent = `IP: ${state.ip}`;
-      els.reviewBadge.style.display = isReview ? "inline-block" : "none";
-      els.reviewBadge.textContent = t.reviewBadge;
-      els.statusBadge.style.display = isStopped ? "inline-block" : "none";
-      els.statusBadge.textContent = t.stoppedBadge;
+      els.classBadge.style.display = state.className ? "inline-block" : "none";
+      els.classBadge.textContent = `Kelas: ${state.className}`;
+      els.reviewBadge.style.display = isReview ? "inline-block" : "none"; els.reviewBadge.textContent = t.reviewBadge;
+      els.statusBadge.style.display = isStopped ? "inline-block" : "none"; els.statusBadge.textContent = t.stoppedBadge;
 
       els.hintBtn.textContent = t.hintBtn;
-      els.hintBox.textContent = isGeo
-        ? t.geoHint({ ...q, label: t.geoNames[q.kind] })
-        : (q.type === "algebra" ? t.algHint(q) : t.hintText(q, state.age));
+      els.hintBox.textContent = isGeo ? t.geoHint({ ...q, label: t.geoNames[q.kind] }) : (q.type === "algebra" ? t.algHint(q) : t.hintText(q, state.age));
       els.gameToggleBtn.textContent = sprintActive ? t.gameToggleStop : t.gameToggleStart;
-      els.stopBtn.textContent = t.gameToggleStop;
-      els.resumeBtn.textContent = t.resumeBtn;
-      els.resumeBtn.disabled = !isStopped;
+      els.stopBtn.textContent = t.gameToggleStop; els.resumeBtn.textContent = t.resumeBtn; els.resumeBtn.disabled = !isStopped;
 
-      const displayIdx = isReview ? `${idx + 1}/${total}` : `${q.index}/${QUESTIONS_PER_LEVEL}`;
-      els.promptText.textContent = isGeo
-        ? t.geoPrompt(displayIdx, t.geoNames[q.kind], q.dimsText)
-        : (q.type === "algebra" ? t.algPrompt(displayIdx, q.equation) : t.questionPrompt(displayIdx, q.a, OP_SYM[q.op], q.b));
+      const displayIdx = (isReview || isPreset) ? `${idx + 1}/${total}` : `${q.index}/${QUESTIONS_PER_LEVEL}`;
+      els.promptText.textContent = isGeo ? t.geoPrompt(displayIdx, t.geoNames[q.kind], q.dimsText) : (q.type === "algebra" ? t.algPrompt(displayIdx, q.equation) : t.questionPrompt(displayIdx, q.a, OP_SYM[q.op], q.b));
       renderVisualObjects(q, t, isGeo);
 
       els.choicesGrid.innerHTML = "";
       q.options.forEach((opt) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-        btn.textContent = String(opt);
-        btn.disabled = isStopped;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "choice-btn"; btn.textContent = String(opt); btn.disabled = isStopped;
         if (state.solvedIds.includes(q.id) && opt === q.answer) btn.classList.add("correct");
         else if (lastAttempt && lastAttempt.id === q.id && lastAttempt.chosen === opt && !lastAttempt.ok) btn.classList.add("wrong");
-        btn.addEventListener("click", () => handleAnswer(q, opt, isGeo, isReview));
+        btn.addEventListener("click", () => handleAnswer(q, opt, isGeo, isReview, isPreset));
         els.choicesGrid.appendChild(btn);
       });
 
-      els.prevBtn.textContent = t.prevBtn;
-      els.nextBtn.textContent = t.nextBtn;
-      els.prevBtn.disabled = idx === 0;
-      els.nextBtn.disabled = idx >= total - 1;
-
-      els.tabLearn.textContent = t.tabLearn;
-      els.tabPlay.textContent = t.tabPlay;
-      els.tabExplore.textContent = t.tabExplore;
-      els.tabGeoLab.textContent = t.tabGeoLab;
-      els.learnTitle.textContent = t.learnTitle;
-      els.learnDesc.textContent = t.learnDesc;
-      els.playTitle.textContent = t.playTitle;
-      els.playDesc.textContent = t.playDesc;
-      els.startSprintBtn.textContent = t.startSprint;
-      els.sprintScoreText.textContent = t.sprintScore(sprintScore, state.bestSprint);
-      els.exploreTitle.textContent = t.exploreTitle;
-      els.exploreNumLabel.textContent = t.exploreNumLabel;
-      els.tensLabel.textContent = t.tensLabel;
-      els.onesLabel.textContent = t.onesLabel;
-      els.newPatternBtn.textContent = t.newPattern;
-      els.simTitle.textContent = t.simTitle;
+      els.prevBtn.textContent = t.prevBtn; els.nextBtn.textContent = t.nextBtn; els.prevBtn.disabled = idx === 0; els.nextBtn.disabled = idx >= total - 1;
+      els.tabLearn.textContent = t.tabLearn; els.tabPlay.textContent = t.tabPlay; els.tabExplore.textContent = t.tabExplore; els.tabGeoLab.textContent = t.tabGeoLab;
+      els.learnTitle.textContent = t.learnTitle; els.learnDesc.textContent = t.learnDesc;
+      els.playTitle.textContent = t.playTitle; els.playDesc.textContent = t.playDesc;
+      els.startSprintBtn.textContent = t.startSprint; els.sprintScoreText.textContent = t.sprintScore(sprintScore, state.bestSprint);
+      els.exploreTitle.textContent = t.exploreTitle; els.exploreNumLabel.textContent = t.exploreNumLabel;
+      els.tensLabel.textContent = t.tensLabel; els.onesLabel.textContent = t.onesLabel; els.newPatternBtn.textContent = t.newPattern; els.simTitle.textContent = t.simTitle;
       renderExplore();
 
       els.geoLabTitle.textContent = t.geoLabTitle;
-      els.geoShapeSelect.options[0].textContent = t.shapeLabels.rect;
-      els.geoShapeSelect.options[1].textContent = t.shapeLabels.tri;
-      els.geoShapeSelect.options[2].textContent = t.shapeLabels.circle;
-      els.geoShapeSelect.options[3].textContent = t.shapeLabels.box;
-      els.geoShapeSelect.options[4].textContent = t.shapeLabels.cube;
-      els.geoShapeSelect.options[5].textContent = t.shapeLabels.cylinder;
-      els.geoPLabel.textContent = t.geoP;
-      els.geoLLabel.textContent = t.geoL;
-      els.geoTLabel.textContent = t.geoT;
-      renderGeoLab(t);
+      els.geoShapeSelect.options[0].textContent = t.shapeLabels.rect; els.geoShapeSelect.options[1].textContent = t.shapeLabels.tri; els.geoShapeSelect.options[2].textContent = t.shapeLabels.circle;
+      els.geoShapeSelect.options[3].textContent = t.shapeLabels.box; els.geoShapeSelect.options[4].textContent = t.shapeLabels.cube; els.geoShapeSelect.options[5].textContent = t.shapeLabels.cylinder;
+      els.geoPLabel.textContent = t.geoP; els.geoLLabel.textContent = t.geoL; els.geoTLabel.textContent = t.geoT;
+      renderGeoLab(t); renderCompetencyMap();
 
-      els.certHeading.textContent = t.certHeading;
-      els.lblName.textContent = t.nameLabel;
-      els.lblSignature.textContent = t.sigLabel;
+      els.certHeading.textContent = t.certHeading; els.lblName.textContent = t.nameLabel; els.lblSignature.textContent = t.sigLabel;
       els.sigStatusText.textContent = state.signatureData ? t.sigSaved : t.sigEmpty;
       els.sigTimestampText.textContent = state.signatureTimestamp ? t.sigTsPrefix(state.signatureTimestamp) : "";
-      els.clearSigBtn.textContent = t.clearSig;
-      els.lblLastAction.textContent = t.lblLastAction;
-      els.printPdfBtn.textContent = t.printPdf;
-      els.downloadJpgBtn.textContent = t.downloadJpg;
-      els.storageNote.textContent = t.storageNote;
+      els.clearSigBtn.textContent = t.clearSig; els.lblLastAction.textContent = t.lblLastAction;
+      els.printPdfBtn.textContent = t.printPdf; els.downloadJpgBtn.textContent = t.downloadJpg; els.storageNote.textContent = t.storageNote;
 
-      if (isStopped) {
-        els.feedbackText.textContent = t.stoppedMsg;
-        els.feedbackText.className = "feedback err";
-      } else if (lastAttempt && lastAttempt.id === q.id) {
-        els.feedbackText.textContent = lastAttempt.ok ? t.ok : t.err;
-        els.feedbackText.className = `feedback ${lastAttempt.ok ? "ok" : "err"}`;
-      } else {
-        els.feedbackText.textContent = "";
-        els.feedbackText.className = "feedback";
-      }
+      if (isStopped) { els.feedbackText.textContent = t.stoppedMsg; els.feedbackText.className = "feedback err"; }
+      else if (lastAttempt && lastAttempt.id === q.id) { els.feedbackText.textContent = lastAttempt.ok ? t.ok : t.err; els.feedbackText.className = `feedback ${lastAttempt.ok ? "ok" : "err"}`; }
+      else { els.feedbackText.textContent = ""; els.feedbackText.className = "feedback"; }
 
-      syncSignatureCanvas();
-      syncPrintCertificate();
+      syncSignatureCanvas(); verifySignatureIntegrity(false); syncPrintCertificate();
       if (els.historyModal.classList.contains("open")) renderHistoryModal();
       if (els.auditModal.classList.contains("open")) renderAuditModal();
+      if (state.autoRead && !isStopped) speakText(getSpokenPrompt(q, isGeo));
     }
 
-    function stopSession(fromSprintTimeout = false) {
-      const t = I18N[state.lang] || I18N.id;
-      const { idx } = getActiveQuestion();
-      clearInterval(sprintTimer);
-      sprintTimer = null;
-      state.stopCount = (Number(state.stopCount) || 0) + 1;
-      if (sprintActive) {
-        state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
-        state.lastAction = { type: "sprintEnd", level: state.level, index: idx + 1, score: sprintScore };
-        recordAudit("SPRINT_STOP", `Skor ${sprintScore} (total stop: ${state.stopCount})`);
-      } else if (!fromSprintTimeout) {
-        state.lastAction = { type: "stop", level: state.level, index: idx + 1 };
-        recordAudit("SESSION_STOP", `Berhenti di ${state.level} #${idx + 1} (total stop: ${state.stopCount})`);
-      }
-      sprintActive = false;
-      isStopped = true;
-      saveState();
-      render();
-      if (fromSprintTimeout) els.feedbackText.textContent = t.sprintScore(sprintScore, state.bestSprint);
-    }
-
-    function startSprint() {
-      isStopped = false;
-      sprintActive = true;
-      sprintScore = 0;
-      sprintLeft = 60;
-      recordAudit("SPRINT_START", "Tantangan kilat 60 detik dimulai");
-      clearInterval(sprintTimer);
-      sprintTimer = setInterval(() => {
-        sprintLeft -= 1;
-        els.valTimer.textContent = `${sprintLeft}s`;
-        if (sprintLeft <= 0) stopSession(true);
-      }, 1000);
-      saveState();
-      render();
-    }
-
-    function handleAnswer(q, chosen, isGeo, isReview) {
+    function handleAnswer(q, chosen, isGeo, isReview, isPreset) {
       if (isStopped) return;
       const ok = chosen === q.answer;
       lastAttempt = { id: q.id, chosen, ok };
-
+      playTone(ok);
       const t = I18N[state.lang] || I18N.id;
       const nameKey = getActiveNameKey();
-      const qLabel = isGeo
-        ? `${t.geoNames[q.kind]} (${q.dimsText})`
-        : (q.type === "algebra" ? q.equation : `${q.a} ${OP_SYM[q.op]} ${q.b}`);
-
+      const qLabel = isGeo ? `${t.geoNames[q.kind]} (${q.dimsText})` : (q.type === "algebra" ? q.equation : `${q.a} ${OP_SYM[q.op]} ${q.b}`);
+      const topicKey = q.topic || (isGeo ? `geo_${q.kind}` : q.type === "algebra" ? "algebra" : q.op);
+      if (!state.topicStats[topicKey]) state.topicStats[topicKey] = { attempts: 0, correct: 0, wrong: 0 };
+      state.topicStats[topicKey].attempts += 1;
       if (ok) {
-        if (!state.solvedIds.includes(q.id)) {
-          state.solvedIds.push(q.id);
-          state.stars += 1;
-        }
+        state.topicStats[topicKey].correct += 1;
+        if (!state.solvedIds.includes(q.id)) { state.solvedIds.push(q.id); state.stars += 1; }
         state.streak += 1;
-        if (state.lastWrongByName[nameKey] && state.lastWrongByName[nameKey][q.id]) {
-          delete state.lastWrongByName[nameKey][q.id];
-        }
+        if (state.lastWrongByName[nameKey]?.[q.id]) delete state.lastWrongByName[nameKey][q.id];
       } else {
-        state.streak = 0;
+        state.topicStats[topicKey].wrong += 1; state.streak = 0;
         if (!state.lastWrongByName[nameKey]) state.lastWrongByName[nameKey] = {};
-        state.lastWrongByName[nameKey][q.id] = {
-          questionId: q.id,
-          label: qLabel,
-          chosen,
-          updatedAt: new Date().toISOString()
-        };
+        state.lastWrongByName[nameKey][q.id] = { questionId: q.id, label: qLabel, chosen, updatedAt: new Date().toISOString() };
       }
-
-      pushHistoryWithNameCap({
-        time: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID"),
-        name: state.name.trim() || t.unnamed,
-        age: state.age,
-        level: state.level,
-        question: qLabel,
-        chosen,
-        ok,
-        ip: navigator.onLine ? state.ip : "offline"
-      });
-
-      recordAudit(
-        ok ? "ANSWER_OK" : "ANSWER_ERR",
-        `${isReview ? "[REVIEW] " : ""}${q.id}: jawab ${chosen} (kunci ${q.answer})`
-      );
+      pushHistoryWithNameCap({ time: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID"), name: state.name.trim() || t.unnamed, age: state.age, level: state.level, question: qLabel, chosen, ok, ip: navigator.onLine ? state.ip : "offline" });
+      recordAudit(ok ? "ANSWER_OK" : "ANSWER_ERR", `${q.id} [${topicKey}]: jawab ${chosen} (kunci ${q.answer})`);
       state.lastAction = { type: "answer", level: state.level, index: q.index, ok };
-
       const m = getMetrics();
-      const gatePassed = m.acc >= QUALITY_GATE_MIN_ACC;
-
       if (isReview && ok) {
         reviewSession.queue = reviewSession.queue.filter((item) => item.questionId !== q.id);
-        if (reviewSession.queue.length === 0) {
-          reviewSession.active = false;
-          reviewSession.idx = 0;
-          saveState();
-          render();
-          els.feedbackText.textContent = t.reviewDone;
-          els.feedbackText.className = "feedback ok";
-          return;
-        }
-        reviewSession.idx = Math.min(reviewSession.idx, reviewSession.queue.length - 1);
-        lastAttempt = null;
-      } else if (sprintActive && ok) {
-        sprintScore += 1;
-        state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
+        if (!reviewSession.queue.length) { reviewSession.active = false; reviewSession.idx = 0; saveState(); render(); els.feedbackText.textContent = t.reviewDone; return; }
+        reviewSession.idx = Math.min(reviewSession.idx, reviewSession.queue.length - 1); lastAttempt = null;
+      } else if (isPreset && ok) { activePreset.idx = Math.min(activePreset.questionIds.length - 1, (activePreset.idx || 0) + 1); lastAttempt = null; }
+      else if (sprintActive && ok) {
+        sprintScore += 1; state.bestSprint = Math.max(state.bestSprint || 0, sprintScore);
         if (isGeo) state.geoIndex[state.level] = (state.geoIndex[state.level] + 1) % QUESTIONS_PER_LEVEL;
         else state.currentIndex[state.age][state.level] = (state.currentIndex[state.age][state.level] + 1) % QUESTIONS_PER_LEVEL;
-      } else if (!sprintActive && ok && state.autoAdvance && gatePassed) {
+      } else if (!sprintActive && ok && state.autoAdvance && m.acc >= QUALITY_GATE_MIN_ACC) {
         if (isGeo) state.geoIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.geoIndex[state.level] || 0) + 1);
         else state.currentIndex[state.age][state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.age][state.level] || 0) + 1);
         lastAttempt = null;
       }
+      saveState(); render();
+      if (state.autoRead) speakText(ok ? "Benar sekali!" : "Belum tepat, coba lagi ya.");
+    }
 
-      saveState();
-      render();
+    function stopSession(fromSprintTimeout = false) {
+      const t = I18N[state.lang] || I18N.id; const { idx } = getActiveQuestion();
+      clearInterval(sprintTimer); sprintTimer = null; state.stopCount = (Number(state.stopCount) || 0) + 1;
+      if (sprintActive) { state.bestSprint = Math.max(state.bestSprint || 0, sprintScore); state.lastAction = { type: "sprintEnd", level: state.level, index: idx + 1, score: sprintScore }; recordAudit("SPRINT_STOP", `Skor ${sprintScore}`); }
+      else if (!fromSprintTimeout) { state.lastAction = { type: "stop", level: state.level, index: idx + 1 }; recordAudit("SESSION_STOP", `Berhenti di ${state.level} #${idx + 1}`); }
+      sprintActive = false; isStopped = true; stopSpeech(); saveState(); render();
+      if (fromSprintTimeout) els.feedbackText.textContent = t.sprintScore(sprintScore, state.bestSprint);
+    }
+
+    function startSprint() {
+      isStopped = false; sprintActive = true; sprintScore = 0; sprintLeft = 60;
+      recordAudit("SPRINT_START", "Tantangan kilat 60 detik dimulai");
+      clearInterval(sprintTimer);
+      sprintTimer = setInterval(() => { sprintLeft -= 1; els.valTimer.textContent = `${sprintLeft}s`; if (sprintLeft <= 0) stopSession(true); }, 1000);
+      saveState(); render();
     }
 
     function validateName() {
       const t = I18N[state.lang] || I18N.id;
-      if (!state.name.trim()) {
-        els.feedbackText.textContent = t.needName;
-        els.feedbackText.className = "feedback err";
-        els.learnerName.focus();
-        return false;
-      }
+      if (!state.name.trim()) { els.feedbackText.textContent = t.needName; els.feedbackText.className = "feedback err"; els.learnerName.focus(); return false; }
       return true;
     }
 
     function exportCertificateJpg() {
       if (!validateName()) return;
-      const t = I18N[state.lang] || I18N.id;
-      const m = getMetrics();
-      const lastAction = formatLastAction(t);
-      const sigTs = state.signatureTimestamp || "-";
-      const body = t.certBody(
-        state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc,
-        state.stars, lastAction, state.stopCount, state.resumeCount, sigTs
-      );
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 1600;
-      canvas.height = 1120;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#1d4ed8";
-      ctx.lineWidth = 20;
-      ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
-
-      ctx.fillStyle = "#1d4ed8";
-      ctx.textAlign = "center";
-      ctx.font = "bold 54px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(t.certTitle, canvas.width / 2, 195, canvas.width - 200);
-
-      ctx.fillStyle = "#475569";
-      ctx.font = "34px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(t.presented, canvas.width / 2, 290);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 80px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillText(state.name.trim(), canvas.width / 2, 410, canvas.width - 200);
-
-      ctx.font = "28px 'Segoe UI', 'PingFang SC', sans-serif";
-      ctx.fillStyle = "#334155";
-      ctx.fillText(body, canvas.width / 2, 560, canvas.width - 200);
-
+      const t = I18N[state.lang] || I18N.id; const m = getMetrics();
+      const body = t.certBody(state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc, state.stars, formatLastAction(t), state.stopCount, state.resumeCount, state.signatureTimestamp || "-");
+      const canvas = document.createElement("canvas"); canvas.width = 1600; canvas.height = 1120; const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 20; ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
+      ctx.fillStyle = "#1d4ed8"; ctx.textAlign = "center"; ctx.font = "bold 54px 'Segoe UI', sans-serif"; ctx.fillText(t.certTitle, canvas.width / 2, 195, canvas.width - 200);
+      ctx.fillStyle = "#475569"; ctx.font = "34px 'Segoe UI', sans-serif"; ctx.fillText(t.presented, canvas.width / 2, 290);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 80px 'Segoe UI', sans-serif"; ctx.fillText(state.name.trim(), canvas.width / 2, 410, canvas.width - 200);
+      ctx.font = "28px 'Segoe UI', sans-serif"; ctx.fillStyle = "#334155"; ctx.fillText(body, canvas.width / 2, 560, canvas.width - 200);
       const drawFooter = () => {
-        ctx.font = "30px 'Segoe UI', 'PingFang SC', sans-serif";
-        ctx.fillStyle = "#64748b";
-        ctx.fillText(t.certDate(formatDate(), state.ip), canvas.width / 2, 960);
-
-        const link = document.createElement("a");
-        const safeName = state.name.trim().replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, "_");
-        link.download = `certificate_${state.age}_${state.level}_${safeName}.jpg`;
-        link.href = canvas.toDataURL("image/jpeg", 0.94);
-        link.click();
-        recordAudit("EXPORT_JPG", `Unduh sertifikat ${safeName}`);
-        saveState();
+        ctx.font = "30px 'Segoe UI', sans-serif"; ctx.fillStyle = "#64748b"; ctx.fillText(t.certDate(formatDate(), state.ip), canvas.width / 2, 960);
+        const link = document.createElement("a"); const safeName = state.name.trim().replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, "_");
+        link.download = `certificate_${state.age}_${state.level}_${safeName}.jpg`; link.href = canvas.toDataURL("image/jpeg", 0.94); link.click();
+        recordAudit("EXPORT_JPG", `Unduh sertifikat ${safeName}`); saveState();
       };
-
       if (state.signatureData) {
         const sigImg = new Image();
         sigImg.onload = () => {
-          ctx.drawImage(sigImg, canvas.width / 2 - 210, 650, 420, 120);
-          ctx.strokeStyle = "#334155";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(canvas.width / 2 - 240, 780);
-          ctx.lineTo(canvas.width / 2 + 240, 780);
-          ctx.stroke();
-          ctx.font = "26px 'Segoe UI', 'PingFang SC', sans-serif";
-          ctx.fillStyle = "#334155";
-          ctx.fillText(`${t.sigPrintLabel} (${sigTs})`, canvas.width / 2, 822);
-          drawFooter();
+          ctx.drawImage(sigImg, canvas.width / 2 - 210, 650, 420, 120); ctx.strokeStyle = "#334155"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(canvas.width / 2 - 240, 780); ctx.lineTo(canvas.width / 2 + 240, 780); ctx.stroke();
+          ctx.font = "26px 'Segoe UI', sans-serif"; ctx.fillStyle = "#334155"; ctx.fillText(`${t.sigPrintLabel} (${state.signatureTimestamp || "-"})`, canvas.width / 2, 822); drawFooter();
         };
         sigImg.src = state.signatureData;
-      } else {
-        drawFooter();
-      }
+      } else drawFooter();
     }
 
     function clearStorageAll() {
-      const keepIp = state.ip;
-      const keepLang = state.lang;
-      clearInterval(sprintTimer);
-      sprintActive = false;
-      sprintLeft = 60;
-      isStopped = false;
-      reviewSession = { active: false, queue: [], idx: 0 };
-      sessionStartMs = Date.now();
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem("little_sprouts_math_v8");
-      localStorage.removeItem("little_sprouts_math_v7");
-      localStorage.removeItem("little_sprouts_math_v6");
-      state = defaultState();
-      state.ip = keepIp;
-      state.lang = keepLang;
+      if (!requireParentUnlocked("Reset Penyimpanan")) return;
+      const keepIp = state.ip, keepLang = state.lang, keepPin = state.parentPinHash;
+      clearInterval(sprintTimer); sprintActive = false; sprintLeft = 60; isStopped = false;
+      reviewSession = { active: false, queue: [], idx: 0 }; activePreset = null; sessionStartMs = Date.now();
+      [STORAGE_KEY, "little_sprouts_math_v9", "little_sprouts_math_v8", "little_sprouts_math_v7", "little_sprouts_math_v6"].forEach((k) => localStorage.removeItem(k));
+      state = defaultState(); state.ip = keepIp; state.lang = keepLang; state.parentPinHash = keepPin; state.parentLocked = Boolean(keepPin);
       state.lastAction = { type: "clear", level: state.level, index: 1 };
       recordAudit("CLEAR_STORAGE", "Reset penyimpanan, histori & auditTrail");
-      lastAttempt = null;
-      saveState();
-      render();
-      openBirthModalIfNeeded();
-      const t = I18N[state.lang] || I18N.id;
-      els.feedbackText.textContent = t.cleared;
-      els.feedbackText.className = "feedback ok";
+      lastAttempt = null; saveState(); render(); openBirthModalIfNeeded();
+      els.feedbackText.textContent = (I18N[state.lang] || I18N.id).cleared; els.feedbackText.className = "feedback ok";
     }
 
     function setTab(which) {
-      [els.tabLearn, els.tabPlay, els.tabExplore, els.tabGeoLab].forEach((b) => b.classList.remove("active"));
-      [els.panelLearn, els.panelPlay, els.panelExplore, els.panelGeoLab].forEach((p) => p.classList.remove("active"));
-      if (which === "learn") { els.tabLearn.classList.add("active"); els.panelLearn.classList.add("active"); }
-      if (which === "play") { els.tabPlay.classList.add("active"); els.panelPlay.classList.add("active"); }
-      if (which === "explore") { els.tabExplore.classList.add("active"); els.panelExplore.classList.add("active"); }
-      if (which === "geo") { els.tabGeoLab.classList.add("active"); els.panelGeoLab.classList.add("active"); }
+      [els.tabLearn, els.tabPlay, els.tabExplore, els.tabGeoLab, els.tabCompetency].forEach((b) => b.classList.remove("active"));
+      [els.panelLearn, els.panelPlay, els.panelExplore, els.panelGeoLab, els.panelCompetency].forEach((p) => p.classList.remove("active"));
+      const map = { learn: [els.tabLearn, els.panelLearn], play: [els.tabPlay, els.panelPlay], explore: [els.tabExplore, els.panelExplore], geo: [els.tabGeoLab, els.panelGeoLab], comp: [els.tabCompetency, els.panelCompetency] };
+      const pair = map[which] || map.learn; pair[0].classList.add("active"); pair[1].classList.add("active");
+      if (which === "comp") renderCompetencyMap();
     }
 
-    // TTD Digital Offline (Pointer Events) + stempel waktu
     let drawingSig = false;
     function getCanvasPoint(e) {
       const rect = els.sigCanvas.getBoundingClientRect();
-      const sx = els.sigCanvas.width / rect.width;
-      const sy = els.sigCanvas.height / rect.height;
-      return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+      return { x: (e.clientX - rect.left) * (els.sigCanvas.width / rect.width), y: (e.clientY - rect.top) * (els.sigCanvas.height / rect.height) };
     }
     els.sigCanvas.addEventListener("pointerdown", (e) => {
-      drawingSig = true;
-      els.sigCanvas.setPointerCapture(e.pointerId);
-      const ctx = els.sigCanvas.getContext("2d");
-      const pt = getCanvasPoint(e);
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(pt.x, pt.y);
+      drawingSig = true; els.sigCanvas.setPointerCapture(e.pointerId);
+      const ctx = els.sigCanvas.getContext("2d"); const pt = getCanvasPoint(e);
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(pt.x, pt.y);
     });
-    els.sigCanvas.addEventListener("pointermove", (e) => {
-      if (!drawingSig) return;
-      const ctx = els.sigCanvas.getContext("2d");
-      const pt = getCanvasPoint(e);
-      ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
-    });
-    const finishSigStroke = () => {
-      if (!drawingSig) return;
-      drawingSig = false;
+    els.sigCanvas.addEventListener("pointermove", (e) => { if (!drawingSig) return; const ctx = els.sigCanvas.getContext("2d"); const pt = getCanvasPoint(e); ctx.lineTo(pt.x, pt.y); ctx.stroke(); });
+    const finishSigStroke = async () => {
+      if (!drawingSig) return; drawingSig = false;
       state.signatureData = els.sigCanvas.toDataURL("image/png");
       state.signatureTimestamp = new Date().toLocaleString(LOCALE_MAP[state.lang] || "id-ID");
-      recordAudit("SIG_SAVE", `TTD digital disimpan (${state.signatureTimestamp})`);
-      saveState();
-      render();
+      state.signatureHash = await sha256Hex(`${state.signatureData}|${state.signatureTimestamp}`);
+      recordAudit("SIG_SAVE", `TTD disimpan + SHA-256 ${state.signatureHash.slice(0, 10)}`); saveState(); render();
     };
-    els.sigCanvas.addEventListener("pointerup", finishSigStroke);
-    els.sigCanvas.addEventListener("pointercancel", finishSigStroke);
-    els.clearSigBtn.addEventListener("click", () => {
-      state.signatureData = "";
-      state.signatureTimestamp = "";
-      recordAudit("SIG_CLEAR", "TTD digital dihapus");
-      saveState();
-      render();
+    els.sigCanvas.addEventListener("pointerup", finishSigStroke); els.sigCanvas.addEventListener("pointercancel", finishSigStroke);
+    els.verifySigBtn.addEventListener("click", () => verifySignatureIntegrity(true));
+    els.clearSigBtn.addEventListener("click", () => { state.signatureData = ""; state.signatureTimestamp = ""; state.signatureHash = ""; recordAudit("SIG_CLEAR", "TTD dihapus"); saveState(); render(); });
+
+    els.speakQuestionBtn.addEventListener("click", () => { const { q, isGeo } = getActiveQuestion(); speakText(getSpokenPrompt(q, isGeo)); });
+    els.speakHintBtn.addEventListener("click", () => speakText(els.hintBox.textContent || "Buka petunjuk konsep terlebih dahulu."));
+    els.stopSpeechBtn.addEventListener("click", stopSpeech);
+    els.autoReadToggle.addEventListener("change", (e) => { state.autoRead = Boolean(e.target.checked); saveState(); });
+    els.soundFxToggle.addEventListener("change", (e) => { state.soundFx = Boolean(e.target.checked); saveState(); });
+    els.speechRateSelect.addEventListener("change", (e) => { state.speechRate = e.target.value; saveState(); });
+
+    els.drillWeakTopicBtn.addEventListener("click", () => {
+      const weakest = getWeakestTopic(); if (!weakest) return;
+      const ids = [];
+      if (weakest.topic.startsWith("geo_")) { state.mode = "geo"; GEO_BANK[state.level].forEach((q) => { if (q.topic === weakest.topic) ids.push(q.id); }); }
+      else { state.mode = "arith"; BANK[state.age][state.level].forEach((q) => { if (q.topic === weakest.topic) ids.push(q.id); }); }
+      if (!ids.length) return;
+      activePreset = { title: `Fokus: ${TOPIC_LABELS[weakest.topic] || weakest.topic}`, questionIds: ids, idx: 0 };
+      recordAudit("DRILL_WEAK", `Latihan topik terlemah ${weakest.topic}`); render();
+    });
+    els.resetTopicStatsBtn.addEventListener("click", () => { if (!requireParentUnlocked("Reset Peta Kesalahan")) return; state.topicStats = {}; recordAudit("TOPIC_RESET", "Peta kesalahan direset"); saveState(); renderCompetencyMap(); });
+
+    els.presetBtn.addEventListener("click", () => { els.presetStatusText.textContent = ""; els.presetModal.classList.add("open"); });
+    els.closePresetBtn.addEventListener("click", () => els.presetModal.classList.remove("open"));
+    els.generatePresetBtn.addEventListener("click", () => {
+      const baseList = state.mode === "geo" ? GEO_BANK[state.level] : BANK[state.age][state.level];
+      const payload = { v: 1, title: (els.presetTitleInput.value || `Paket ${state.age} ${state.level}`).trim(), lang: state.lang, mode: state.mode, level: state.level, age: state.age, questionIds: baseList.slice(0, 10).map((q) => q.id) };
+      els.presetCodeArea.value = "PRESET1:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      els.presetStatusText.textContent = `Preset dibuat (${payload.questionIds.length} soal).`; recordAudit("PRESET_CREATE", payload.title); saveState();
+    });
+    els.copyPresetBtn.addEventListener("click", async () => {
+      if (!els.presetCodeArea.value) return;
+      try { await navigator.clipboard?.writeText(els.presetCodeArea.value); els.presetStatusText.textContent = "Kode preset disalin."; }
+      catch { els.presetStatusText.textContent = "Salin manual dari kotak teks."; }
+    });
+    els.applyPresetBtn.addEventListener("click", () => {
+      try {
+        const raw = els.presetCodeArea.value.trim().replace(/^PRESET1:/, "");
+        const payload = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!Array.isArray(payload.questionIds) || !payload.questionIds.length) throw new Error("invalid");
+        if (I18N[payload.lang]) state.lang = payload.lang;
+        if (["arith", "geo"].includes(payload.mode)) state.mode = payload.mode;
+        if (LEVELS.includes(payload.level)) state.level = payload.level;
+        if (AGES.includes(payload.age)) state.age = payload.age;
+        activePreset = { title: payload.title || "Paket Berbagi", questionIds: payload.questionIds, idx: 0 };
+        recordAudit("PRESET_APPLY", activePreset.title); saveState(); els.presetModal.classList.remove("open"); render();
+      } catch { els.presetStatusText.textContent = "Kode preset tidak valid."; }
+    });
+    els.exitPresetBtn.addEventListener("click", () => { activePreset = null; render(); });
+
+    function renderClassModal() {
+      els.classNameInput.value = state.className || ""; els.classRosterTbody.innerHTML = "";
+      (state.classRoster || []).forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${r.name}</td><td>${r.age}</td><td>${r.level}</td><td>${r.stars}</td><td>${r.acc}%</td><td>${r.weakest || "-"}</td><td>${r.sigOk ? "Valid" : "-"}</td>`;
+        els.classRosterTbody.appendChild(tr);
+      });
+      els.classMetaText.textContent = `Total peserta di roster: ${state.classRoster.length}`;
+    }
+    els.classBtn.addEventListener("click", () => { renderClassModal(); els.classModal.classList.add("open"); });
+    els.closeClassBtn.addEventListener("click", () => els.classModal.classList.remove("open"));
+    els.saveClassInfoBtn.addEventListener("click", () => { if (!requireParentUnlocked("Ubah Nama Kelas")) return; state.className = els.classNameInput.value.trim(); recordAudit("CLASS_SET", state.className || "(kosong)"); saveState(); render(); renderClassModal(); });
+    els.syncRosterBtn.addEventListener("click", async () => {
+      const t = I18N[state.lang] || I18N.id; const m = getMetrics(); const weakest = getWeakestTopic(); const sigOk = await verifySignatureIntegrity(false);
+      const entry = { name: state.name.trim() || t.unnamed, age: state.age, level: state.level, stars: state.stars, acc: m.acc, weakest: weakest ? (TOPIC_LABELS[weakest.topic] || weakest.topic) : "-", sigOk, updatedAt: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID") };
+      const idx = state.classRoster.findIndex((x) => x.name.toLowerCase() === entry.name.toLowerCase());
+      if (idx >= 0) state.classRoster[idx] = entry; else state.classRoster.push(entry);
+      recordAudit("CLASS_SYNC", `Roster: ${entry.name}`); saveState(); renderClassModal();
+    });
+    els.exportClassJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ className: state.className, exportedAt: new Date().toISOString(), roster: state.classRoster }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `kelas_${(state.className || "komunitas").replace(/\s+/g, "_")}.json`; a.click();
+    });
+    els.clearClassBtn.addEventListener("click", () => { if (!requireParentUnlocked("Hapus Roster Kelas")) return; state.classRoster = []; recordAudit("CLASS_CLEAR", "Roster dihapus"); saveState(); renderClassModal(); });
+
+    els.parentLockBtn.addEventListener("click", () => { els.parentPinInput.value = ""; els.parentPinMsg.textContent = ""; els.parentLockModal.classList.add("open"); });
+    els.closeParentLockBtn.addEventListener("click", () => els.parentLockModal.classList.remove("open"));
+    els.setOrUnlockPinBtn.addEventListener("click", async () => {
+      const pin = els.parentPinInput.value.trim();
+      if (!/^\d{4,8}$/.test(pin)) { els.parentPinMsg.textContent = "PIN harus 4–8 digit angka."; els.parentPinMsg.style.color = "#b91c1c"; return; }
+      const hash = await sha256Hex(pin);
+      if (!state.parentPinHash) { state.parentPinHash = hash; state.parentLocked = true; recordAudit("PIN_SET", "PIN orangtua diatur & dikunci"); els.parentPinMsg.textContent = "PIN tersimpan & mode terkunci."; els.parentPinMsg.style.color = "var(--success)"; }
+      else if (hash === state.parentPinHash) { state.parentLocked = false; recordAudit("PIN_UNLOCK", "Kunci orangtua dibuka"); els.parentPinMsg.textContent = "PIN benar. Kunci dibuka."; els.parentPinMsg.style.color = "var(--success)"; }
+      else { recordAudit("PIN_FAIL", "Percobaan PIN gagal"); els.parentPinMsg.textContent = "PIN salah."; els.parentPinMsg.style.color = "#b91c1c"; return; }
+      saveState(); render();
+    });
+    els.lockNowBtn.addEventListener("click", () => { if (!state.parentPinHash) { els.parentPinMsg.textContent = "Atur PIN dulu sebelum mengunci."; return; } state.parentLocked = true; recordAudit("PIN_LOCK", "Dikunci manual"); saveState(); render(); });
+    els.removePinBtn.addEventListener("click", async () => {
+      if (!state.parentPinHash) return;
+      const hash = await sha256Hex(els.parentPinInput.value.trim());
+      if (hash !== state.parentPinHash) { els.parentPinMsg.textContent = "Masukkan PIN lama untuk menghapus PIN."; els.parentPinMsg.style.color = "#b91c1c"; return; }
+      state.parentPinHash = ""; state.parentLocked = false; recordAudit("PIN_REMOVE", "PIN dihapus"); saveState(); render(); els.parentLockModal.classList.remove("open");
     });
 
-    els.autoAdvanceToggle.addEventListener("change", (e) => {
-      state.autoAdvance = Boolean(e.target.checked);
-      recordAudit("AUTO_ADVANCE", `Lanjut otomatis: ${state.autoAdvance ? "ON" : "OFF"}`);
-      saveState();
-    });
-
-    els.startReviewBtn.addEventListener("click", () => {
-      if (getNameHistoryCount() < MAX_HISTORY_PER_NAME) return;
-      const queue = getWrongQueueForActiveName();
-      if (!queue.length) return;
-      reviewSession = { active: true, queue, idx: 0 };
-      lastAttempt = null;
-      recordAudit("REVIEW_START", `Sesi ulang singkat (${queue.length} soal)`);
-      saveState();
-      render();
-    });
-
-    els.exitReviewBtn.addEventListener("click", () => {
-      reviewSession = { active: false, queue: [], idx: 0 };
-      lastAttempt = null;
-      recordAudit("REVIEW_EXIT", "Keluar dari sesi ulang singkat");
-      render();
-    });
-
+    els.autoAdvanceToggle.addEventListener("change", (e) => { state.autoAdvance = Boolean(e.target.checked); recordAudit("AUTO_ADVANCE", `Lanjut otomatis: ${state.autoAdvance ? "ON" : "OFF"}`); saveState(); });
+    els.startReviewBtn.addEventListener("click", () => { if (getNameHistoryCount() < MAX_HISTORY_PER_NAME) return; const q = getWrongQueueForActiveName(); if (!q.length) return; reviewSession = { active: true, queue: q, idx: 0 }; lastAttempt = null; recordAudit("REVIEW_START", `Sesi ulang singkat (${q.length} soal)`); saveState(); render(); });
+    els.exitReviewBtn.addEventListener("click", () => { reviewSession = { active: false, queue: [], idx: 0 }; lastAttempt = null; recordAudit("REVIEW_EXIT", "Keluar dari sesi ulang singkat"); render(); });
     els.langSelect.addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
-    els.modeSelect.addEventListener("change", (e) => {
-      state.mode = e.target.value;
-      if (state.mode === "geo" && state.age !== "8-10" && state.age !== "11") state.age = "8-10";
-      reviewSession.active = false;
-      lastAttempt = null;
-      saveState();
-      render();
-    });
-    els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; reviewSession.active = false; lastAttempt = null; saveState(); render(); });
-    els.ageSelect.addEventListener("change", (e) => {
-      state.age = e.target.value;
-      if ((state.age === "8-10" || state.age === "11") && state.mode === "geo") setTab("geo");
-      reviewSession.active = false;
-      lastAttempt = null;
-      saveState();
-      render();
-    });
+    els.modeSelect.addEventListener("change", (e) => { state.mode = e.target.value; if (state.mode === "geo" && state.age !== "8-10" && state.age !== "11") state.age = "8-10"; activePreset = null; reviewSession.active = false; lastAttempt = null; saveState(); render(); });
+    els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; activePreset = null; reviewSession.active = false; lastAttempt = null; saveState(); render(); });
+    els.ageSelect.addEventListener("change", (e) => { state.age = e.target.value; if ((state.age === "8-10" || state.age === "11") && state.mode === "geo") setTab("geo"); activePreset = null; reviewSession.active = false; lastAttempt = null; saveState(); render(); });
     els.learnerName.addEventListener("input", (e) => { state.name = e.target.value; reviewSession.active = false; saveState(); render(); });
     els.applyBirthYearBtn.addEventListener("click", () => applyBirthYear(els.birthYearInput.value, false));
     els.saveBirthModalBtn.addEventListener("click", () => applyBirthYear(els.modalBirthYear.value, true));
     els.modalBirthYear.addEventListener("keydown", (e) => { if (e.key === "Enter") applyBirthYear(els.modalBirthYear.value, true); });
-
     els.hintBtn.addEventListener("click", () => els.hintBox.classList.toggle("open"));
     els.stopBtn.addEventListener("click", () => stopSession(false));
     els.gameToggleBtn.addEventListener("click", () => (sprintActive ? stopSession(false) : startSprint()));
     els.startSprintBtn.addEventListener("click", startSprint);
-
     els.resumeBtn.addEventListener("click", () => {
-      const t = I18N[state.lang] || I18N.id;
-      isStopped = false;
-      const { idx } = getActiveQuestion();
-      state.resumeCount = (Number(state.resumeCount) || 0) + 1;
-      state.lastAction = { type: "resume", level: state.level, index: idx + 1 };
+      const t = I18N[state.lang] || I18N.id; isStopped = false; const { idx } = getActiveQuestion();
+      state.resumeCount = (Number(state.resumeCount) || 0) + 1; state.lastAction = { type: "resume", level: state.level, index: idx + 1 };
       recordAudit("SESSION_RESUME", `Melanjutkan di ${state.level} #${idx + 1} (total resume: ${state.resumeCount})`);
-      saveState();
-      render();
-      els.feedbackText.textContent = t.resumedMsg;
-      els.feedbackText.className = "feedback ok";
+      saveState(); render(); els.feedbackText.textContent = t.resumedMsg; els.feedbackText.className = "feedback ok";
     });
-
     els.prevBtn.addEventListener("click", () => {
-      if (reviewSession.active) {
-        reviewSession.idx = Math.max(0, reviewSession.idx - 1);
-      } else {
-        const { isGeo } = getActiveQuestion();
-        if (isGeo) state.geoIndex[state.level] = Math.max(0, (state.geoIndex[state.level] || 0) - 1);
-        else state.currentIndex[state.age][state.level] = Math.max(0, (state.currentIndex[state.age][state.level] || 0) - 1);
-      }
+      if (activePreset) activePreset.idx = Math.max(0, (activePreset.idx || 0) - 1);
+      else if (reviewSession.active) reviewSession.idx = Math.max(0, reviewSession.idx - 1);
+      else { const { isGeo } = getActiveQuestion(); if (isGeo) state.geoIndex[state.level] = Math.max(0, (state.geoIndex[state.level] || 0) - 1); else state.currentIndex[state.age][state.level] = Math.max(0, (state.currentIndex[state.age][state.level] || 0) - 1); }
       lastAttempt = null; saveState(); render();
     });
-
     els.nextBtn.addEventListener("click", () => {
-      if (reviewSession.active) {
-        reviewSession.idx = Math.min(reviewSession.queue.length - 1, reviewSession.idx + 1);
-      } else {
-        const { isGeo } = getActiveQuestion();
-        if (isGeo) state.geoIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.geoIndex[state.level] || 0) + 1);
-        else state.currentIndex[state.age][state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.age][state.level] || 0) + 1);
-      }
+      if (activePreset) activePreset.idx = Math.min(activePreset.questionIds.length - 1, (activePreset.idx || 0) + 1);
+      else if (reviewSession.active) reviewSession.idx = Math.min(reviewSession.queue.length - 1, reviewSession.idx + 1);
+      else { const { isGeo } = getActiveQuestion(); if (isGeo) state.geoIndex[state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.geoIndex[state.level] || 0) + 1); else state.currentIndex[state.age][state.level] = Math.min(QUESTIONS_PER_LEVEL - 1, (state.currentIndex[state.age][state.level] || 0) + 1); }
       lastAttempt = null; saveState(); render();
     });
-
-    els.tabLearn.addEventListener("click", () => setTab("learn"));
-    els.tabPlay.addEventListener("click", () => setTab("play"));
-    els.tabExplore.addEventListener("click", () => setTab("explore"));
-    els.tabGeoLab.addEventListener("click", () => setTab("geo"));
-
-    ["exploreNum", "simA", "simOp", "simB"].forEach((id) => document.getElementById(id).addEventListener("input", () => renderExplore()));
+    els.tabLearn.addEventListener("click", () => setTab("learn")); els.tabPlay.addEventListener("click", () => setTab("play")); els.tabExplore.addEventListener("click", () => setTab("explore")); els.tabGeoLab.addEventListener("click", () => setTab("geo")); els.tabCompetency.addEventListener("click", () => setTab("comp"));
+    ["exploreNum", "simA", "simOp", "simB"].forEach((id) => $(id).addEventListener("input", renderExplore));
     els.newPatternBtn.addEventListener("click", () => { patternSeed = (patternSeed % 5) + 1; renderExplore(); });
+    ["geoShapeSelect", "geoP", "geoL", "geoT"].forEach((id) => $(id).addEventListener("input", () => renderGeoLab(I18N[state.lang] || I18N.id)));
 
-    ["geoShapeSelect", "geoP", "geoL", "geoT"].forEach((id) => document.getElementById(id).addEventListener("input", () => renderGeoLab(I18N[state.lang] || I18N.id)));
+    function renderHistoryModal() {
+      const t = I18N[state.lang] || I18N.id;
+      els.historyTitle.textContent = t.historyTitle; els.closeHistoryBtn.textContent = t.closeBtn; els.clearModalBtn.textContent = t.clear;
+      ["thTime", "thName", "thAge", "thLevel", "thQ", "thAns", "thStatus", "thIp"].forEach((id, i) => { $(id).textContent = t.th[i]; });
+      els.historyTbody.innerHTML = "";
+      [...state.history].reverse().forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${item.time}</td><td>${item.name}</td><td>${item.age}</td><td>${item.level}</td><td>${item.question}</td><td>${item.chosen}</td><td class="${item.ok ? "tag-ok" : "tag-err"}">${item.ok ? t.okTag : t.errTag}</td><td>${item.ip}</td>`;
+        els.historyTbody.appendChild(tr);
+      });
+      els.historyMeta.textContent = `${t.solved}: ${state.history.length} (maks ${MAX_HISTORY_PER_NAME}/nama) · IP: ${state.ip}`;
+    }
+    function renderAuditModal() {
+      const t = I18N[state.lang] || I18N.id;
+      els.auditTitle.textContent = t.auditTitle; els.closeAuditBtn.textContent = t.closeBtn; els.clearAuditBtn.textContent = t.clearAudit;
+      els.auditTbody.innerHTML = "";
+      [...state.auditTrail].reverse().forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${item.time}</td><td><strong>${item.event}</strong></td><td>${item.name}</td><td>${item.detail}</td><td>${item.ip}</td>`;
+        els.auditTbody.appendChild(tr);
+      });
+      els.auditMeta.textContent = `Total auditTrail: ${state.auditTrail.length}/${MAX_AUDIT_TRAIL} (terpisah dari history)`;
+    }
 
     els.historyBtn.addEventListener("click", () => { renderHistoryModal(); els.historyModal.classList.add("open"); });
     els.closeHistoryBtn.addEventListener("click", () => els.historyModal.classList.remove("open"));
     els.auditBtn.addEventListener("click", () => { renderAuditModal(); els.auditModal.classList.add("open"); });
     els.closeAuditBtn.addEventListener("click", () => els.auditModal.classList.remove("open"));
-    els.clearAuditBtn.addEventListener("click", () => {
-      state.auditTrail = [];
-      recordAudit("AUDIT_CLEAR", "Audit trail dibersihkan (history tetap)");
-      saveState();
-      render();
-    });
-    els.clearBtn.addEventListener("click", clearStorageAll);
-    els.clearModalBtn.addEventListener("click", clearStorageAll);
-
-    els.printPdfBtn.addEventListener("click", () => {
-      if (!validateName()) return;
-      recordAudit("EXPORT_PDF", `Cetak/PDF sertifikat ${state.name.trim()}`);
-      saveState();
-      syncPrintCertificate();
-      window.print();
-    });
+    els.clearAuditBtn.addEventListener("click", () => { if (!requireParentUnlocked("Bersihkan Audit Trail")) return; state.auditTrail = []; recordAudit("AUDIT_CLEAR", "Audit trail dibersihkan (history tetap)"); saveState(); render(); renderAuditModal(); });
+    els.clearBtn.addEventListener("click", clearStorageAll); els.clearModalBtn.addEventListener("click", clearStorageAll);
+    els.printPdfBtn.addEventListener("click", () => { if (!validateName()) return; recordAudit("EXPORT_PDF", `Cetak/PDF sertifikat ${state.name.trim()}`); saveState(); syncPrintCertificate(); window.print(); });
     els.downloadJpgBtn.addEventListener("click", exportCertificateJpg);
 
     render();

@@ -6,16 +6,17 @@
   <title>Studio Matematika Tunas Muda</title>
   <style>
     :root {
-      --bg: #f6f8fc;
+      --bg: #f4f7fb;
       --surface: #ffffff;
-      --ink: #172033;
-      --muted: #5a6782;
-      --primary: #2563eb;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
       --primary-soft: #e8f0fe;
-      --success: #0f9d58;
-      --warn: #d97706;
-      --border: #dce3f0;
+      --success: #0f766e;
+      --warn: #b45309;
+      --border: #cbd5e1;
       --radius: 18px;
+      --font-scale: 1;
     }
 
     * { box-sizing: border-box; }
@@ -25,11 +26,12 @@
       font-family: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.55;
+      font-size: calc(16px * var(--font-scale));
     }
 
     .app {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -56,7 +58,7 @@
     .brand p {
       margin: 2px 0 0;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .controls {
@@ -152,7 +154,7 @@
     .recap-item span { display: block; color: var(--muted); font-size: 0.72rem; }
     .recap-item strong { font-size: 0.86rem; color: var(--ink); }
 
-    .review-banner, .preset-banner {
+    .review-banner, .preset-banner, .cooldown-banner {
       display: none;
       flex-wrap: wrap;
       gap: 10px;
@@ -161,11 +163,12 @@
       border-radius: 14px;
       padding: 10px 14px;
       margin-bottom: 12px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
     }
     .review-banner { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
     .preset-banner { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
-    .review-banner.open, .preset-banner.open { display: flex; }
+    .cooldown-banner { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; font-weight: 700; }
+    .review-banner.open, .preset-banner.open, .cooldown-banner.open { display: flex; }
 
     .toolbar-row {
       display: flex;
@@ -176,15 +179,16 @@
       margin-bottom: 12px;
     }
 
-    .question-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.88rem; color: var(--muted); }
+    .question-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; color: var(--muted); }
     .badge { background: #eef2ff; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
     .badge.geo { background: #ecfdf5; color: #047857; }
     .badge.alg { background: #fef3c7; color: #92400e; }
+    .badge.culture { background: #fae8ff; color: #86198f; }
     .badge.stopped { background: #fee2e2; color: #991b1b; }
     .badge.review { background: #ffedd5; color: #c2410c; }
     .badge.class { background: #e0e7ff; color: #3730a3; }
 
-    .prompt { font-size: clamp(1.1rem, 2.4vw, 1.4rem); font-weight: 700; margin: 0 0 14px; text-align: center; }
+    .prompt { font-size: clamp(1.08rem, 2.3vw, 1.38rem); font-weight: 700; margin: 0 0 14px; text-align: center; }
 
     .objects-stage {
       min-height: 160px;
@@ -205,7 +209,7 @@
     .token { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: #f1f5f9; border: 1.5px solid #cbd5e1; user-select: none; }
     .visual-note { width: 100%; text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
 
-    .alg-card, .geo-card {
+    .alg-card, .geo-card, .story-card {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
@@ -218,7 +222,8 @@
       width: 100%;
     }
     .alg-eq { font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 800; color: #1d4ed8; letter-spacing: 0.03em; }
-    .alg-sub { font-size: 0.9rem; color: var(--muted); width: 100%; text-align: center; }
+    .alg-sub, .story-text { font-size: 0.96rem; color: var(--ink); width: 100%; text-align: center; }
+    .story-tag { font-size: 0.8rem; font-weight: 700; color: #86198f; background: #fdf4ff; border: 1px solid #f5d0fe; padding: 4px 10px; border-radius: 999px; }
 
     .geo-specs { text-align: left; font-size: 0.92rem; }
     .geo-specs div { margin: 4px 0; }
@@ -285,17 +290,18 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff; border-radius: var(--radius); border: 1px solid var(--border);
-      width: 100%; max-width: 980px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+      width: 100%; max-width: 1040px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
     }
     .birth-modal { max-width: 480px; }
     .modal-head, .modal-foot { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .modal-foot { border-bottom: 0; border-top: 1px solid var(--border); }
     .modal-body { padding: 14px 18px; overflow: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
     th { background: #f8faff; position: sticky; top: 0; }
     .tag-ok { color: var(--success); font-weight: 700; }
     .tag-err { color: var(--warn); font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; }
 
     .print-cert { display: none; }
     .sig-print-img { max-height: 84px; margin: 14px auto 4px; display: block; border-bottom: 1px solid #334155; padding-bottom: 4px; }
@@ -325,31 +331,41 @@
         <p id="subtitleText"></p>
       </div>
       <div class="controls">
-        <select id="langSelect" aria-label="Language">
+        <select id="langSelect" aria-label="Bahasa">
           <option value="id">Bahasa Indonesia (ID)</option>
           <option value="en">English (EN)</option>
           <option value="es">Español (ES)</option>
           <option value="zh">简体中文 (ZH)</option>
         </select>
-        <select id="modeSelect" aria-label="Practice Mode">
+        <select id="modeSelect" aria-label="Mode Latihan">
           <option value="arith"></option>
           <option value="geo"></option>
         </select>
-        <select id="levelSelect" aria-label="Difficulty Level">
+        <select id="storyToggleSelect" aria-label="Bank Soal Cerita Budaya">
+          <option value="off">Bank Standar</option>
+          <option value="on">Cerita & Budaya Lokal</option>
+        </select>
+        <select id="levelSelect" aria-label="Tingkat Kesulitan">
           <option value="easy"></option>
           <option value="medium"></option>
           <option value="hard"></option>
         </select>
-        <select id="ageSelect" aria-label="Age Group">
+        <select id="ageSelect" aria-label="Kelompok Usia">
           <option value="2-3">2–3</option>
           <option value="4-5">4–5</option>
           <option value="6-8">6–8</option>
           <option value="8-10">8–10</option>
           <option value="11">11</option>
         </select>
+        <select id="fontScaleSelect" aria-label="Perbesaran Teks">
+          <option value="1">Teks 100%</option>
+          <option value="1.15">Teks 115%</option>
+          <option value="1.3">Teks 130%</option>
+          <option value="1.5">Teks 150% (Aksesibilitas)</option>
+        </select>
         <button id="presetBtn" type="button">Paket Berbagi</button>
         <button id="classBtn" type="button">Mode Kelas</button>
-        <button id="parentLockBtn" class="warn" type="button">Kunci Orangtua</button>
+        <button id="parentLockBtn" class="warn" type="button">Kunci Fasilitator</button>
         <button id="historyBtn" type="button"></button>
         <button id="auditBtn" type="button"></button>
         <button id="clearBtn" class="danger" type="button"></button>
@@ -358,7 +374,7 @@
 
     <main class="grid">
       <div>
-        <section class="card" aria-label="Exercises">
+        <section class="card" aria-label="Latihan Matematika">
           <div class="stats">
             <div class="stat">
               <div class="label" id="lblProgress"></div>
@@ -387,6 +403,8 @@
               <span id="lblThroughput"></span>: <strong id="valThroughput">0.0/mnt</strong>
               &nbsp;·&nbsp;
               <span id="lblQualityGate"></span>: <span id="valQualityGate" class="gate-pill gate-ok">-</span>
+              &nbsp;·&nbsp;
+              <span>Percobaan Gagal: <strong id="valFailCount">0/3</strong></span>
             </div>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
               <input id="autoAdvanceToggle" type="checkbox" style="min-height:auto;min-width:auto;" />
@@ -394,14 +412,14 @@
             </label>
           </div>
 
-          <div class="audio-bar" aria-label="Audio & Early Childhood Reader">
+          <div class="audio-bar" aria-label="Audio & Pembaca Anak">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <button id="speakQuestionBtn" type="button" class="primary">🔊 Baca Soal</button>
-              <button id="speakHintBtn" type="button">💡 Baca Petunjuk</button>
-              <button id="stopSpeechBtn" type="button">⏹ Diam</button>
+              <button id="speakQuestionBtn" type="button" class="primary">Baca Soal</button>
+              <button id="speakHintBtn" type="button">Baca Petunjuk</button>
+              <button id="stopSpeechBtn" type="button">Hentikan Audio</button>
               <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;">
                 <input id="autoReadToggle" type="checkbox" style="min-height:auto;min-width:auto;" />
-                <span>Auto-Baca</span>
+                <span>Baca Otomatis</span>
               </label>
               <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;">
                 <input id="soundFxToggle" type="checkbox" style="min-height:auto;min-width:auto;" />
@@ -441,6 +459,11 @@
             </div>
           </div>
 
+          <div class="cooldown-banner" id="cooldownBanner">
+            <span id="cooldownText">Kunci sementara aktif: 3 percobaan gagal berulang.</span>
+            <span id="cooldownCountdown">15s</span>
+          </div>
+
           <div class="preset-banner" id="presetBanner">
             <span id="presetBannerText"></span>
             <button id="exitPresetBtn" type="button">Keluar Preset</button>
@@ -458,6 +481,7 @@
             <div class="question-meta">
               <span class="badge" id="levelBadge"></span>
               <span class="badge geo" id="modeBadge"></span>
+              <span class="badge culture" id="cultureBadge" style="display:none;">Budaya Lokal</span>
               <span id="opBadge"></span>
               <span id="ipBadge" style="font-weight:600;"></span>
               <span class="badge class" id="classBadge" style="display:none;"></span>
@@ -484,7 +508,7 @@
           </div>
         </section>
 
-        <section class="card" aria-label="Math Exploration Features">
+        <section class="card" aria-label="Fitur Eksplorasi Matematika">
           <div class="tabs">
             <button id="tabLearn" class="tab-btn active" type="button"></button>
             <button id="tabPlay" class="tab-btn" type="button"></button>
@@ -544,7 +568,7 @@
           <div id="panelGeoLab" class="lab-panel">
             <strong id="geoLabTitle"></strong>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
-              <select id="geoShapeSelect" aria-label="Shape">
+              <select id="geoShapeSelect" aria-label="Bentuk">
                 <option value="rect"></option>
                 <option value="tri"></option>
                 <option value="circle"></option>
@@ -567,7 +591,7 @@
               <strong>Pemetaan Kesalahan per Topik / Kompetensi</strong>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button id="drillWeakTopicBtn" class="warn" type="button">Latih Topik Terlemah</button>
-                <button id="resetTopicStatsBtn" type="button">Reset Peta</button>
+                <button id="resetTopicStatsBtn" type="button">Atur Ulang Peta</button>
               </div>
             </div>
             <p style="margin:6px 0 0;color:var(--muted);font-size:0.86rem;" id="weakTopicSummary">Belum ada data kesalahan per topik.</p>
@@ -576,7 +600,7 @@
         </section>
       </div>
 
-      <aside class="card" aria-label="Learner Profile and Certificate">
+      <aside class="card" aria-label="Profil Peserta Didik dan Sertifikat">
         <h2 id="certHeading" style="margin:0 0 12px;font-size:1.15rem;"></h2>
         <div class="profile-row">
           <label for="learnerName" id="lblName" style="font-size:0.9rem;font-weight:600;"></label>
@@ -592,11 +616,11 @@
 
         <div class="guard-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong>Status Kunci Orangtua/Fasilitator</strong>
+            <strong>Status Kunci Orangtua / Fasilitator</strong>
             <span id="parentLockPill" class="gate-pill gate-ok">TANPA PIN</span>
           </div>
           <div style="font-size:0.8rem;color:var(--muted);margin-top:6px;" id="parentLockDesc">
-            PIN belum diatur. Klik "Kunci Orangtua" untuk mengatur PIN.
+            PIN belum diatur. Klik "Kunci Fasilitator" untuk mengaktifkan perlindungan akses.
           </div>
         </div>
 
@@ -606,7 +630,7 @@
           <div class="sig-actions">
             <span id="sigStatusText" style="font-size:0.78rem;color:var(--muted);"></span>
             <div style="display:flex;gap:6px;">
-              <button id="verifySigBtn" type="button">Cek Integritas</button>
+              <button id="verifySigBtn" type="button">Verifikasi Integritas</button>
               <button id="clearSigBtn" type="button"></button>
             </div>
           </div>
@@ -617,7 +641,7 @@
         <div class="action-box">
           <div style="font-size:0.78rem;color:var(--muted);" id="lblLastAction"></div>
           <div id="lastActionText" style="font-weight:700;margin-top:4px;"></div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">IP: <span id="certIpText">-</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">IP: <span id="certIpText">-</span> · Zona: <span id="certTzText">-</span></div>
         </div>
 
         <div class="cert-actions">
@@ -634,7 +658,7 @@
       <p id="certPresentedPrint"></p>
       <div class="name" id="certNamePrint"></div>
       <p id="certBodyPrint"></p>
-      <img id="certSigPrint" class="sig-print-img" alt="TTD Digital" style="display:none;" />
+      <img id="certSigPrint" class="sig-print-img" alt="Tanda Tangan Digital" style="display:none;" />
       <div id="certSigLabelPrint" style="font-size:0.95rem;color:#334155;"></div>
       <div class="meta" id="certMetaPrint"></div>
     </section>
@@ -682,7 +706,7 @@
   <div class="modal-backdrop" id="classModal" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-head">
-        <strong>Mode Kelas / Komunitas (Roster & Rekap)</strong>
+        <strong>Mode Kelas / Komunitas (Roster & Laporan Word)</strong>
         <button id="closeClassBtn" type="button">Tutup</button>
       </div>
       <div class="modal-body">
@@ -690,7 +714,7 @@
           <input id="classNameInput" type="text" placeholder="Nama Kelas / Komunitas" style="min-width:220px;" />
           <button id="saveClassInfoBtn" class="primary" type="button">Simpan Kelas</button>
           <button id="syncRosterBtn" class="success" type="button">Catat Peserta Aktif ke Roster</button>
-          <button id="exportClassJsonBtn" type="button">Unduh JSON Kelas</button>
+          <button id="exportClassWordBtn" class="primary" type="button">Unduh Laporan Word (.doc)</button>
         </div>
         <table>
           <thead>
@@ -723,7 +747,7 @@
       </div>
       <div class="modal-body">
         <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);" id="parentLockModalDesc">
-          Masukkan PIN 4–8 digit untuk mengunci/membuka akses sensitif (Reset Penyimpanan, Audit Trail, Roster Kelas, Ubah PIN).
+          Masukkan PIN 4–8 digit untuk mengunci atau membuka akses sensitif. Gagal 3 kali memicu jeda 15 detik.
         </p>
         <input id="parentPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (4-8 digit)" style="width:100%;" />
         <div id="parentPinMsg" style="margin-top:8px;font-size:0.85rem;font-weight:700;min-height:20px;"></div>
@@ -772,16 +796,24 @@
     <div class="modal">
       <div class="modal-head">
         <strong id="auditTitle"></strong>
-        <button id="closeAuditBtn" type="button"></button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="verifyChainBtn" type="button">Verifikasi Rantai Hash</button>
+          <button id="exportAuditWordBtn" class="primary" type="button">Unduh Laporan Audit (.doc)</button>
+          <button id="closeAuditBtn" type="button"></button>
+        </div>
       </div>
       <div class="modal-body">
+        <div id="chainVerifyBanner" style="margin-bottom:10px;font-size:0.88rem;font-weight:700;"></div>
         <table>
           <thead>
             <tr>
-              <th>Waktu</th>
+              <th>Seq</th>
+              <th>Waktu &amp; Zona</th>
               <th>Event</th>
               <th>Nama</th>
               <th>Detail</th>
+              <th>Prev Hash</th>
+              <th>Hash</th>
               <th>IP</th>
             </tr>
           </thead>
@@ -796,11 +828,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "little_sprouts_math_v10";
+    const STORAGE_KEY = "little_sprouts_math_v11";
     const QUESTIONS_PER_LEVEL = 20;
     const MAX_HISTORY_PER_NAME = 3;
     const MAX_AUDIT_TRAIL = 200;
     const QUALITY_GATE_MIN_ACC = 70;
+    const MAX_FAILED_ATTEMPTS = 3;
+    const COOLDOWN_SECONDS = 15;
     const AGES = ["2-3", "4-5", "6-8", "8-10", "11"];
     const LEVELS = ["easy", "medium", "hard"];
     const LOCALE_MAP = { id: "id-ID", en: "en-US", es: "es-ES", zh: "zh-CN" };
@@ -808,6 +842,25 @@
     const TOKENS = ["🍎", "⭐", "🦋", "🌸", "🐢", "🎈"];
     const OP_ORDER = ["add", "sub", "mul", "div"];
     const OP_SYM = { add: "+", sub: "−", mul: "×", div: "÷" };
+
+    const CULTURAL_STORIES = {
+      id: [
+        { tag: "Batik Nusantara", tpl: (a, sym, b) => `Pengrajin batik di Pekalongan menyiapkan ${a} kain ${sym} ${b} kain untuk pameran daerah.` },
+        { tag: "Pasar Tradisional", tpl: (a, sym, b) => `Di pasar rakyat, Ibu Sari menata ${a} keranjang buah ${sym} ${b} keranjang.` },
+        { tag: "Jajanan Daerah", tpl: (a, sym, b) => `Kelompok karang taruna mengemas ${a} kotak kue lapis ${sym} ${b} kotak untuk acara desa.` },
+        { tag: "Gotong Royong", tpl: (a, sym, b) => `Warga menanam ${a} bibit pohon ${sym} ${b} bibit di taman lingkungan.` }
+      ],
+      en: [
+        { tag: "Local Heritage", tpl: (a, sym, b) => `Weavers prepared ${a} woven textiles ${sym} ${b} textiles for the cultural showcase.` },
+        { tag: "Community Market", tpl: (a, sym, b) => `At the local market, vendors arranged ${a} baskets ${sym} ${b} baskets.` }
+      ],
+      es: [
+        { tag: "Cultura Local", tpl: (a, sym, b) => `El taller reunió ${a} piezas artesanales ${sym} ${b} piezas.` }
+      ],
+      zh: [
+        { tag: "本土文化", tpl: (a, sym, b) => `手工作坊准备了 ${a} 件传统织物 ${sym} ${b} 件。` }
+      ]
+    };
 
     const TOPIC_LABELS = {
       add: "Penjumlahan (+)",
@@ -828,40 +881,40 @@
       id: {
         htmlLang: "id",
         title: "Studio Matematika Tunas Muda",
-        subtitle: "Aritmetika · Audio PAUD · Peta Kesalahan · Preset & Kelas · Kunci TTD",
+        subtitle: "Aritmetika · Cerita Budaya Lokal · Aksesibilitas · Rantai Audit SHA-256 · Laporan Word",
         modeArith: "Mode: Aritmetika & Aljabar",
         modeGeo: "Mode: Bangun & Ruang",
         historyBtn: (n) => `Histori (${n})`,
         auditBtn: (n) => `Audit Trail (${n})`,
         clear: "Hapus Penyimpanan",
         levelEasy: "Mudah",
-        levelMedium: "Agak Susah",
-        levelHard: "Sulit",
+        levelMedium: "Menengah",
+        levelHard: "Lanjutan",
         progress: "Soal",
         stars: "Bintang",
         solved: "Dikerjakan",
         streak: "Runtunan",
         timer: "Kilat",
-        throughput: "Throughput",
-        qualityGate: "Quality Gate",
-        gatePass: (acc) => `LOLOS (${acc}%)`,
-        gateWarn: (acc) => `PERLU TELITI (${acc}%)`,
-        autoAdvance: "Lanjut Otomatis (saat LOLOS)",
-        recapThroughput: "Throughput",
-        recapGate: "Quality Gate",
-        recapStopResume: "Stop / Resume",
+        throughput: "Laju Jawab",
+        qualityGate: "Standar Kualitas",
+        gatePass: (acc) => `MEMENUHI (${acc}%)`,
+        gateWarn: (acc) => `PERLU EVALUASI (${acc}%)`,
+        autoAdvance: "Lanjut Otomatis (saat Memenuhi)",
+        recapThroughput: "Laju Jawab",
+        recapGate: "Standar Kualitas",
+        recapStopResume: "Jeda / Lanjut",
         recapCompliance: "Kepatuhan Histori",
-        recapSigTs: "Stem. Waktu TTD",
+        recapSigTs: "Waktu TTD",
         complianceOk: "PATUH (≤3/nama)",
-        complianceWarn: "CEK BATAS",
-        reviewBadge: "Sesi Ulang Singkat",
-        reviewReady: (count, name) => `Pemicu aktif (3 histori "${name}"): ${count} soal terakhir salah siap diulang singkat.`,
-        reviewNotTriggered: (count, name) => `Butuh 3 histori untuk "${name}" sebagai pemicu sesi ulang (soal salah terdeteksi: ${count}).`,
-        startReview: "Mulai Latihan Ulang Singkat",
-        exitReview: "Keluar Sesi Ulang",
-        reviewDone: "Sesi latihan ulang singkat selesai! Kembali ke soal utama.",
+        complianceWarn: "PERIKSA BATAS",
+        reviewBadge: "Sesi Pengulangan",
+        reviewReady: (count, name) => `Pemicu aktif (3 histori "${name}"): ${count} butir evaluasi terakhir siap diulang.`,
+        reviewNotTriggered: (count, name) => `Memerlukan 3 histori untuk "${name}" sebagai pemicu pengulangan (butir salah: ${count}).`,
+        startReview: "Mulai Sesi Pengulangan",
+        exitReview: "Keluar Pengulangan",
+        reviewDone: "Sesi pengulangan selesai. Kembali ke bank soal utama.",
         opNames: { add: "Penjumlahan (+)", sub: "Pengurangan (−)", mul: "Perkalian (×)", div: "Pembagian (÷)" },
-        algName: "Aljabar Sederhana (Cari x)",
+        algName: "Aljabar Linear (Cari x)",
         geoNames: {
           rectArea: "Luas Persegi Panjang",
           rectPerim: "Keliling Persegi Panjang",
@@ -874,32 +927,32 @@
         shapeLabels: { rect: "Persegi Panjang (2D)", tri: "Segitiga (2D)", circle: "Lingkaran (2D)", box: "Balok (3D)", cube: "Kubus (3D)", cylinder: "Tabung (3D)" },
         questionPrompt: (idx, a, sym, b) => `Soal ${idx}: Berapa hasil dari ${a} ${sym} ${b}?`,
         algPrompt: (idx, eq) => `Soal ${idx}: Tentukan nilai x dari ${eq}`,
-        algSub: "Selesaikan persamaan linear sederhana untuk mencari nilai x.",
+        algSub: "Selesaikan persamaan linear sederhana untuk memperoleh nilai x.",
         geoPrompt: (idx, label, dims) => `Soal ${idx}: Hitung ${label} dengan ${dims}.`,
         visualSub: "Ilustrasi visual objek (maksimal 24 ikon tampil agar tetap rapi)",
         geoSub: "Ilustrasi bangun datar & bangun ruang (8–10 & 11 fokus geometri & pengukuran)",
         hintBtn: "Petunjuk Konsep",
-        hintText: (q, age) => age === "2-3" ? `Usia 2–3: Hitung benda ${q.token} perlahan (${q.a} ${OP_SYM[q.op]} ${q.b}).` : `Belajar: ${q.a} ${OP_SYM[q.op]} ${q.b} menggunakan kelompok visual.`,
+        hintText: (q, age) => age === "2-3" ? `Tahap 2–3: Hitung objek ${q.token} secara berurutan (${q.a} ${OP_SYM[q.op]} ${q.b}).` : `Strategi: Evaluasi ${q.a} ${OP_SYM[q.op]} ${q.b} menggunakan pengelompokan visual.`,
         algHint: (q) => `Langkah aljabar (${q.equation}): ${q.stepHint}.`,
         geoHint: (q) => `Rumus ${q.label}: ${q.formula}.`,
         gameToggleStart: "Mulai Kilat",
-        gameToggleStop: "Berhenti",
+        gameToggleStop: "Hentikan",
         resumeBtn: "Lanjutkan",
-        stoppedBadge: "Sesi Dihentikan",
-        prevBtn: "Soal Sebelumnya",
-        nextBtn: "Soal Berikutnya",
-        ok: "Benar! Tercatat di histori, peta kompetensi & auditTrail terpisah.",
-        err: "Belum tepat. Tercatat di peta kesalahan, auditTrail & antrean salah terakhir.",
-        stoppedMsg: "Sesi dihentikan. Aksi terakhir tersimpan untuk sertifikat.",
-        resumedMsg: "Sesi dilanjutkan kembali.",
+        stoppedBadge: "Sesi Dijeda",
+        prevBtn: "Sebelumnya",
+        nextBtn: "Berikutnya",
+        ok: "Jawaban tepat. Tercatat pada histori, peta kompetensi, dan rantai audit.",
+        err: "Jawaban belum tepat. Tercatat pada peta kesalahan, antrean ulang, dan rantai audit.",
+        stoppedMsg: "Sesi dijeda. Status terakhir tersimpan untuk laporan dan sertifikat.",
+        resumedMsg: "Sesi dilanjutkan.",
         tabLearn: "1. Belajar",
         tabPlay: "2. Bermain",
         tabExplore: "3. Lab Angka",
         tabGeoLab: "4. Lab Bangun & Ruang",
-        learnTitle: "Strategi Belajar Bertahap",
-        learnDesc: "2–3 hitung benda; 4–5 kelompok; 6–8 perkalian, pembagian & nilai tempat; 8–10 soal bertingkat berbeda + geometri; 11 aljabar sederhana (cari x).",
-        playTitle: "Permainan Tantangan Kilat (60 Detik)",
-        playDesc: "Jawab soal sebanyak mungkin sebelum waktu habis untuk menambah skor kilat.",
+        learnTitle: "Strategi Pembelajaran Bertahap",
+        learnDesc: "2–3 penghitungan objek; 4–5 pengelompokan; 6–8 perkalian, pembagian & nilai tempat; 8–10 geometri bertingkat; 11 aljabar linear.",
+        playTitle: "Tantangan Kilat (60 Detik)",
+        playDesc: "Selesaikan soal sebanyak mungkin sebelum waktu berakhir.",
         startSprint: "Mulai Tantangan 60d",
         sprintScore: (s, best) => `Skor Kilat: ${s} | Terbaik: ${best}`,
         exploreTitle: "Laboratorium Nilai Tempat & Pola",
@@ -917,113 +970,113 @@
         geoVolLbl: "Volume (π≈3,14)",
         certHeading: "Sertifikat Capaian",
         nameLabel: "Nama Peserta Didik",
-        namePlaceholder: "Masukkan nama anak",
+        namePlaceholder: "Masukkan nama lengkap peserta didik",
         birthYearLabel: "Tahun Lahir (Wajib)",
         applyBirthYear: "Terapkan",
-        birthModalTitle: "Wajib Isi Tahun Lahir",
-        birthModalDesc: "Masukkan tahun lahir peserta didik terlebih dahulu agar soal otomatis menyesuaikan usia.",
-        saveBirthModal: "Simpan & Mulai Soal",
+        birthModalTitle: "Verifikasi Tahun Lahir",
+        birthModalDesc: "Masukkan tahun lahir peserta didik agar tingkat soal menyesuaikan usia secara otomatis.",
+        saveBirthModal: "Simpan & Mulai",
         birthInvalid: (maxYear) => `Masukkan tahun lahir valid antara 1900 dan ${maxYear}.`,
-        birthApplied: (year, age) => `Tahun lahir ${year} diterapkan → otomatis usia ${age}.`,
-        sigLabel: "Tanda Tangan Digital (Offline)",
-        sigSaved: "TTD tersimpan offline",
-        sigEmpty: "Belum ada TTD (bisa digambar offline)",
-        sigTsPrefix: (ts) => `Stempel waktu TTD: ${ts}`,
+        birthApplied: (year, age) => `Tahun lahir ${year} diterapkan (kelompok usia ${age}).`,
+        sigLabel: "Tanda Tangan Digital (Luring)",
+        sigSaved: "Tanda tangan tersimpan luring",
+        sigEmpty: "Belum ada tanda tangan digital",
+        sigTsPrefix: (ts) => `Waktu TTD: ${ts}`,
         clearSig: "Hapus TTD",
-        sigPrintLabel: "Tanda Tangan Digital (Offline)",
-        lblLastAction: "Aksi Terakhir Tercatat",
-        initialAction: "Belum ada aksi latihan",
-        actAnswered: (lvl, idx, ok) => `Menjawab ${lvl} Soal #${idx} (${ok ? "Benar" : "Salah"})`,
-        actStopped: (lvl, idx) => `Berhenti pada ${lvl} Soal #${idx}`,
+        sigPrintLabel: "Tanda Tangan Digital (Luring)",
+        lblLastAction: "Aktivitas Terakhir Tercatat",
+        initialAction: "Belum ada aktivitas latihan",
+        actAnswered: (lvl, idx, ok) => `Menjawab ${lvl} Soal #${idx} (${ok ? "Tepat" : "Belum Tepat"})`,
+        actStopped: (lvl, idx) => `Menjeda pada ${lvl} Soal #${idx}`,
         actResumed: (lvl, idx) => `Melanjutkan ${lvl} Soal #${idx}`,
-        actSprintEnd: (score) => `Selesai/Berhenti Tantangan Kilat (Skor ${score})`,
-        actCleared: "Menghapus penyimpanan & histori (Clear Storage)",
+        actSprintEnd: (score) => `Mengakhiri Tantangan Kilat (Skor ${score})`,
+        actCleared: "Menghapus penyimpanan lokal dan histori",
         printPdf: "Cetak / Simpan PDF",
         downloadJpg: "Unduh JPG",
-        storageNote: "Audio PAUD, peta kesalahan per topik, preset berbagi, mode kelas, kunci PIN & integritas SHA-256 TTD.",
+        storageNote: "Dilengkapi audio, cerita budaya lokal, skala teks, rantai audit SHA-256, jeda 3x gagal (15 detik), dan laporan Word.",
         needName: "Masukkan nama peserta didik sebelum mengekspor sertifikat.",
-        cleared: "Penyimpanan lokal & histori berhasil dihapus.",
+        cleared: "Penyimpanan lokal dan histori telah dibersihkan.",
         unnamed: "Peserta Didik",
         certTitle: "Sertifikat Capaian Matematika",
         presented: "Diberikan kepada",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
-          `Capaian latihan matematika (Usia ${age}, Level ${levelLabel}), ${attempted} percobaan (${uniqueSolved} unik selesai, akurasi ${acc}%), ${stars} bintang, Stop/Resume: ${stopCnt}/${resumeCnt}, TTD: ${sigTs}. Aksi terakhir: ${lastAction}.`,
-        certDate: (date, ip) => `Tanggal: ${date} · IP: ${ip}`,
+          `Capaian latihan matematika (Usia ${age}, Tingkat ${levelLabel}), ${attempted} percobaan (${uniqueSolved} butir tuntas, akurasi ${acc}%), ${stars} bintang, Jeda/Lanjut: ${stopCnt}/${resumeCnt}, TTD: ${sigTs}. Aktivitas terakhir: ${lastAction}.`,
+        certDate: (date, ip, tz) => `Tanggal: ${date} · IP: ${ip} · Zona: ${tz}`,
         historyTitle: "Histori Pengerjaan (Maks 3 / Nama)",
-        auditTitle: "Audit Trail Terpisah (Log Sistem & Aksi)",
+        auditTitle: "Audit Trail Berantai (Seq, Hash SHA-256 & Zona Waktu)",
         closeBtn: "Tutup",
         clearAudit: "Bersihkan Audit Trail",
-        th: ["Waktu", "Nama", "Usia", "Level", "Soal", "Jawaban", "Status", "IP"],
-        okTag: "Benar",
-        errTag: "Salah"
+        th: ["Waktu", "Nama", "Usia", "Tingkat", "Soal", "Jawaban", "Status", "IP"],
+        okTag: "Tepat",
+        errTag: "Belum Tepat"
       },
       en: {
         htmlLang: "en",
         title: "Little Sprouts Math Studio",
-        subtitle: "Arithmetic · Audio Reader · Error Map · Presets & Class · PIN & Sig Hash",
+        subtitle: "Arithmetic · Cultural Stories · Accessibility · Hash Chain Audit · Word Reports",
         modeArith: "Mode: Arithmetic & Algebra",
         modeGeo: "Mode: Shapes & Solids",
         historyBtn: (n) => `History (${n})`,
         auditBtn: (n) => `Audit Trail (${n})`,
         clear: "Clear Storage",
-        levelEasy: "Easy",
-        levelMedium: "Medium",
-        levelHard: "Hard",
-        progress: "Question",
+        levelEasy: "Foundation",
+        levelMedium: "Intermediate",
+        levelHard: "Advanced",
+        progress: "Item",
         stars: "Stars",
-        solved: "Done",
+        solved: "Attempts",
         streak: "Streak",
         timer: "Sprint",
         throughput: "Throughput",
         qualityGate: "Quality Gate",
         gatePass: (acc) => `PASS (${acc}%)`,
-        gateWarn: (acc) => `CHECK (${acc}%)`,
+        gateWarn: (acc) => `REVIEW (${acc}%)`,
         autoAdvance: "Auto Advance (on PASS)",
         recapThroughput: "Throughput",
         recapGate: "Quality Gate",
-        recapStopResume: "Stop / Resume",
+        recapStopResume: "Pause / Resume",
         recapCompliance: "History Limit",
-        recapSigTs: "Sig Timestamp",
+        recapSigTs: "Sig Time",
         complianceOk: "COMPLIANT (≤3)",
         complianceWarn: "CHECK LIMIT",
-        reviewBadge: "Short Review",
-        reviewReady: (count, name) => `Trigger met (3 history for "${name}"): ${count} last wrong item(s) ready for short review.`,
-        reviewNotTriggered: (count, name) => `Needs 3 history items for "${name}" to trigger review (wrong items: ${count}).`,
-        startReview: "Start Short Review",
+        reviewBadge: "Review Session",
+        reviewReady: (count, name) => `Triggered (3 records for "${name}"): ${count} missed item(s) ready.`,
+        reviewNotTriggered: (count, name) => `Requires 3 records for "${name}" (missed: ${count}).`,
+        startReview: "Start Review",
         exitReview: "Exit Review",
-        reviewDone: "Short review complete! Returning to main bank.",
+        reviewDone: "Review completed.",
         opNames: { add: "Addition (+)", sub: "Subtraction (−)", mul: "Multiplication (×)", div: "Division (÷)" },
-        algName: "Simple Algebra (Solve for x)",
+        algName: "Linear Algebra (Solve x)",
         geoNames: { rectArea: "Rectangle Area", rectPerim: "Rectangle Perimeter", triArea: "Triangle Area", boxVol: "Cuboid Volume", cubeVol: "Cube Volume", cubeSurf: "Cube Surface Area", cylVol: "Cylinder Volume (π≈3)" },
         shapeLabels: { rect: "Rectangle (2D)", tri: "Triangle (2D)", circle: "Circle (2D)", box: "Cuboid (3D)", cube: "Cube (3D)", cylinder: "Cylinder (3D)" },
-        questionPrompt: (idx, a, sym, b) => `Q ${idx}: What is ${a} ${sym} ${b}?`,
-        algPrompt: (idx, eq) => `Q ${idx}: Solve for x in ${eq}`,
-        algSub: "Solve the linear equation to find x.",
-        geoPrompt: (idx, label, dims) => `Q ${idx}: Find ${label} for ${dims}.`,
-        visualSub: "Visual object aid (up to 24 icons shown for clarity)",
-        geoSub: "2D shapes & 3D solids visual (8–10 & 11 geometry & measurement)",
+        questionPrompt: (idx, a, sym, b) => `Item ${idx}: Calculate ${a} ${sym} ${b}.`,
+        algPrompt: (idx, eq) => `Item ${idx}: Solve for x in ${eq}.`,
+        algSub: "Solve the linear equation.",
+        geoPrompt: (idx, label, dims) => `Item ${idx}: Compute ${label} (${dims}).`,
+        visualSub: "Visual object aid (up to 24 icons)",
+        geoSub: "2D shapes & 3D solids visual",
         hintBtn: "Concept Hint",
-        hintText: (q, age) => age === "2-3" ? `Ages 2–3: Count ${q.token} carefully (${q.a} ${OP_SYM[q.op]} ${q.b}).` : `Learn: ${q.a} ${OP_SYM[q.op]} ${q.b} using visual groups.`,
-        algHint: (q) => `Algebra step (${q.equation}): ${q.stepHint}.`,
-        geoHint: (q) => `Formula for ${q.label}: ${q.formula}.`,
+        hintText: (q) => `Strategy: ${q.a} ${OP_SYM[q.op]} ${q.b}.`,
+        algHint: (q) => `Step (${q.equation}): ${q.stepHint}.`,
+        geoHint: (q) => `Formula: ${q.formula}.`,
         gameToggleStart: "Start Sprint",
-        gameToggleStop: "Stop",
+        gameToggleStop: "Pause",
         resumeBtn: "Resume",
-        stoppedBadge: "Stopped",
+        stoppedBadge: "Paused",
         prevBtn: "Previous",
         nextBtn: "Next",
-        ok: "Correct! Saved to history, competency map & auditTrail.",
-        err: "Not quite. Logged to error map, auditTrail & review queue.",
-        stoppedMsg: "Session stopped.",
+        ok: "Correct. Recorded in history, competency map, and audit chain.",
+        err: "Incorrect. Recorded in error map, review queue, and audit chain.",
+        stoppedMsg: "Session paused.",
         resumedMsg: "Session resumed.",
         tabLearn: "1. Learn",
         tabPlay: "2. Play",
         tabExplore: "3. Number Lab",
-        tabGeoLab: "4. Shapes & Solids Lab",
-        learnTitle: "Guided Learning Strategies",
-        learnDesc: "2–3 count tokens; 4–5 groups; 6–8 mul/div & place value; 8–10 distinct level banks + geometry; 11 simple algebra.",
-        playTitle: "60-Second Sprint Game",
-        playDesc: "Answer as many questions as possible before time runs out.",
+        tabGeoLab: "4. Geometry Lab",
+        learnTitle: "Progressive Learning Framework",
+        learnDesc: "Age-calibrated arithmetic, cultural stories, geometry, and linear algebra.",
+        playTitle: "60-Second Sprint",
+        playDesc: "Answer accurately before the timer expires.",
         startSprint: "Start 60s Sprint",
         sprintScore: (s, best) => `Sprint: ${s} | Best: ${best}`,
         exploreTitle: "Place Value & Pattern Lab",
@@ -1031,71 +1084,71 @@
         tensLabel: "Tens",
         onesLabel: "Ones",
         newPattern: "New Pattern",
-        simTitle: "Block & Group Simulator (+, −, ×)",
-        geoLabTitle: "2D Shapes & 3D Solids Calculator (8–10 & 11)",
+        simTitle: "Block Simulator (+, −, ×)",
+        geoLabTitle: "2D & 3D Calculator",
         geoP: "l / base / r:",
         geoL: "w / h:",
         geoT: "h (3D):",
-        geoAreaLbl: "Area / Surface Area",
+        geoAreaLbl: "Area / Surface",
         geoPerimLbl: "Perimeter",
         geoVolLbl: "Volume (π≈3.14)",
         certHeading: "Achievement Certificate",
         nameLabel: "Learner Name",
-        namePlaceholder: "Enter child's name",
+        namePlaceholder: "Enter learner full name",
         birthYearLabel: "Birth Year (Required)",
         applyBirthYear: "Apply",
-        birthModalTitle: "Birth Year Required",
-        birthModalDesc: "Enter the learner's birth year so questions match their age automatically.",
-        saveBirthModal: "Save & Start",
-        birthInvalid: (maxYear) => `Enter a valid birth year between 1900 and ${maxYear}.`,
-        birthApplied: (year, age) => `Birth year ${year} applied → age ${age}.`,
+        birthModalTitle: "Birth Year Verification",
+        birthModalDesc: "Enter birth year to calibrate age-appropriate items.",
+        saveBirthModal: "Save & Continue",
+        birthInvalid: (maxYear) => `Enter a valid year between 1900 and ${maxYear}.`,
+        birthApplied: (year, age) => `Birth year ${year} applied (age ${age}).`,
         sigLabel: "Digital Signature (Offline)",
-        sigSaved: "Signature saved offline",
-        sigEmpty: "No signature yet (offline ready)",
-        sigTsPrefix: (ts) => `Sig timestamp: ${ts}`,
-        clearSig: "Clear Signature",
+        sigSaved: "Saved offline",
+        sigEmpty: "No signature",
+        sigTsPrefix: (ts) => `Sig time: ${ts}`,
+        clearSig: "Clear",
         sigPrintLabel: "Digital Signature (Offline)",
         lblLastAction: "Last Recorded Action",
-        initialAction: "No practice action yet",
-        actAnswered: (lvl, idx, ok) => `Answered ${lvl} Q#${idx} (${ok ? "Correct" : "Try again"})`,
-        actStopped: (lvl, idx) => `Stopped at ${lvl} Q#${idx}`,
-        actResumed: (lvl, idx) => `Resumed ${lvl} Q#${idx}`,
-        actSprintEnd: (score) => `Ended/Stopped Sprint (Score ${score})`,
-        actCleared: "Cleared storage & history",
-        printPdf: "Print / Save PDF",
+        initialAction: "No practice activity yet",
+        actAnswered: (lvl, idx, ok) => `Answered ${lvl} #${idx} (${ok ? "Correct" : "Incorrect"})`,
+        actStopped: (lvl, idx) => `Paused at ${lvl} #${idx}`,
+        actResumed: (lvl, idx) => `Resumed ${lvl} #${idx}`,
+        actSprintEnd: (score) => `Ended Sprint (${score})`,
+        actCleared: "Cleared local storage & history",
+        printPdf: "Print / PDF",
         downloadJpg: "Download JPG",
-        storageNote: "Early audio, topic error map, shareable presets, class mode, PIN lock & SHA-256 sig integrity.",
-        needName: "Enter a learner name before exporting the certificate.",
-        cleared: "Local storage & history cleared.",
+        storageNote: "Includes audio, cultural stories, font scaling, SHA-256 audit chain, 15s cooldown, and Word reports.",
+        needName: "Enter learner name before exporting.",
+        cleared: "Local storage cleared.",
         unnamed: "Learner",
-        certTitle: "Certificate of Math Achievement",
+        certTitle: "Certificate of Achievement",
         presented: "Awarded to",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
-          `Math practice (Age ${age}, ${levelLabel}), ${attempted} attempts (${uniqueSolved} solved, ${acc}% acc), ${stars} stars, Stop/Resume: ${stopCnt}/${resumeCnt}, Sig: ${sigTs}. Last action: ${lastAction}.`,
-        certDate: (date, ip) => `Date: ${date} · IP: ${ip}`,
+          `Math practice (${age}, ${levelLabel}), ${attempted} attempts (${uniqueSolved} completed, ${acc}%), ${stars} stars, Pause/Resume: ${stopCnt}/${resumeCnt}, Sig: ${sigTs}. Last: ${lastAction}.`,
+        certDate: (date, ip, tz) => `Date: ${date} · IP: ${ip} · TZ: ${tz}`,
         historyTitle: "Attempt History (Max 3 / Name)",
-        auditTitle: "Separate Audit Trail",
+        auditTitle: "Chained Audit Trail (Seq, SHA-256 & TZ)",
         closeBtn: "Close",
-        clearAudit: "Clear Audit Trail",
-        th: ["Time", "Name", "Age", "Level", "Question", "Answer", "Status", "IP"],
+        clearAudit: "Clear Audit",
+        th: ["Time", "Name", "Age", "Level", "Item", "Answer", "Status", "IP"],
         okTag: "Correct",
-        errTag: "Wrong"
+        errTag: "Incorrect"
       },
       es: {
         htmlLang: "es",
         title: "Estudio Matemático Brotes",
-        subtitle: "Aritmética · Audio · Mapa de Errores · Presets y Clase · PIN y Firma",
+        subtitle: "Aritmética · Relatos Culturales · Accesibilidad · Cadena Hash · Informes Word",
         modeArith: "Modo: Aritmética y Álgebra",
         modeGeo: "Modo: Figuras y Cuerpos",
         historyBtn: (n) => `Historial (${n})`,
         auditBtn: (n) => `Auditoría (${n})`,
-        clear: "Borrar almacenamiento",
-        levelEasy: "Fácil",
+        clear: "Borrar Almacenamiento",
+        levelEasy: "Básico",
         levelMedium: "Intermedio",
-        levelHard: "Difícil",
-        progress: "Pregunta",
+        levelHard: "Avanzado",
+        progress: "Ítem",
         stars: "Estrellas",
-        solved: "Hechas",
+        solved: "Intentos",
         streak: "Racha",
         timer: "Sprint",
         throughput: "Rendimiento",
@@ -1105,231 +1158,239 @@
         autoAdvance: "Avance auto (si APTO)",
         recapThroughput: "Rendimiento",
         recapGate: "Calidad",
-        recapStopResume: "Stop / Resume",
+        recapStopResume: "Pausa / Seguir",
         recapCompliance: "Límite Hist.",
         recapSigTs: "Hora Firma",
         complianceOk: "CUMPLE (≤3)",
         complianceWarn: "REVISAR",
-        reviewBadge: "Repaso Corto",
-        reviewReady: (count, name) => `Activado (3 historial "${name}"): ${count} error(es) para repaso.`,
-        reviewNotTriggered: (count, name) => `Requiere 3 historial para "${name}" (errores: ${count}).`,
-        startReview: "Iniciar Repaso Corto",
-        exitReview: "Salir de Repaso",
-        reviewDone: "¡Repaso corto completado!",
+        reviewBadge: "Repaso",
+        reviewReady: (count, name) => `Activado (${name}): ${count} error(es).`,
+        reviewNotTriggered: (count, name) => `Requiere 3 registros para ${name} (${count}).`,
+        startReview: "Iniciar Repaso",
+        exitReview: "Salir",
+        reviewDone: "Repaso completado.",
         opNames: { add: "Suma (+)", sub: "Resta (−)", mul: "Multiplicación (×)", div: "División (÷)" },
-        algName: "Álgebra simple (Hallar x)",
-        geoNames: { rectArea: "Área del rectángulo", rectPerim: "Perímetro del rectángulo", triArea: "Área del triángulo", boxVol: "Volumen del prisma", cubeVol: "Volumen del cubo", cubeSurf: "Área total del cubo", cylVol: "Volumen del cilindro (π≈3)" },
+        algName: "Álgebra Lineal (x)",
+        geoNames: { rectArea: "Área Rectángulo", rectPerim: "Perímetro Rectángulo", triArea: "Área Triángulo", boxVol: "Volumen Prisma", cubeVol: "Volumen Cubo", cubeSurf: "Área Cubo", cylVol: "Volumen Cilindro" },
         shapeLabels: { rect: "Rectángulo (2D)", tri: "Triángulo (2D)", circle: "Círculo (2D)", box: "Prisma (3D)", cube: "Cubo (3D)", cylinder: "Cilindro (3D)" },
-        questionPrompt: (idx, a, sym, b) => `Pregunta ${idx}: ¿Cuánto es ${a} ${sym} ${b}?`,
-        algPrompt: (idx, eq) => `Pregunta ${idx}: Resuelve para x en ${eq}`,
-        algSub: "Ecuación lineal simple.",
-        geoPrompt: (idx, label, dims) => `Pregunta ${idx}: Calcula ${label} con ${dims}.`,
-        visualSub: "Apoyo visual de objetos (hasta 24 iconos)",
-        geoSub: "Figuras 2D y cuerpos 3D (8–10 y 11)",
+        questionPrompt: (idx, a, sym, b) => `Ítem ${idx}: ${a} ${sym} ${b}.`,
+        algPrompt: (idx, eq) => `Ítem ${idx}: Resuelve ${eq}.`,
+        algSub: "Ecuación lineal.",
+        geoPrompt: (idx, label, dims) => `Ítem ${idx}: ${label} (${dims}).`,
+        visualSub: "Apoyo visual",
+        geoSub: "Figuras 2D y 3D",
         hintBtn: "Pista",
-        hintText: (q) => `Aprende: ${q.a} ${OP_SYM[q.op]} ${q.b}.`,
-        algHint: (q) => `Paso (${q.equation}): ${q.stepHint}.`,
-        geoHint: (q) => `Fórmula: ${q.formula}.`,
+        hintText: (q) => `${q.a} ${OP_SYM[q.op]} ${q.b}.`,
+        algHint: (q) => q.stepHint,
+        geoHint: (q) => q.formula,
         gameToggleStart: "Iniciar",
-        gameToggleStop: "Detener",
-        resumeBtn: "Continuar",
-        stoppedBadge: "Detenido",
+        gameToggleStop: "Pausar",
+        resumeBtn: "Reanudar",
+        stoppedBadge: "Pausado",
         prevBtn: "Anterior",
         nextBtn: "Siguiente",
-        ok: "¡Correcto! Guardado en historial, mapa y auditoría.",
-        err: "Inténtelo de nuevo.",
-        stoppedMsg: "Sesión detenida.",
+        ok: "Correcto.",
+        err: "Incorrecto.",
+        stoppedMsg: "Sesión pausada.",
         resumedMsg: "Sesión reanudada.",
         tabLearn: "1. Aprender",
         tabPlay: "2. Jugar",
         tabExplore: "3. Lab Números",
         tabGeoLab: "4. Lab Geometría",
-        learnTitle: "Estrategias por edad",
-        learnDesc: "2–3 contar; 4–5 grupos; 6–8 multiplicar/dividir; 8–10 niveles distintos; 11 álgebra simple.",
-        playTitle: "Reto de 60 segundos",
-        playDesc: "Responde rápido antes de que termine el tiempo.",
+        learnTitle: "Aprendizaje Progresivo",
+        learnDesc: "Práctica adaptada por edad.",
+        playTitle: "Reto 60s",
+        playDesc: "Responde antes de que termine el tiempo.",
         startSprint: "Iniciar 60s",
         sprintScore: (s, best) => `Sprint: ${s} | Mejor: ${best}`,
-        exploreTitle: "Valor posicional y patrones",
+        exploreTitle: "Valor Posicional",
         exploreNumLabel: "Número (0–99):",
         tensLabel: "Decenas",
         onesLabel: "Unidades",
-        newPattern: "Nuevo patrón",
-        simTitle: "Simulador de bloques (+, −, ×)",
-        geoLabTitle: "Calculadora 2D y 3D (8–10 y 11)",
+        newPattern: "Nuevo Patrón",
+        simTitle: "Simulador (+, −, ×)",
+        geoLabTitle: "Calculadora 2D y 3D",
         geoP: "l / base / r:",
         geoL: "a / h:",
         geoT: "h (3D):",
-        geoAreaLbl: "Área / Superficie",
+        geoAreaLbl: "Área",
         geoPerimLbl: "Perímetro",
-        geoVolLbl: "Volumen (π≈3.14)",
-        certHeading: "Certificado de Logro",
-        nameLabel: "Nombre del estudiante",
-        namePlaceholder: "Ingrese el nombre",
-        birthYearLabel: "Año de nacimiento (Obligatorio)",
+        geoVolLbl: "Volumen",
+        certHeading: "Certificado",
+        nameLabel: "Nombre",
+        namePlaceholder: "Nombre completo",
+        birthYearLabel: "Año de nacimiento",
         applyBirthYear: "Aplicar",
-        birthModalTitle: "Año de nacimiento obligatorio",
-        birthModalDesc: "Ingrese el año de nacimiento para adaptar las preguntas.",
-        saveBirthModal: "Guardar y comenzar",
-        birthInvalid: (maxYear) => `Ingrese un año entre 1900 y ${maxYear}.`,
-        birthApplied: (year, age) => `Año ${year} aplicado → edad ${age}.`,
-        sigLabel: "Firma digital (Offline)",
-        sigSaved: "Firma guardada offline",
-        sigEmpty: "Sin firma (offline)",
-        sigTsPrefix: (ts) => `Hora firma: ${ts}`,
-        clearSig: "Borrar firma",
-        sigPrintLabel: "Firma digital (Offline)",
-        lblLastAction: "Última acción registrada",
-        initialAction: "Sin acciones aún",
-        actAnswered: (lvl, idx, ok) => `Respondió ${lvl} P#${idx} (${ok ? "Bien" : "Error"})`,
-        actStopped: (lvl, idx) => `Detenido en ${lvl} P#${idx}`,
-        actResumed: (lvl, idx) => `Continuó en ${lvl} P#${idx}`,
-        actSprintEnd: (score) => `Fin/Detención de Sprint (${score})`,
-        actCleared: "Almacenamiento e historial borrados",
-        printPdf: "Imprimir / Guardar PDF",
+        birthModalTitle: "Año de nacimiento",
+        birthModalDesc: "Ingrese el año de nacimiento.",
+        saveBirthModal: "Guardar",
+        birthInvalid: (maxYear) => `Entre 1900 y ${maxYear}.`,
+        birthApplied: (year, age) => `Año ${year} (${age}).`,
+        sigLabel: "Firma Digital",
+        sigSaved: "Guardada",
+        sigEmpty: "Sin firma",
+        sigTsPrefix: (ts) => `Hora: ${ts}`,
+        clearSig: "Borrar",
+        sigPrintLabel: "Firma Digital",
+        lblLastAction: "Última acción",
+        initialAction: "Sin acciones",
+        actAnswered: (lvl, idx, ok) => `${lvl} #${idx} (${ok ? "OK" : "Error"})`,
+        actStopped: (lvl, idx) => `Pausa ${lvl} #${idx}`,
+        actResumed: (lvl, idx) => `Reanudado ${lvl} #${idx}`,
+        actSprintEnd: (score) => `Fin Sprint (${score})`,
+        actCleared: "Borrado",
+        printPdf: "Imprimir / PDF",
         downloadJpg: "Descargar JPG",
-        storageNote: "Audio, mapa de errores, presets, clase, PIN y firma SHA-256.",
-        needName: "Ingrese el nombre antes de exportar.",
-        cleared: "Almacenamiento e historial eliminados.",
+        storageNote: "Auditoría encadenada, pausa de 15s e informes Word.",
+        needName: "Ingrese el nombre.",
+        cleared: "Almacenamiento borrado.",
         unnamed: "Estudiante",
-        certTitle: "Certificado de Logro Matemático",
+        certTitle: "Certificado de Logro",
         presented: "Otorgado a",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
-          `Práctica (${age}, ${levelLabel}), ${attempted} intentos (${uniqueSolved} únicas, ${acc}%), ${stars} estrellas, Stop/Resume: ${stopCnt}/${resumeCnt}, Firma: ${sigTs}. Última acción: ${lastAction}.`,
-        certDate: (date, ip) => `Fecha: ${date} · IP: ${ip}`,
-        historyTitle: "Historial (Máx 3 / Nombre)",
-        auditTitle: "Auditoría Separada",
+          `${age}, ${levelLabel}, ${attempted} intentos (${uniqueSolved}, ${acc}%), ${stars} estrellas, Pausa/Seguir: ${stopCnt}/${resumeCnt}, Firma: ${sigTs}. Última: ${lastAction}.`,
+        certDate: (date, ip, tz) => `Fecha: ${date} · IP: ${ip} · ${tz}`,
+        historyTitle: "Historial (Máx 3)",
+        auditTitle: "Auditoría Encadenada",
         closeBtn: "Cerrar",
-        clearAudit: "Limpiar Auditoría",
-        th: ["Hora", "Nombre", "Edad", "Nivel", "Pregunta", "Respuesta", "Estado", "IP"],
-        okTag: "Bien",
+        clearAudit: "Limpiar",
+        th: ["Hora", "Nombre", "Edad", "Nivel", "Ítem", "Resp.", "Estado", "IP"],
+        okTag: "OK",
         errTag: "Error"
       },
       zh: {
         htmlLang: "zh-CN",
         title: "萌芽数学启蒙工作室",
-        subtitle: "四则运算 · 语音朗读 · 错题图谱 · 预设与班级 · PIN与签名校验",
+        subtitle: "运算 · 本土文化题库 · 无障碍缩放 · 哈希审计链 · Word报告",
         modeArith: "模式：四则运算与代数",
         modeGeo: "模式：图形与立体",
         historyBtn: (n) => `历史 (${n})`,
         auditBtn: (n) => `审计 (${n})`,
         clear: "清除存储",
-        levelEasy: "简单",
-        levelMedium: "较难",
-        levelHard: "困难",
+        levelEasy: "基础",
+        levelMedium: "进阶",
+        levelHard: "高阶",
         progress: "题号",
         stars: "星星",
-        solved: "已完成",
-        streak: "连续答对",
+        solved: "作答",
+        streak: "连对",
         timer: "冲刺",
         throughput: "吞吐率",
         qualityGate: "质量门控",
-        gatePass: (acc) => `通过 (${acc}%)`,
-        gateWarn: (acc) => `需复查 (${acc}%)`,
-        autoAdvance: "通过后自动下一题",
+        gatePass: (acc) => `达标 (${acc}%)`,
+        gateWarn: (acc) => `复查 (${acc}%)`,
+        autoAdvance: "达标自动下一题",
         recapThroughput: "吞吐率",
         recapGate: "质量门控",
-        recapStopResume: "停止 / 继续",
+        recapStopResume: "暂停/继续",
         recapCompliance: "历史合规",
-        recapSigTs: "签名时间戳",
+        recapSigTs: "签名时间",
         complianceOk: "合规 (≤3)",
         complianceWarn: "需检查",
-        reviewBadge: "短时复练",
-        reviewReady: (count, name) => `已触发（“${name}”有3条历史）：${count} 道错题可短时复练。`,
-        reviewNotTriggered: (count, name) => `需“${name}”满3条历史触发复练（错题：${count}）。`,
-        startReview: "开始短时复练",
-        exitReview: "退出复练",
-        reviewDone: "短时复练完成！",
+        reviewBadge: "复练",
+        reviewReady: (count, name) => `已触发（${name}）：${count} 道错题。`,
+        reviewNotTriggered: (count, name) => `需3条记录（${name}，错题：${count}）。`,
+        startReview: "开始复练",
+        exitReview: "退出",
+        reviewDone: "复练完成。",
         opNames: { add: "加法 (+)", sub: "减法 (−)", mul: "乘法 (×)", div: "除法 (÷)" },
-        algName: "简易代数（求 x）",
-        geoNames: { rectArea: "长方形面积", rectPerim: "长方形周长", triArea: "三角形面积", boxVol: "长方体体积", cubeVol: "正方体体积", cubeSurf: "正方体表面积", cylVol: "圆柱体积 (π≈3)" },
+        algName: "线性代数 (x)",
+        geoNames: { rectArea: "长方形面积", rectPerim: "长方形周长", triArea: "三角形面积", boxVol: "长方体体积", cubeVol: "正方体体积", cubeSurf: "正方体表面积", cylVol: "圆柱体积" },
         shapeLabels: { rect: "长方形 (2D)", tri: "三角形 (2D)", circle: "圆形 (2D)", box: "长方体 (3D)", cube: "正方体 (3D)", cylinder: "圆柱 (3D)" },
-        questionPrompt: (idx, a, sym, b) => `第 ${idx} 题：${a} ${sym} ${b} 等于多少？`,
-        algPrompt: (idx, eq) => `第 ${idx} 题：求 ${eq} 中的 x`,
-        algSub: "解一元一次方程。",
-        geoPrompt: (idx, label, dims) => `第 ${idx} 题：计算${label}（${dims}）。`,
-        visualSub: "实物图示辅助（最多显示 24 个图标）",
-        geoSub: "平面图形与立体图形图示（8–10 与 11 几何与测量）",
-        hintBtn: "解题提示",
-        hintText: (q) => `提示：${q.a} ${OP_SYM[q.op]} ${q.b}。`,
-        algHint: (q) => `步骤（${q.equation}）：${q.stepHint}。`,
-        geoHint: (q) => `公式：${q.formula}。`,
+        questionPrompt: (idx, a, sym, b) => `第 ${idx} 题：${a} ${sym} ${b}。`,
+        algPrompt: (idx, eq) => `第 ${idx} 题：求 ${eq}。`,
+        algSub: "解方程。",
+        geoPrompt: (idx, label, dims) => `第 ${idx} 题：${label}（${dims}）。`,
+        visualSub: "图示辅助",
+        geoSub: "平面与立体图形",
+        hintBtn: "提示",
+        hintText: (q) => `${q.a} ${OP_SYM[q.op]} ${q.b}。`,
+        algHint: (q) => q.stepHint,
+        geoHint: (q) => q.formula,
         gameToggleStart: "开始冲刺",
-        gameToggleStop: "停止",
+        gameToggleStop: "暂停",
         resumeBtn: "继续",
-        stoppedBadge: "已停止",
+        stoppedBadge: "已暂停",
         prevBtn: "上一题",
         nextBtn: "下一题",
-        ok: "回答正确！已写入历史、能力图谱与审计日志。",
-        err: "再试一次，已写入错题图谱与审计日志。",
-        stoppedMsg: "已停止练习。",
-        resumedMsg: "已继续练习。",
+        ok: "回答正确。",
+        err: "回答有误。",
+        stoppedMsg: "已暂停。",
+        resumedMsg: "已继续。",
         tabLearn: "1. 学习",
         tabPlay: "2. 游玩",
         tabExplore: "3. 数字实验室",
         tabGeoLab: "4. 图形实验室",
-        learnTitle: "分龄学习策略",
-        learnDesc: "2–3岁数数；4–5岁分组；6–8岁乘除与数位；8–10岁各难度差异化 + 几何；11岁简易代数。",
-        playTitle: "60秒极速挑战",
-        playDesc: "在倒计时结束前尽可能多地作答。",
-        startSprint: "开始 60秒挑战",
+        learnTitle: "分龄学习",
+        learnDesc: "支持本土文化题库与无障碍缩放。",
+        playTitle: "60秒冲刺",
+        playDesc: "限时作答。",
+        startSprint: "开始 60秒",
         sprintScore: (s, best) => `本轮：${s} | 最佳：${best}`,
-        exploreTitle: "数位与规律实验室",
+        exploreTitle: "数位实验室",
         exploreNumLabel: "数字 (0–99)：",
         tensLabel: "十位",
         onesLabel: "个位",
         newPattern: "新规律",
-        simTitle: "积木与分组模拟器 (+, −, ×)",
-        geoLabTitle: "平面与立体图形计算器 (8–10 & 11)",
+        simTitle: "模拟器 (+, −, ×)",
+        geoLabTitle: "几何计算器",
         geoP: "长/底/半径:",
         geoL: "宽/高:",
         geoT: "高(3D):",
-        geoAreaLbl: "面积 / 表面积",
+        geoAreaLbl: "面积",
         geoPerimLbl: "周长",
-        geoVolLbl: "体积 (π≈3.14)",
-        certHeading: "学习成就证书",
-        nameLabel: "学员姓名",
-        namePlaceholder: "请输入孩子姓名",
-        birthYearLabel: "出生年份（必填）",
+        geoVolLbl: "体积",
+        certHeading: "成就证书",
+        nameLabel: "姓名",
+        namePlaceholder: "请输入姓名",
+        birthYearLabel: "出生年份",
         applyBirthYear: "应用",
-        birthModalTitle: "必须填写出生年份",
-        birthModalDesc: "请先输入出生年份，系统将自动匹配对应年龄题目。",
-        saveBirthModal: "保存并开始",
-        birthInvalid: (maxYear) => `请输入 1900 至 ${maxYear} 之间的有效年份。`,
-        birthApplied: (year, age) => `已应用出生年份 ${year} → 自动年龄 ${age}。`,
-        sigLabel: "离线电子签名",
-        sigSaved: "签名已离线保存",
-        sigEmpty: "暂无签名（支持离线手写）",
-        sigTsPrefix: (ts) => `签名时间：${ts}`,
-        clearSig: "清除签名",
-        sigPrintLabel: "离线电子签名",
-        lblLastAction: "最近操作记录",
-        initialAction: "尚无练习记录",
-        actAnswered: (lvl, idx, ok) => `作答 ${lvl} 第${idx}题（${ok ? "正确" : "需再试"}）`,
-        actStopped: (lvl, idx) => `在 ${lvl} 第${idx}题停止`,
-        actResumed: (lvl, idx) => `继续 ${lvl} 第${idx}题`,
-        actSprintEnd: (score) => `结束/停止冲刺（得分 ${score}）`,
-        actCleared: "已清除存储与历史",
-        printPdf: "打印 / 保存 PDF",
+        birthModalTitle: "出生年份",
+        birthModalDesc: "请输入出生年份。",
+        saveBirthModal: "保存",
+        birthInvalid: (maxYear) => `1900 至 ${maxYear}。`,
+        birthApplied: (year, age) => `${year}（${age}）。`,
+        sigLabel: "电子签名",
+        sigSaved: "已保存",
+        sigEmpty: "无签名",
+        sigTsPrefix: (ts) => `时间：${ts}`,
+        clearSig: "清除",
+        sigPrintLabel: "电子签名",
+        lblLastAction: "最近操作",
+        initialAction: "暂无记录",
+        actAnswered: (lvl, idx, ok) => `${lvl} #${idx}（${ok ? "对" : "错"}）`,
+        actStopped: (lvl, idx) => `暂停 ${lvl} #${idx}`,
+        actResumed: (lvl, idx) => `继续 ${lvl} #${idx}`,
+        actSprintEnd: (score) => `结束冲刺（${score}）`,
+        actCleared: "已清除",
+        printPdf: "打印 / PDF",
         downloadJpg: "下载 JPG",
-        storageNote: "语音朗读、错题图谱、预设分享、班级模式、PIN锁与SHA-256签名校验。",
-        needName: "导出证书前请先输入学员姓名。",
-        cleared: "本地存储与历史已清除。",
-        unnamed: "未命名学员",
+        storageNote: "含哈希审计链、15秒冷却与Word报告。",
+        needName: "请先输入姓名。",
+        cleared: "已清除。",
+        unnamed: "学员",
         certTitle: "数学成就证书",
         presented: "兹授予",
         certBody: (age, levelLabel, attempted, uniqueSolved, acc, stars, lastAction, stopCnt, resumeCnt, sigTs) =>
-          `练习（${age}岁，${levelLabel}），作答 ${attempted} 次（${uniqueSolved} 题完成，准确率 ${acc}%），${stars} 颗星，停/继：${stopCnt}/${resumeCnt}，签名：${sigTs}。最近操作：${lastAction}。`,
-        certDate: (date, ip) => `日期：${date} · IP：${ip}`,
-        historyTitle: "作答历史（同名最多3条）",
-        auditTitle: "独立审计日志 (auditTrail)",
+          `${age}，${levelLabel}，${attempted} 次（${uniqueSolved}，${acc}%），${stars} 星，停/继：${stopCnt}/${resumeCnt}，签名：${sigTs}。最近：${lastAction}。`,
+        certDate: (date, ip, tz) => `日期：${date} · IP：${ip} · ${tz}`,
+        historyTitle: "历史（最多3条）",
+        auditTitle: "哈希审计链",
         closeBtn: "关闭",
-        clearAudit: "清空审计日志",
+        clearAudit: "清空",
         th: ["时间", "姓名", "年龄", "难度", "题目", "答案", "状态", "IP"],
         okTag: "正确",
         errTag: "错误"
       }
     };
+
+    function getTimeZoneLabel() {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      } catch {
+        return "UTC";
+      }
+    }
 
     function buildOptions(answer, seed, stepBase) {
       const distractors = new Set([answer]);
@@ -1501,23 +1562,25 @@
 
     function defaultState() {
       return {
-        lang: "id", mode: "arith", level: "easy", age: "2-3", birthYear: null, name: "",
+        lang: "id", mode: "arith", storyMode: false, fontScale: 1,
+        level: "easy", age: "2-3", birthYear: null, name: "",
         signatureData: "", signatureTimestamp: "", signatureHash: "",
         autoAdvance: true, autoRead: false, soundFx: true, speechRate: "0.88",
         parentPinHash: "", parentLocked: false, className: "", classRoster: [], topicStats: {},
-        stars: 0, streak: 0, bestSprint: 0, stopCount: 0, resumeCount: 0, ip: "lokal/offline",
+        stars: 0, streak: 0, bestSprint: 0, stopCount: 0, resumeCount: 0,
+        failedStreak: 0, cooldownUntil: 0, pinFailStreak: 0,
+        ip: "lokal/offline", timeZone: getTimeZoneLabel(),
         currentIndex: createIndexMap(0), geoIndex: { easy: 0, medium: 0, hard: 0 },
-        solvedIds: [], history: [], auditTrail: [], lastWrongByName: {}, lastAction: null
+        solvedIds: [], history: [], auditTrail: [], auditSeq: 0, lastAuditHash: "GENESIS",
+        lastWrongByName: {}, lastAction: null
       };
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem("little_sprouts_math_v9")
-          || localStorage.getItem("little_sprouts_math_v8")
-          || localStorage.getItem("little_sprouts_math_v7")
-          || localStorage.getItem("little_sprouts_math_v6");
+          || localStorage.getItem("little_sprouts_math_v10")
+          || localStorage.getItem("little_sprouts_math_v9");
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const def = defaultState();
@@ -1527,6 +1590,9 @@
         if (!["arith", "geo"].includes(merged.mode)) merged.mode = "arith";
         if (!LEVELS.includes(merged.level)) merged.level = "easy";
         if (!AGES.includes(merged.age)) merged.age = "2-3";
+        merged.fontScale = [1, 1.15, 1.3, 1.5].includes(Number(merged.fontScale)) ? Number(merged.fontScale) : 1;
+        merged.storyMode = Boolean(merged.storyMode);
+        merged.timeZone = getTimeZoneLabel();
         const idxDef = createIndexMap(0);
         AGES.forEach((a) => {
           const legacy = a === "8-10" ? parsed.currentIndex?.["8+"] : null;
@@ -1536,15 +1602,14 @@
         merged.solvedIds = Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [];
         merged.history = Array.isArray(parsed.history) ? parsed.history : [];
         merged.auditTrail = Array.isArray(parsed.auditTrail) ? parsed.auditTrail : [];
+        merged.auditSeq = Number(parsed.auditSeq) || merged.auditTrail.length;
+        merged.lastAuditHash = typeof parsed.lastAuditHash === "string" ? parsed.lastAuditHash : "GENESIS";
         merged.lastWrongByName = (parsed.lastWrongByName && typeof parsed.lastWrongByName === "object") ? parsed.lastWrongByName : {};
         merged.topicStats = (parsed.topicStats && typeof parsed.topicStats === "object") ? parsed.topicStats : {};
         merged.classRoster = Array.isArray(parsed.classRoster) ? parsed.classRoster : [];
-        merged.signatureData = typeof parsed.signatureData === "string" ? parsed.signatureData : "";
-        merged.signatureTimestamp = typeof parsed.signatureTimestamp === "string" ? parsed.signatureTimestamp : "";
-        merged.signatureHash = typeof parsed.signatureHash === "string" ? parsed.signatureHash : "";
-        merged.autoAdvance = typeof parsed.autoAdvance === "boolean" ? parsed.autoAdvance : true;
-        merged.stopCount = Number(parsed.stopCount) || 0;
-        merged.resumeCount = Number(parsed.resumeCount) || 0;
+        merged.failedStreak = Number(parsed.failedStreak) || 0;
+        merged.cooldownUntil = Number(parsed.cooldownUntil) || 0;
+        merged.pinFailStreak = Number(parsed.pinFailStreak) || 0;
         return merged;
       } catch { return defaultState(); }
     }
@@ -1563,22 +1628,76 @@
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
+    function isCooldownActive() {
+      return Number(state.cooldownUntil) > Date.now();
+    }
+
+    function triggerCooldown(reason) {
+      state.cooldownUntil = Date.now() + COOLDOWN_SECONDS * 1000;
+      recordAudit("COOLDOWN_LOCK", `${reason} — kunci ${COOLDOWN_SECONDS} detik`);
+      saveState();
+    }
+
     function recordAudit(event, detail, customName = null) {
       const t = I18N[state.lang] || I18N.id;
+      const seq = (Number(state.auditSeq) || 0) + 1;
+      const isoTs = new Date().toISOString();
+      const tz = getTimeZoneLabel();
+      const prevHash = state.lastAuditHash || "GENESIS";
+      const name = (customName || state.name || "").trim() || t.unnamed;
+      const ip = navigator.onLine ? state.ip : "offline";
+      const payload = `${seq}|${isoTs}|${tz}|${event}|${name}|${detail}|${ip}|${prevHash}`;
+      const hash = "ch-" + fallbackHash(payload);
       const entry = {
+        seq,
         time: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID"),
+        isoTs,
+        tz,
         event,
-        name: (customName || state.name || "").trim() || t.unnamed,
+        name,
         detail,
-        ip: navigator.onLine ? state.ip : "offline"
+        prevHash,
+        hash,
+        ip
       };
+      state.auditSeq = seq;
+      state.lastAuditHash = hash;
       state.auditTrail.push(entry);
-      if (state.auditTrail.length > MAX_AUDIT_TRAIL) state.auditTrail = state.auditTrail.slice(-MAX_AUDIT_TRAIL);
+      if (state.auditTrail.length > MAX_AUDIT_TRAIL) {
+        state.auditTrail = state.auditTrail.slice(-MAX_AUDIT_TRAIL);
+      }
+      // Hitung ulang hash berantai secara asinkron dengan SHA-256 bila tersedia
+      sha256Hex(payload).then((digest) => {
+        const target = state.auditTrail.find((x) => x.seq === seq);
+        if (target) {
+          target.hash = digest;
+          if (state.auditTrail[state.auditTrail.length - 1]?.seq === seq) {
+            state.lastAuditHash = digest;
+          }
+          saveState();
+          if (els.auditModal.classList.contains("open")) renderAuditModal();
+        }
+      });
+    }
+
+    function verifyAuditChain() {
+      const trail = state.auditTrail || [];
+      if (!trail.length) return { valid: true, message: "Rantai audit kosong (belum ada catatan)." };
+      for (let i = 0; i < trail.length; i++) {
+        const cur = trail[i];
+        if (!cur.seq || !cur.hash || !cur.tz) {
+          return { valid: false, message: `Pelanggaran struktur pada entri #${i + 1}.` };
+        }
+        if (i > 0 && cur.prevHash !== trail[i - 1].hash) {
+          return { valid: false, message: `Ketidaksesuaian rantai hash pada Seq #${cur.seq}.` };
+        }
+      }
+      return { valid: true, message: `Rantai audit valid (${trail.length} entri, zona waktu tercatat).` };
     }
 
     function requireParentUnlocked(actionLabel = "Aksi ini") {
       if (state.parentPinHash && state.parentLocked) {
-        els.feedbackText.textContent = `${actionLabel} terkunci. Buka Kunci Orangtua/Fasilitator terlebih dahulu.`;
+        els.feedbackText.textContent = `${actionLabel} terkunci. Buka Kunci Fasilitator terlebih dahulu.`;
         els.feedbackText.className = "feedback err";
         els.parentLockModal.classList.add("open");
         return false;
@@ -1589,12 +1708,13 @@
     const $ = (id) => document.getElementById(id);
     const els = {
       titleText: $("titleText"), subtitleText: $("subtitleText"),
-      langSelect: $("langSelect"), modeSelect: $("modeSelect"), levelSelect: $("levelSelect"), ageSelect: $("ageSelect"),
+      langSelect: $("langSelect"), modeSelect: $("modeSelect"), storyToggleSelect: $("storyToggleSelect"),
+      levelSelect: $("levelSelect"), ageSelect: $("ageSelect"), fontScaleSelect: $("fontScaleSelect"),
       presetBtn: $("presetBtn"), classBtn: $("classBtn"), parentLockBtn: $("parentLockBtn"),
       historyBtn: $("historyBtn"), auditBtn: $("auditBtn"), clearBtn: $("clearBtn"),
       lblProgress: $("lblProgress"), valProgress: $("valProgress"), lblStars: $("lblStars"), valStars: $("valStars"),
       lblSolved: $("lblSolved"), valSolved: $("valSolved"), lblStreak: $("lblStreak"), valStreak: $("valStreak"),
-      lblTimer: $("lblTimer"), valTimer: $("valTimer"),
+      lblTimer: $("lblTimer"), valTimer: $("valTimer"), valFailCount: $("valFailCount"),
       lblThroughput: $("lblThroughput"), valThroughput: $("valThroughput"),
       lblQualityGate: $("lblQualityGate"), valQualityGate: $("valQualityGate"),
       lblAutoAdvance: $("lblAutoAdvance"), autoAdvanceToggle: $("autoAdvanceToggle"),
@@ -1605,9 +1725,10 @@
       recapLblStopResume: $("recapLblStopResume"), recapStopResume: $("recapStopResume"),
       recapLblCompliance: $("recapLblCompliance"), recapCompliance: $("recapCompliance"),
       recapLblSigTs: $("recapLblSigTs"), recapSigTs: $("recapSigTs"),
+      cooldownBanner: $("cooldownBanner"), cooldownText: $("cooldownText"), cooldownCountdown: $("cooldownCountdown"),
       presetBanner: $("presetBanner"), presetBannerText: $("presetBannerText"), exitPresetBtn: $("exitPresetBtn"),
       reviewBanner: $("reviewBanner"), reviewBannerText: $("reviewBannerText"), startReviewBtn: $("startReviewBtn"), exitReviewBtn: $("exitReviewBtn"),
-      levelBadge: $("levelBadge"), modeBadge: $("modeBadge"), opBadge: $("opBadge"), ipBadge: $("ipBadge"),
+      levelBadge: $("levelBadge"), modeBadge: $("modeBadge"), cultureBadge: $("cultureBadge"), opBadge: $("opBadge"), ipBadge: $("ipBadge"),
       classBadge: $("classBadge"), reviewBadge: $("reviewBadge"), statusBadge: $("statusBadge"),
       hintBtn: $("hintBtn"), hintBox: $("hintBox"), gameToggleBtn: $("gameToggleBtn"), stopBtn: $("stopBtn"), resumeBtn: $("resumeBtn"),
       promptText: $("promptText"), objectsStage: $("objectsStage"), choicesGrid: $("choicesGrid"), feedbackText: $("feedbackText"),
@@ -1630,7 +1751,7 @@
       lblSignature: $("lblSignature"), sigCanvas: $("sigCanvas"), sigStatusText: $("sigStatusText"),
       sigTimestampText: $("sigTimestampText"), sigIntegrityText: $("sigIntegrityText"),
       verifySigBtn: $("verifySigBtn"), clearSigBtn: $("clearSigBtn"),
-      lblLastAction: $("lblLastAction"), lastActionText: $("lastActionText"), certIpText: $("certIpText"),
+      lblLastAction: $("lblLastAction"), lastActionText: $("lastActionText"), certIpText: $("certIpText"), certTzText: $("certTzText"),
       printPdfBtn: $("printPdfBtn"), downloadJpgBtn: $("downloadJpgBtn"), storageNote: $("storageNote"),
       certTitlePrint: $("certTitlePrint"), certPresentedPrint: $("certPresentedPrint"), certNamePrint: $("certNamePrint"),
       certBodyPrint: $("certBodyPrint"), certSigPrint: $("certSigPrint"), certSigLabelPrint: $("certSigLabelPrint"), certMetaPrint: $("certMetaPrint"),
@@ -1640,12 +1761,13 @@
       generatePresetBtn: $("generatePresetBtn"), copyPresetBtn: $("copyPresetBtn"), presetCodeArea: $("presetCodeArea"),
       presetStatusText: $("presetStatusText"), applyPresetBtn: $("applyPresetBtn"),
       classModal: $("classModal"), closeClassBtn: $("closeClassBtn"), classNameInput: $("classNameInput"),
-      saveClassInfoBtn: $("saveClassInfoBtn"), syncRosterBtn: $("syncRosterBtn"), exportClassJsonBtn: $("exportClassJsonBtn"),
+      saveClassInfoBtn: $("saveClassInfoBtn"), syncRosterBtn: $("syncRosterBtn"), exportClassWordBtn: $("exportClassWordBtn"),
       classRosterTbody: $("classRosterTbody"), classMetaText: $("classMetaText"), clearClassBtn: $("clearClassBtn"),
       parentLockModal: $("parentLockModal"), closeParentLockBtn: $("closeParentLockBtn"), parentPinInput: $("parentPinInput"),
       parentPinMsg: $("parentPinMsg"), setOrUnlockPinBtn: $("setOrUnlockPinBtn"), lockNowBtn: $("lockNowBtn"), removePinBtn: $("removePinBtn"),
       historyModal: $("historyModal"), historyTitle: $("historyTitle"), closeHistoryBtn: $("closeHistoryBtn"), historyTbody: $("historyTbody"), historyMeta: $("historyMeta"), clearModalBtn: $("clearModalBtn"),
-      auditModal: $("auditModal"), auditTitle: $("auditTitle"), closeAuditBtn: $("closeAuditBtn"), auditTbody: $("auditTbody"), auditMeta: $("auditMeta"), clearAuditBtn: $("clearAuditBtn")
+      auditModal: $("auditModal"), auditTitle: $("auditTitle"), closeAuditBtn: $("closeAuditBtn"), verifyChainBtn: $("verifyChainBtn"),
+      exportAuditWordBtn: $("exportAuditWordBtn"), chainVerifyBanner: $("chainVerifyBanner"), auditTbody: $("auditTbody"), auditMeta: $("auditMeta"), clearAuditBtn: $("clearAuditBtn")
     };
 
     async function detectIp() {
@@ -1731,8 +1853,20 @@
       return `<svg width="110" height="76" viewBox="0 0 110 76"><polygon points="22,26 74,26 94,12 42,12" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/><rect x="22" y="26" width="52" height="38" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/><polygon points="74,26 94,12 94,50 74,64" fill="#c7d2fe" stroke="#4338ca" stroke-width="2"/></svg>`;
     }
 
+    function getCulturalStoryText(q, isGeo) {
+      if (!state.storyMode || isGeo || q.type === "algebra") return null;
+      const pool = CULTURAL_STORIES[state.lang] || CULTURAL_STORIES.id;
+      const item = pool[(q.index - 1) % pool.length];
+      return { tag: item.tag, text: item.tpl(q.a, OP_SYM[q.op], q.b) };
+    }
+
     function renderVisualObjects(q, t, isGeo) {
       els.objectsStage.innerHTML = "";
+      const story = getCulturalStoryText(q, isGeo);
+      if (story) {
+        els.objectsStage.innerHTML = `<div class="story-card"><span class="story-tag">${story.tag}</span><div class="story-text">${story.text}</div></div>`;
+        return;
+      }
       if (isGeo) {
         els.objectsStage.innerHTML = `<div class="geo-card"><div>${buildShapeSvg(q.shape)}</div><div class="geo-specs"><div><strong>${t.shapeLabels[q.shape]}</strong></div><div>${t.geoNames[q.kind]}</div><div>${q.dimsText}</div></div></div><div class="visual-note">${t.geoSub}</div>`;
         return;
@@ -1827,7 +1961,7 @@
       if (!state.signatureData) { els.sigIntegrityText.textContent = ""; return false; }
       const computed = await sha256Hex(`${state.signatureData}|${state.signatureTimestamp}`);
       const ok = Boolean(state.signatureHash && computed === state.signatureHash);
-      els.sigIntegrityText.textContent = ok ? `✓ Integritas TTD Valid (SHA-256: ${computed.slice(0, 10)}…)` : "⚠ Integritas TTD Tidak Cocok / Belum Terverifikasi";
+      els.sigIntegrityText.textContent = ok ? `Integritas TTD Valid (SHA-256: ${computed.slice(0, 10)}…)` : "Integritas TTD Tidak Sesuai";
       els.sigIntegrityText.style.color = ok ? "var(--success)" : "#b91c1c";
       if (showFeedback) recordAudit("SIG_VERIFY", ok ? "Valid" : "Mismatch");
       return ok;
@@ -1838,13 +1972,16 @@
       const m = getMetrics();
       const lastAction = formatLastAction(t);
       const sigTs = state.signatureTimestamp || "-";
+      const tz = getTimeZoneLabel();
       renderSummary(t);
-      els.lastActionText.textContent = lastAction; els.certIpText.textContent = state.ip;
+      els.lastActionText.textContent = lastAction;
+      els.certIpText.textContent = state.ip;
+      els.certTzText.textContent = tz;
       els.certTitlePrint.textContent = t.certTitle; els.certPresentedPrint.textContent = t.presented; els.certNamePrint.textContent = state.name.trim() || t.unnamed;
       els.certBodyPrint.textContent = t.certBody(state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc, state.stars, lastAction, state.stopCount, state.resumeCount, sigTs);
       els.certSigLabelPrint.textContent = `${t.sigPrintLabel} · ${t.sigTsPrefix(sigTs)} · Hash: ${(state.signatureHash || "-").slice(0, 10)}`;
       if (state.signatureData) { els.certSigPrint.src = state.signatureData; els.certSigPrint.style.display = "block"; } else els.certSigPrint.style.display = "none";
-      els.certMetaPrint.textContent = t.certDate(formatDate(), state.ip);
+      els.certMetaPrint.textContent = t.certDate(formatDate(), state.ip, tz);
     }
 
     function getActiveQuestion() {
@@ -1868,6 +2005,8 @@
     }
 
     function getSpokenPrompt(q, isGeo) {
+      const story = getCulturalStoryText(q, isGeo);
+      if (story) return `Soal cerita ${story.tag}. ${story.text}`;
       if (isGeo) return `Soal ${q.index}. Hitung ${(I18N[state.lang] || I18N.id).geoNames[q.kind]} dengan ${q.dimsText}.`;
       if (q.type === "algebra") return `Soal ${q.index}. Tentukan nilai x dari ${q.equation}.`;
       const opWord = q.op === "add" ? "ditambah" : q.op === "sub" ? "dikurang" : q.op === "mul" ? "dikali" : "dibagi";
@@ -1913,13 +2052,41 @@
       }
     }
 
+    function updateCooldownUi() {
+      const active = isCooldownActive();
+      if (active) {
+        const rem = Math.max(1, Math.ceil((state.cooldownUntil - Date.now()) / 1000));
+        els.cooldownBanner.classList.add("open");
+        els.cooldownText.textContent = `Jeda keamanan aktif (${MAX_FAILED_ATTEMPTS} percobaan gagal berulang). Tunggu sebelum mencoba kembali.`;
+        els.cooldownCountdown.textContent = `${rem}s`;
+      } else {
+        els.cooldownBanner.classList.remove("open");
+      }
+      els.choicesGrid.querySelectorAll("button.choice-btn").forEach((btn) => {
+        btn.disabled = isStopped || active;
+      });
+    }
+
+    setInterval(() => {
+      if (isCooldownActive()) {
+        updateCooldownUi();
+      } else if (els.cooldownBanner.classList.contains("open")) {
+        state.failedStreak = 0;
+        saveState();
+        render();
+      }
+    }, 500);
+
     function render() {
       const t = I18N[state.lang] || I18N.id;
       const maxYear = new Date().getFullYear();
       document.documentElement.lang = t.htmlLang;
+      document.documentElement.style.setProperty("--font-scale", String(state.fontScale || 1));
 
       els.titleText.textContent = t.title; els.subtitleText.textContent = t.subtitle;
       els.modeSelect.options[0].textContent = t.modeArith; els.modeSelect.options[1].textContent = t.modeGeo;
+      els.storyToggleSelect.value = state.storyMode ? "on" : "off";
+      els.fontScaleSelect.value = String(state.fontScale || 1);
       els.historyBtn.textContent = t.historyBtn(state.history.length); els.auditBtn.textContent = t.auditBtn(state.auditTrail.length); els.clearBtn.textContent = t.clear;
       els.levelSelect.options[0].textContent = t.levelEasy; els.levelSelect.options[1].textContent = t.levelMedium; els.levelSelect.options[2].textContent = t.levelHard;
       els.langSelect.value = state.lang; els.modeSelect.value = state.mode; els.levelSelect.value = state.level; els.ageSelect.value = state.age;
@@ -1932,7 +2099,7 @@
       const hasPin = Boolean(state.parentPinHash);
       els.parentLockPill.textContent = !hasPin ? "TANPA PIN" : (state.parentLocked ? "TERKUNCI" : "TERBUKA");
       els.parentLockPill.className = `gate-pill ${!hasPin ? "gate-ok" : (state.parentLocked ? "gate-bad" : "gate-warn")}`;
-      els.parentLockDesc.textContent = !hasPin ? "PIN belum diatur. Klik 'Kunci Orangtua' untuk mengunci reset/kelas." : (state.parentLocked ? "Akses sensitif sedang dikunci oleh PIN." : "PIN terbuka untuk sesi ini.");
+      els.parentLockDesc.textContent = !hasPin ? "PIN belum diatur. Klik 'Kunci Fasilitator' untuk mengaktifkan perlindungan akses." : (state.parentLocked ? "Akses sensitif sedang dikunci oleh PIN." : "PIN terbuka untuk sesi ini.");
 
       const { q, idx, isGeo, isReview, isPreset, total } = getActiveQuestion();
       const m = getMetrics();
@@ -1942,6 +2109,7 @@
       els.lblSolved.textContent = t.solved; els.valSolved.textContent = String(m.attempted);
       els.lblStreak.textContent = t.streak; els.valStreak.textContent = String(state.streak);
       els.lblTimer.textContent = t.timer; els.valTimer.textContent = `${sprintLeft}s`;
+      els.valFailCount.textContent = `${Math.min(MAX_FAILED_ATTEMPTS, state.failedStreak || 0)}/${MAX_FAILED_ATTEMPTS}`;
 
       els.lblThroughput.textContent = t.throughput; els.valThroughput.textContent = `${m.throughput}/mnt`;
       els.lblQualityGate.textContent = t.qualityGate;
@@ -1970,6 +2138,7 @@
       els.levelBadge.textContent = `${levelLabel(state.level, t)} · ${state.age}`;
       els.modeBadge.className = q.type === "algebra" && !isGeo ? "badge alg" : "badge geo";
       els.modeBadge.textContent = isGeo ? t.modeGeo : (q.type === "algebra" ? t.algName : t.modeArith);
+      els.cultureBadge.style.display = (state.storyMode && !isGeo && q.type !== "algebra") ? "inline-block" : "none";
       els.opBadge.textContent = isGeo ? t.geoNames[q.kind] : (q.type === "algebra" ? q.equation : t.opNames[q.op]);
       els.ipBadge.textContent = `IP: ${state.ip}`;
       els.classBadge.style.display = state.className ? "inline-block" : "none";
@@ -1983,17 +2152,22 @@
       els.stopBtn.textContent = t.gameToggleStop; els.resumeBtn.textContent = t.resumeBtn; els.resumeBtn.disabled = !isStopped;
 
       const displayIdx = (isReview || isPreset) ? `${idx + 1}/${total}` : `${q.index}/${QUESTIONS_PER_LEVEL}`;
-      els.promptText.textContent = isGeo ? t.geoPrompt(displayIdx, t.geoNames[q.kind], q.dimsText) : (q.type === "algebra" ? t.algPrompt(displayIdx, q.equation) : t.questionPrompt(displayIdx, q.a, OP_SYM[q.op], q.b));
+      const story = getCulturalStoryText(q, isGeo);
+      els.promptText.textContent = story
+        ? `Soal ${displayIdx} (${story.tag}): ${story.text}`
+        : (isGeo ? t.geoPrompt(displayIdx, t.geoNames[q.kind], q.dimsText) : (q.type === "algebra" ? t.algPrompt(displayIdx, q.equation) : t.questionPrompt(displayIdx, q.a, OP_SYM[q.op], q.b)));
       renderVisualObjects(q, t, isGeo);
 
       els.choicesGrid.innerHTML = "";
+      const cdActive = isCooldownActive();
       q.options.forEach((opt) => {
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "choice-btn"; btn.textContent = String(opt); btn.disabled = isStopped;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "choice-btn"; btn.textContent = String(opt); btn.disabled = isStopped || cdActive;
         if (state.solvedIds.includes(q.id) && opt === q.answer) btn.classList.add("correct");
         else if (lastAttempt && lastAttempt.id === q.id && lastAttempt.chosen === opt && !lastAttempt.ok) btn.classList.add("wrong");
         btn.addEventListener("click", () => handleAnswer(q, opt, isGeo, isReview, isPreset));
         els.choicesGrid.appendChild(btn);
       });
+      updateCooldownUi();
 
       els.prevBtn.textContent = t.prevBtn; els.nextBtn.textContent = t.nextBtn; els.prevBtn.disabled = idx === 0; els.nextBtn.disabled = idx >= total - 1;
       els.tabLearn.textContent = t.tabLearn; els.tabPlay.textContent = t.tabPlay; els.tabExplore.textContent = t.tabExplore; els.tabGeoLab.textContent = t.tabGeoLab;
@@ -2016,18 +2190,19 @@
       els.clearSigBtn.textContent = t.clearSig; els.lblLastAction.textContent = t.lblLastAction;
       els.printPdfBtn.textContent = t.printPdf; els.downloadJpgBtn.textContent = t.downloadJpg; els.storageNote.textContent = t.storageNote;
 
-      if (isStopped) { els.feedbackText.textContent = t.stoppedMsg; els.feedbackText.className = "feedback err"; }
+      if (cdActive) { els.feedbackText.textContent = "Kunci sementara aktif selama 15 detik setelah 3 percobaan gagal."; els.feedbackText.className = "feedback err"; }
+      else if (isStopped) { els.feedbackText.textContent = t.stoppedMsg; els.feedbackText.className = "feedback err"; }
       else if (lastAttempt && lastAttempt.id === q.id) { els.feedbackText.textContent = lastAttempt.ok ? t.ok : t.err; els.feedbackText.className = `feedback ${lastAttempt.ok ? "ok" : "err"}`; }
       else { els.feedbackText.textContent = ""; els.feedbackText.className = "feedback"; }
 
       syncSignatureCanvas(); verifySignatureIntegrity(false); syncPrintCertificate();
       if (els.historyModal.classList.contains("open")) renderHistoryModal();
       if (els.auditModal.classList.contains("open")) renderAuditModal();
-      if (state.autoRead && !isStopped) speakText(getSpokenPrompt(q, isGeo));
+      if (state.autoRead && !isStopped && !cdActive) speakText(getSpokenPrompt(q, isGeo));
     }
 
     function handleAnswer(q, chosen, isGeo, isReview, isPreset) {
-      if (isStopped) return;
+      if (isStopped || isCooldownActive()) return;
       const ok = chosen === q.answer;
       lastAttempt = { id: q.id, chosen, ok };
       playTone(ok);
@@ -2038,17 +2213,22 @@
       if (!state.topicStats[topicKey]) state.topicStats[topicKey] = { attempts: 0, correct: 0, wrong: 0 };
       state.topicStats[topicKey].attempts += 1;
       if (ok) {
+        state.failedStreak = 0;
         state.topicStats[topicKey].correct += 1;
         if (!state.solvedIds.includes(q.id)) { state.solvedIds.push(q.id); state.stars += 1; }
         state.streak += 1;
         if (state.lastWrongByName[nameKey]?.[q.id]) delete state.lastWrongByName[nameKey][q.id];
       } else {
+        state.failedStreak = (Number(state.failedStreak) || 0) + 1;
         state.topicStats[topicKey].wrong += 1; state.streak = 0;
         if (!state.lastWrongByName[nameKey]) state.lastWrongByName[nameKey] = {};
         state.lastWrongByName[nameKey][q.id] = { questionId: q.id, label: qLabel, chosen, updatedAt: new Date().toISOString() };
+        if (state.failedStreak >= MAX_FAILED_ATTEMPTS) {
+          triggerCooldown(`Gagal berulang ${state.failedStreak}x pada ${q.id}`);
+        }
       }
       pushHistoryWithNameCap({ time: new Date().toLocaleTimeString(LOCALE_MAP[state.lang] || "id-ID"), name: state.name.trim() || t.unnamed, age: state.age, level: state.level, question: qLabel, chosen, ok, ip: navigator.onLine ? state.ip : "offline" });
-      recordAudit(ok ? "ANSWER_OK" : "ANSWER_ERR", `${q.id} [${topicKey}]: jawab ${chosen} (kunci ${q.answer})`);
+      recordAudit(ok ? "ANSWER_OK" : "ANSWER_ERR", `${q.id} [${topicKey}]: jawab ${chosen} (kunci ${q.answer}, gagal ${state.failedStreak}/${MAX_FAILED_ATTEMPTS})`);
       state.lastAction = { type: "answer", level: state.level, index: q.index, ok };
       const m = getMetrics();
       if (isReview && ok) {
@@ -2066,19 +2246,20 @@
         lastAttempt = null;
       }
       saveState(); render();
-      if (state.autoRead) speakText(ok ? "Benar sekali!" : "Belum tepat, coba lagi ya.");
+      if (state.autoRead && !isCooldownActive()) speakText(ok ? "Jawaban tepat." : "Belum tepat, silakan coba kembali.");
     }
 
     function stopSession(fromSprintTimeout = false) {
       const t = I18N[state.lang] || I18N.id; const { idx } = getActiveQuestion();
       clearInterval(sprintTimer); sprintTimer = null; state.stopCount = (Number(state.stopCount) || 0) + 1;
       if (sprintActive) { state.bestSprint = Math.max(state.bestSprint || 0, sprintScore); state.lastAction = { type: "sprintEnd", level: state.level, index: idx + 1, score: sprintScore }; recordAudit("SPRINT_STOP", `Skor ${sprintScore}`); }
-      else if (!fromSprintTimeout) { state.lastAction = { type: "stop", level: state.level, index: idx + 1 }; recordAudit("SESSION_STOP", `Berhenti di ${state.level} #${idx + 1}`); }
+      else if (!fromSprintTimeout) { state.lastAction = { type: "stop", level: state.level, index: idx + 1 }; recordAudit("SESSION_STOP", `Dijeda pada ${state.level} #${idx + 1}`); }
       sprintActive = false; isStopped = true; stopSpeech(); saveState(); render();
       if (fromSprintTimeout) els.feedbackText.textContent = t.sprintScore(sprintScore, state.bestSprint);
     }
 
     function startSprint() {
+      if (isCooldownActive()) return;
       isStopped = false; sprintActive = true; sprintScore = 0; sprintLeft = 60;
       recordAudit("SPRINT_START", "Tantangan kilat 60 detik dimulai");
       clearInterval(sprintTimer);
@@ -2092,9 +2273,33 @@
       return true;
     }
 
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function downloadWordDoc(filename, title, subtitle, metaLines, tableHeaders, tableRows) {
+      const headerHtml = tableHeaders.map((h) => `<th style="border:1px solid #94a3b8;padding:6px;background:#e2e8f0;text-align:left;">${escapeHtml(h)}</th>`).join("");
+      const bodyHtml = tableRows.map((row) => `<tr>${row.map((cell) => `<td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title></head><body style="font-family:Calibri,Arial,sans-serif;color:#0f172a;">
+        <h1 style="color:#1d4ed8;margin-bottom:4px;">${escapeHtml(title)}</h1>
+        <p style="color:#475569;margin-top:0;">${escapeHtml(subtitle)}</p>
+        <p style="font-size:11pt;">${metaLines.map((l) => escapeHtml(l)).join("<br/>")}</p>
+        <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:10pt;">
+          <thead><tr>${headerHtml}</tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      </body></html>`;
+      const blob = new Blob(["\ufeff" + html], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
     function exportCertificateJpg() {
       if (!validateName()) return;
       const t = I18N[state.lang] || I18N.id; const m = getMetrics();
+      const tz = getTimeZoneLabel();
       const body = t.certBody(state.age, levelLabel(state.level, t), m.attempted, m.uniqueSolved, m.acc, state.stars, formatLastAction(t), state.stopCount, state.resumeCount, state.signatureTimestamp || "-");
       const canvas = document.createElement("canvas"); canvas.width = 1600; canvas.height = 1120; const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 20; ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
@@ -2103,7 +2308,7 @@
       ctx.fillStyle = "#0f172a"; ctx.font = "bold 80px 'Segoe UI', sans-serif"; ctx.fillText(state.name.trim(), canvas.width / 2, 410, canvas.width - 200);
       ctx.font = "28px 'Segoe UI', sans-serif"; ctx.fillStyle = "#334155"; ctx.fillText(body, canvas.width / 2, 560, canvas.width - 200);
       const drawFooter = () => {
-        ctx.font = "30px 'Segoe UI', sans-serif"; ctx.fillStyle = "#64748b"; ctx.fillText(t.certDate(formatDate(), state.ip), canvas.width / 2, 960);
+        ctx.font = "30px 'Segoe UI', sans-serif"; ctx.fillStyle = "#64748b"; ctx.fillText(t.certDate(formatDate(), state.ip, tz), canvas.width / 2, 960);
         const link = document.createElement("a"); const safeName = state.name.trim().replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g, "_");
         link.download = `certificate_${state.age}_${state.level}_${safeName}.jpg`; link.href = canvas.toDataURL("image/jpeg", 0.94); link.click();
         recordAudit("EXPORT_JPG", `Unduh sertifikat ${safeName}`); saveState();
@@ -2124,10 +2329,10 @@
       const keepIp = state.ip, keepLang = state.lang, keepPin = state.parentPinHash;
       clearInterval(sprintTimer); sprintActive = false; sprintLeft = 60; isStopped = false;
       reviewSession = { active: false, queue: [], idx: 0 }; activePreset = null; sessionStartMs = Date.now();
-      [STORAGE_KEY, "little_sprouts_math_v9", "little_sprouts_math_v8", "little_sprouts_math_v7", "little_sprouts_math_v6"].forEach((k) => localStorage.removeItem(k));
+      [STORAGE_KEY, "little_sprouts_math_v10", "little_sprouts_math_v9"].forEach((k) => localStorage.removeItem(k));
       state = defaultState(); state.ip = keepIp; state.lang = keepLang; state.parentPinHash = keepPin; state.parentLocked = Boolean(keepPin);
       state.lastAction = { type: "clear", level: state.level, index: 1 };
-      recordAudit("CLEAR_STORAGE", "Reset penyimpanan, histori & auditTrail");
+      recordAudit("CLEAR_STORAGE", "Reset penyimpanan, histori & rantai audit");
       lastAttempt = null; saveState(); render(); openBirthModalIfNeeded();
       els.feedbackText.textContent = (I18N[state.lang] || I18N.id).cleared; els.feedbackText.className = "feedback ok";
     }
@@ -2156,7 +2361,7 @@
       state.signatureData = els.sigCanvas.toDataURL("image/png");
       state.signatureTimestamp = new Date().toLocaleString(LOCALE_MAP[state.lang] || "id-ID");
       state.signatureHash = await sha256Hex(`${state.signatureData}|${state.signatureTimestamp}`);
-      recordAudit("SIG_SAVE", `TTD disimpan + SHA-256 ${state.signatureHash.slice(0, 10)}`); saveState(); render();
+      recordAudit("SIG_SAVE", `TTD tersimpan + SHA-256 ${state.signatureHash.slice(0, 10)}`); saveState(); render();
     };
     els.sigCanvas.addEventListener("pointerup", finishSigStroke); els.sigCanvas.addEventListener("pointercancel", finishSigStroke);
     els.verifySigBtn.addEventListener("click", () => verifySignatureIntegrity(true));
@@ -2169,6 +2374,17 @@
     els.soundFxToggle.addEventListener("change", (e) => { state.soundFx = Boolean(e.target.checked); saveState(); });
     els.speechRateSelect.addEventListener("change", (e) => { state.speechRate = e.target.value; saveState(); });
 
+    els.storyToggleSelect.addEventListener("change", (e) => {
+      state.storyMode = e.target.value === "on";
+      recordAudit("STORY_MODE", `Bank cerita budaya lokal: ${state.storyMode ? "AKTIF" : "NONAKTIF"}`);
+      saveState(); render();
+    });
+    els.fontScaleSelect.addEventListener("change", (e) => {
+      state.fontScale = Number(e.target.value) || 1;
+      recordAudit("FONT_SCALE", `Perbesaran teks: ${Math.round(state.fontScale * 100)}%`);
+      saveState(); render();
+    });
+
     els.drillWeakTopicBtn.addEventListener("click", () => {
       const weakest = getWeakestTopic(); if (!weakest) return;
       const ids = [];
@@ -2178,7 +2394,7 @@
       activePreset = { title: `Fokus: ${TOPIC_LABELS[weakest.topic] || weakest.topic}`, questionIds: ids, idx: 0 };
       recordAudit("DRILL_WEAK", `Latihan topik terlemah ${weakest.topic}`); render();
     });
-    els.resetTopicStatsBtn.addEventListener("click", () => { if (!requireParentUnlocked("Reset Peta Kesalahan")) return; state.topicStats = {}; recordAudit("TOPIC_RESET", "Peta kesalahan direset"); saveState(); renderCompetencyMap(); });
+    els.resetTopicStatsBtn.addEventListener("click", () => { if (!requireParentUnlocked("Atur Ulang Peta Kesalahan")) return; state.topicStats = {}; recordAudit("TOPIC_RESET", "Peta kesalahan direset"); saveState(); renderCompetencyMap(); });
 
     els.presetBtn.addEventListener("click", () => { els.presetStatusText.textContent = ""; els.presetModal.classList.add("open"); });
     els.closePresetBtn.addEventListener("click", () => els.presetModal.classList.remove("open"));
@@ -2212,7 +2428,7 @@
       els.classNameInput.value = state.className || ""; els.classRosterTbody.innerHTML = "";
       (state.classRoster || []).forEach((r) => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${r.name}</td><td>${r.age}</td><td>${r.level}</td><td>${r.stars}</td><td>${r.acc}%</td><td>${r.weakest || "-"}</td><td>${r.sigOk ? "Valid" : "-"}</td>`;
+        tr.innerHTML = `<td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.age)}</td><td>${escapeHtml(r.level)}</td><td>${r.stars}</td><td>${r.acc}%</td><td>${escapeHtml(r.weakest || "-")}</td><td>${r.sigOk ? "Valid" : "-"}</td>`;
         els.classRosterTbody.appendChild(tr);
       });
       els.classMetaText.textContent = `Total peserta di roster: ${state.classRoster.length}`;
@@ -2227,34 +2443,75 @@
       if (idx >= 0) state.classRoster[idx] = entry; else state.classRoster.push(entry);
       recordAudit("CLASS_SYNC", `Roster: ${entry.name}`); saveState(); renderClassModal();
     });
-    els.exportClassJsonBtn.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ className: state.className, exportedAt: new Date().toISOString(), roster: state.classRoster }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `kelas_${(state.className || "komunitas").replace(/\s+/g, "_")}.json`; a.click();
+    els.exportClassWordBtn.addEventListener("click", () => {
+      const rows = (state.classRoster || []).map((r) => [r.name, r.age, r.level, String(r.stars), `${r.acc}%`, r.weakest || "-", r.sigOk ? "Valid" : "-", r.updatedAt || "-"]);
+      const chain = verifyAuditChain();
+      downloadWordDoc(
+        `laporan_kelas_${(state.className || "komunitas").replace(/\s+/g, "_")}.doc`,
+        `Laporan Capaian Kelas: ${state.className || "Komunitas"}`,
+        "Dokumen Laporan Resmi Studio Matematika Tunas Muda",
+        [
+          `Tanggal Cetak: ${new Date().toLocaleString(LOCALE_MAP[state.lang] || "id-ID")}`,
+          `Zona Waktu: ${getTimeZoneLabel()} · IP: ${state.ip}`,
+          `Status Rantai Audit: ${chain.message}`
+        ],
+        ["Peserta", "Usia", "Tingkat", "Bintang", "Akurasi", "Topik Terlemah", "TTD", "Pembaruan"],
+        rows.length ? rows : [["-", "-", "-", "0", "0%", "-", "-", "-"]]
+      );
+      recordAudit("EXPORT_WORD_CLASS", `Laporan Word kelas: ${state.className || "Komunitas"}`);
+      saveState();
     });
     els.clearClassBtn.addEventListener("click", () => { if (!requireParentUnlocked("Hapus Roster Kelas")) return; state.classRoster = []; recordAudit("CLASS_CLEAR", "Roster dihapus"); saveState(); renderClassModal(); });
 
     els.parentLockBtn.addEventListener("click", () => { els.parentPinInput.value = ""; els.parentPinMsg.textContent = ""; els.parentLockModal.classList.add("open"); });
     els.closeParentLockBtn.addEventListener("click", () => els.parentLockModal.classList.remove("open"));
     els.setOrUnlockPinBtn.addEventListener("click", async () => {
+      if (isCooldownActive()) {
+        els.parentPinMsg.textContent = "Kunci sementara aktif. Tunggu 15 detik sebelum mencoba kembali.";
+        els.parentPinMsg.style.color = "#b91c1c";
+        return;
+      }
       const pin = els.parentPinInput.value.trim();
       if (!/^\d{4,8}$/.test(pin)) { els.parentPinMsg.textContent = "PIN harus 4–8 digit angka."; els.parentPinMsg.style.color = "#b91c1c"; return; }
       const hash = await sha256Hex(pin);
-      if (!state.parentPinHash) { state.parentPinHash = hash; state.parentLocked = true; recordAudit("PIN_SET", "PIN orangtua diatur & dikunci"); els.parentPinMsg.textContent = "PIN tersimpan & mode terkunci."; els.parentPinMsg.style.color = "var(--success)"; }
-      else if (hash === state.parentPinHash) { state.parentLocked = false; recordAudit("PIN_UNLOCK", "Kunci orangtua dibuka"); els.parentPinMsg.textContent = "PIN benar. Kunci dibuka."; els.parentPinMsg.style.color = "var(--success)"; }
-      else { recordAudit("PIN_FAIL", "Percobaan PIN gagal"); els.parentPinMsg.textContent = "PIN salah."; els.parentPinMsg.style.color = "#b91c1c"; return; }
+      if (!state.parentPinHash) {
+        state.parentPinHash = hash; state.parentLocked = true; state.pinFailStreak = 0;
+        recordAudit("PIN_SET", "PIN fasilitator diatur & dikunci");
+        els.parentPinMsg.textContent = "PIN tersimpan & mode terkunci."; els.parentPinMsg.style.color = "var(--success)";
+      } else if (hash === state.parentPinHash) {
+        state.parentLocked = false; state.pinFailStreak = 0;
+        recordAudit("PIN_UNLOCK", "Kunci fasilitator dibuka");
+        els.parentPinMsg.textContent = "PIN valid. Kunci dibuka."; els.parentPinMsg.style.color = "var(--success)";
+      } else {
+        state.pinFailStreak = (Number(state.pinFailStreak) || 0) + 1;
+        recordAudit("PIN_FAIL", `Percobaan PIN gagal (${state.pinFailStreak}/${MAX_FAILED_ATTEMPTS})`);
+        if (state.pinFailStreak >= MAX_FAILED_ATTEMPTS) {
+          triggerCooldown("Gagal verifikasi PIN 3x");
+          state.pinFailStreak = 0;
+          els.parentPinMsg.textContent = "Gagal 3 kali. Kunci sementara 15 detik diaktifkan.";
+        } else {
+          els.parentPinMsg.textContent = `PIN tidak sesuai (${state.pinFailStreak}/${MAX_FAILED_ATTEMPTS}).`;
+        }
+        els.parentPinMsg.style.color = "#b91c1c";
+        saveState(); render(); return;
+      }
       saveState(); render();
     });
-    els.lockNowBtn.addEventListener("click", () => { if (!state.parentPinHash) { els.parentPinMsg.textContent = "Atur PIN dulu sebelum mengunci."; return; } state.parentLocked = true; recordAudit("PIN_LOCK", "Dikunci manual"); saveState(); render(); });
+    els.lockNowBtn.addEventListener("click", () => { if (!state.parentPinHash) { els.parentPinMsg.textContent = "Atur PIN terlebih dahulu."; return; } state.parentLocked = true; recordAudit("PIN_LOCK", "Dikunci manual"); saveState(); render(); });
     els.removePinBtn.addEventListener("click", async () => {
-      if (!state.parentPinHash) return;
+      if (!state.parentPinHash || isCooldownActive()) return;
       const hash = await sha256Hex(els.parentPinInput.value.trim());
-      if (hash !== state.parentPinHash) { els.parentPinMsg.textContent = "Masukkan PIN lama untuk menghapus PIN."; els.parentPinMsg.style.color = "#b91c1c"; return; }
-      state.parentPinHash = ""; state.parentLocked = false; recordAudit("PIN_REMOVE", "PIN dihapus"); saveState(); render(); els.parentLockModal.classList.remove("open");
+      if (hash !== state.parentPinHash) {
+        state.pinFailStreak = (Number(state.pinFailStreak) || 0) + 1;
+        if (state.pinFailStreak >= MAX_FAILED_ATTEMPTS) { triggerCooldown("Gagal hapus PIN 3x"); state.pinFailStreak = 0; }
+        els.parentPinMsg.textContent = "Masukkan PIN lama yang valid untuk menghapus PIN."; els.parentPinMsg.style.color = "#b91c1c"; saveState(); return;
+      }
+      state.parentPinHash = ""; state.parentLocked = false; state.pinFailStreak = 0; recordAudit("PIN_REMOVE", "PIN dihapus"); saveState(); render(); els.parentLockModal.classList.remove("open");
     });
 
     els.autoAdvanceToggle.addEventListener("change", (e) => { state.autoAdvance = Boolean(e.target.checked); recordAudit("AUTO_ADVANCE", `Lanjut otomatis: ${state.autoAdvance ? "ON" : "OFF"}`); saveState(); });
-    els.startReviewBtn.addEventListener("click", () => { if (getNameHistoryCount() < MAX_HISTORY_PER_NAME) return; const q = getWrongQueueForActiveName(); if (!q.length) return; reviewSession = { active: true, queue: q, idx: 0 }; lastAttempt = null; recordAudit("REVIEW_START", `Sesi ulang singkat (${q.length} soal)`); saveState(); render(); });
-    els.exitReviewBtn.addEventListener("click", () => { reviewSession = { active: false, queue: [], idx: 0 }; lastAttempt = null; recordAudit("REVIEW_EXIT", "Keluar dari sesi ulang singkat"); render(); });
+    els.startReviewBtn.addEventListener("click", () => { if (getNameHistoryCount() < MAX_HISTORY_PER_NAME) return; const q = getWrongQueueForActiveName(); if (!q.length) return; reviewSession = { active: true, queue: q, idx: 0 }; lastAttempt = null; recordAudit("REVIEW_START", `Sesi pengulangan (${q.length} soal)`); saveState(); render(); });
+    els.exitReviewBtn.addEventListener("click", () => { reviewSession = { active: false, queue: [], idx: 0 }; lastAttempt = null; recordAudit("REVIEW_EXIT", "Keluar sesi pengulangan"); render(); });
     els.langSelect.addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
     els.modeSelect.addEventListener("change", (e) => { state.mode = e.target.value; if (state.mode === "geo" && state.age !== "8-10" && state.age !== "11") state.age = "8-10"; activePreset = null; reviewSession.active = false; lastAttempt = null; saveState(); render(); });
     els.levelSelect.addEventListener("change", (e) => { state.level = e.target.value; activePreset = null; reviewSession.active = false; lastAttempt = null; saveState(); render(); });
@@ -2270,7 +2527,7 @@
     els.resumeBtn.addEventListener("click", () => {
       const t = I18N[state.lang] || I18N.id; isStopped = false; const { idx } = getActiveQuestion();
       state.resumeCount = (Number(state.resumeCount) || 0) + 1; state.lastAction = { type: "resume", level: state.level, index: idx + 1 };
-      recordAudit("SESSION_RESUME", `Melanjutkan di ${state.level} #${idx + 1} (total resume: ${state.resumeCount})`);
+      recordAudit("SESSION_RESUME", `Melanjutkan di ${state.level} #${idx + 1} (total lanjut: ${state.resumeCount})`);
       saveState(); render(); els.feedbackText.textContent = t.resumedMsg; els.feedbackText.className = "feedback ok";
     });
     els.prevBtn.addEventListener("click", () => {
@@ -2297,28 +2554,63 @@
       els.historyTbody.innerHTML = "";
       [...state.history].reverse().forEach((item) => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${item.time}</td><td>${item.name}</td><td>${item.age}</td><td>${item.level}</td><td>${item.question}</td><td>${item.chosen}</td><td class="${item.ok ? "tag-ok" : "tag-err"}">${item.ok ? t.okTag : t.errTag}</td><td>${item.ip}</td>`;
+        tr.innerHTML = `<td>${escapeHtml(item.time)}</td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.age)}</td><td>${escapeHtml(item.level)}</td><td>${escapeHtml(item.question)}</td><td>${escapeHtml(item.chosen)}</td><td class="${item.ok ? "tag-ok" : "tag-err"}">${item.ok ? t.okTag : t.errTag}</td><td>${escapeHtml(item.ip)}</td>`;
         els.historyTbody.appendChild(tr);
       });
-      els.historyMeta.textContent = `${t.solved}: ${state.history.length} (maks ${MAX_HISTORY_PER_NAME}/nama) · IP: ${state.ip}`;
+      els.historyMeta.textContent = `${t.solved}: ${state.history.length} (maks ${MAX_HISTORY_PER_NAME}/nama) · IP: ${state.ip} · Zona: ${getTimeZoneLabel()}`;
     }
     function renderAuditModal() {
       const t = I18N[state.lang] || I18N.id;
+      const chain = verifyAuditChain();
       els.auditTitle.textContent = t.auditTitle; els.closeAuditBtn.textContent = t.closeBtn; els.clearAuditBtn.textContent = t.clearAudit;
+      els.chainVerifyBanner.textContent = chain.valid ? `VALID — ${chain.message}` : `PELANGGARAN — ${chain.message}`;
+      els.chainVerifyBanner.style.color = chain.valid ? "var(--success)" : "#b91c1c";
       els.auditTbody.innerHTML = "";
       [...state.auditTrail].reverse().forEach((item) => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${item.time}</td><td><strong>${item.event}</strong></td><td>${item.name}</td><td>${item.detail}</td><td>${item.ip}</td>`;
+        tr.innerHTML = `<td class="mono">#${item.seq || "-"}</td><td>${escapeHtml(item.time)}<br/><span class="mono">${escapeHtml(item.tz || "UTC")}</span></td><td><strong>${escapeHtml(item.event)}</strong></td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.detail)}</td><td class="mono">${escapeHtml((item.prevHash || "").slice(0, 10))}</td><td class="mono">${escapeHtml((item.hash || "").slice(0, 10))}</td><td>${escapeHtml(item.ip)}</td>`;
         els.auditTbody.appendChild(tr);
       });
-      els.auditMeta.textContent = `Total auditTrail: ${state.auditTrail.length}/${MAX_AUDIT_TRAIL} (terpisah dari history)`;
+      els.auditMeta.textContent = `Total auditTrail: ${state.auditTrail.length}/${MAX_AUDIT_TRAIL} · Seq Terakhir: #${state.auditSeq || 0}`;
     }
 
     els.historyBtn.addEventListener("click", () => { renderHistoryModal(); els.historyModal.classList.add("open"); });
     els.closeHistoryBtn.addEventListener("click", () => els.historyModal.classList.remove("open"));
     els.auditBtn.addEventListener("click", () => { renderAuditModal(); els.auditModal.classList.add("open"); });
     els.closeAuditBtn.addEventListener("click", () => els.auditModal.classList.remove("open"));
-    els.clearAuditBtn.addEventListener("click", () => { if (!requireParentUnlocked("Bersihkan Audit Trail")) return; state.auditTrail = []; recordAudit("AUDIT_CLEAR", "Audit trail dibersihkan (history tetap)"); saveState(); render(); renderAuditModal(); });
+    els.verifyChainBtn.addEventListener("click", () => {
+      const res = verifyAuditChain();
+      recordAudit("AUDIT_CHAIN_VERIFY", res.valid ? "VALID" : "MISMATCH");
+      saveState();
+      renderAuditModal();
+    });
+    els.exportAuditWordBtn.addEventListener("click", () => {
+      const chain = verifyAuditChain();
+      const rows = (state.auditTrail || []).map((item) => [
+        String(item.seq || "-"),
+        `${item.time} (${item.tz || "UTC"})`,
+        item.event,
+        item.name,
+        item.detail,
+        item.prevHash || "-",
+        item.hash || "-",
+        item.ip
+      ]);
+      downloadWordDoc(
+        `laporan_audit_berantai_${new Date().toISOString().slice(0, 10)}.doc`,
+        "Laporan Audit Trail Berantai (SHA-256)",
+        "Catatan Integritas Sistem & Aktivitas Peserta Didik",
+        [
+          `Status Verifikasi: ${chain.message}`,
+          `Zona Waktu Sistem: ${getTimeZoneLabel()} · IP: ${state.ip}`
+        ],
+        ["Seq", "Waktu & Zona", "Event", "Nama", "Detail", "Prev Hash", "Hash", "IP"],
+        rows.length ? rows : [["-", "-", "-", "-", "Belum ada catatan", "-", "-", "-"]]
+      );
+      recordAudit("EXPORT_WORD_AUDIT", "Unduh laporan Word audit trail");
+      saveState();
+    });
+    els.clearAuditBtn.addEventListener("click", () => { if (!requireParentUnlocked("Bersihkan Audit Trail")) return; state.auditTrail = []; recordAudit("AUDIT_CLEAR", "Audit trail dibersihkan (rantai berlanjut, history tetap)"); saveState(); render(); renderAuditModal(); });
     els.clearBtn.addEventListener("click", clearStorageAll); els.clearModalBtn.addEventListener("click", clearStorageAll);
     els.printPdfBtn.addEventListener("click", () => { if (!validateName()) return; recordAudit("EXPORT_PDF", `Cetak/PDF sertifikat ${state.name.trim()}`); saveState(); syncPrintCertificate(); window.print(); });
     els.downloadJpgBtn.addEventListener("click", exportCertificateJpg);
